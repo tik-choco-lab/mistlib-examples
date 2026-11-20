@@ -39,7 +39,7 @@ export function storage_add_pinned(name: string, data: Uint8Array): Promise<stri
  * without copying: the buffer (and every view of it) is detached before this returns.
  * Only the view's bytes are stored. Rejects if the buffer is shared, already detached
  * or not transferable; never falls back to a copy. Ownership is consumed even if the
- * asynchronous write later fails. Requires mistlib 0.7.3-beta.5.
+ * asynchronous write later fails. Requires mistlib 0.7.3-beta.6.
  */
 export function storage_add_owned(name: string, data: Uint8Array): Promise<string>;
 /** Ownership-taking variant of `storage_add_pinned`; see `storage_add_owned`. */
@@ -69,6 +69,15 @@ export interface LocalTrackOptions {
     prefix?: string;
 }
 
+export interface LocalTrackEncoding {
+    /** Positive integer; omit to clear the limit. */
+    maxBitrateBps?: number | null;
+    /** Finite and positive; omit to clear the limit. */
+    maxFramerate?: number | null;
+    /** Omit to leave the current preference unchanged. */
+    degradationPreference?: 'maintain-framerate' | 'maintain-resolution' | 'balanced' | null;
+}
+
 export interface MistNodeOptions {
     signalingUrl?: string;
     config?: string | Record<string, unknown>;
@@ -93,7 +102,7 @@ export class MistNode {
     leaveRoom(): void;
     /** @deprecated Use leaveRoom(roomId). */
     leaveRoomId(roomId: string): void;
-    /** Requires mistlib 0.7.3-beta.5. */
+    /** Requires mistlib 0.7.3-beta.6. */
     leaveAllRooms(): void;
     updatePosition(x: number, y: number, z?: number, roomId?: string): void;
 
@@ -134,6 +143,8 @@ export class MistNode {
     unpublishLocalTrack(trackId: string): void;
     removeLocalTrack(trackId: string): void;
     setLocalTrackEnabled(trackId: string, enabled: boolean): void;
+    /** Apply RTP encoding limits across joined rooms. Requires mistlib 0.7.3-beta.6. */
+    setLocalTrackEncoding(trackId: string, encoding?: LocalTrackEncoding | null): void;
 
     addLocalStream(
         stream: MediaStream,

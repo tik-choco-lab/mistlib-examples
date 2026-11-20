@@ -1,5 +1,5 @@
 {
-  "engineVersion": "0.7.3-beta.5",
+  "engineVersion": "0.7.3-beta.6",
   "required": [
     "default",
     "init",
@@ -30,6 +30,7 @@
     "unpublish_local_track",
     "remove_local_track",
     "set_local_track_enabled",
+    "set_local_track_encoding",
     "storage_add",
     "storage_get",
     "storage_add_at",

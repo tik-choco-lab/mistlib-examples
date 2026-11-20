@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-20 — engine 0.7.3-beta.6
+
+- Pin wrappers, demos, scripts and documentation to engine 0.7.3-beta.6;
+  event codes remain unchanged.
+- Engine fix: native WebRTC answers renegotiations with the established DTLS
+  role.
+- Web: add `setLocalTrackEncoding(trackId, { maxBitrateBps, maxFramerate,
+  degradationPreference })` for the new WASM export `set_local_track_encoding`,
+  which caps RTP senders for a local track in every joined room.
+
 ## 2026-11-05 — engine 0.7.3-beta.5 (Web wrapper 0.3.1-beta.4)
 
 - Pin wrappers, demos, scripts and documentation to engine 0.7.3-beta.5;

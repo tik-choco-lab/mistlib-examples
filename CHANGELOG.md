@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-11-20 — engine 0.7.3-beta.6
+## 2026-11-20 — engine 0.7.3-beta.6 (Web wrapper 0.3.1-beta.5)
 
 - Pin wrappers, demos, scripts and documentation to engine 0.7.3-beta.6;
   event codes remain unchanged.

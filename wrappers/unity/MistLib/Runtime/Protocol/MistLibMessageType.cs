@@ -1,6 +1,6 @@
 namespace MistLib
 {
-    /// <summary>Application callback codes shared by native and WASM in engine 0.8.0-beta.2.</summary>
+    /// <summary>Application callback codes shared by native and WASM in engine 0.8.0-beta.5.</summary>
     public enum MistLibMessageType : uint
     {
         Raw = 0,

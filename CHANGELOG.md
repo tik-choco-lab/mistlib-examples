@@ -1,8 +1,8 @@
 # Changelog
 
-## 2026-11-29 — engine 0.8.0-beta.2
+## 2026-11-29 — engine 0.8.0-beta.5
 
-- Pin wrappers, demos, scripts and documentation to engine 0.8.0-beta.2;
+- Pin wrappers, demos, scripts and documentation to engine 0.8.0-beta.5;
   exported FFI/WASM APIs and event codes remain unchanged.
 - Engine: native peers that both run 0.8 now connect over ICE+QUIC (BBRv3)
   instead of WebRTC; browser pairs and older native peers stay on WebRTC, and a
@@ -11,10 +11,16 @@
   (`"reno"` default, `"bbr3"`). Native `get_stats` nodes report `link`.
 - Engine fixes: STUN retransmission during server-reflexive gathering, DTLS
   final-flight retransmission, and a retry of a stalled initial relay connect.
+- Engine fixes in beta.3–beta.5: the Linux native library is built against
+  glibc 2.39 (Ubuntu 24.04) with baseline x86-64 C code, so it loads on older
+  distributions and on CPUs without AVX again (0.7.3 and 0.8.0-beta.2 required
+  glibc 2.43; beta.4 could crash without AVX); native ICE+QUIC links send storage
+  chunks in order with control and media-announcement streams first, which
+  fixes stalled storage transfers on slow links.
 
-## 2026-11-20 — engine 0.8.0-beta.2 (Web wrapper 0.3.1-beta.5)
+## 2026-11-20 — engine 0.7.3-beta.6 (Web wrapper 0.3.1-beta.5)
 
-- Pin wrappers, demos, scripts and documentation to engine 0.8.0-beta.2;
+- Pin wrappers, demos, scripts and documentation to engine 0.7.3-beta.6;
   event codes remain unchanged.
 - Engine fix: native WebRTC answers renegotiations with the established DTLS
   role.

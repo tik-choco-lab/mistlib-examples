@@ -2,12 +2,12 @@
 
 Thin browser wrapper around the [mistlib engine](https://github.com/tik-choco-lab/mistlib).
 
-Engine 0.8.0-beta.2 will be available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.2)
-and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.2). See the
-[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.2 exactly.
+Engine 0.8.0-beta.5 will be available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)
+and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5). See the
+[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.5 exactly.
 
 ```sh
-npm i @tik-choco/mistlib@0.8.0-beta.2 @tik-choco/mistlib-web@0.3.1-beta.5
+npm i @tik-choco/mistlib@0.8.0-beta.5 @tik-choco/mistlib-web@0.3.1-beta.5
 ```
 
 Use in a browser application:
@@ -38,12 +38,12 @@ the listed remote relays. `nostr` connects to all relays. Peers that cannot reac
 same local relay will not discover peers using only remote relays, so mixed configurations
 can partition discovery. The Web default relay list is empty.
 The wrapper imports the engine by package name (`@tik-choco/mistlib`), so your
-bundler or browser import map must resolve it. The engine requires version 0.8.0-beta.2.
+bundler or browser import map must resolve it. The engine requires version 0.8.0-beta.5.
 Wrapper versions are independent from engine versions.
 
 Both metadata functions initialize WASM without starting a node and return strings;
 `getBuildInfo()` returns JSON. If the loaded engine lacks these exports, update to
-`@tik-choco/mistlib 0.8.0-beta.2`. For a local import map, rerun `just fetch 0.8.0-beta.2` or
+`@tik-choco/mistlib 0.8.0-beta.5`. For a local import map, rerun `just fetch 0.8.0-beta.5` or
 `just sync` at the repository root, then reload the page.
 
 ## Delivery methods
@@ -65,7 +65,7 @@ import { DELIVERY_RELIABLE_UNORDERED } from '@tik-choco/mistlib-web';
 node.sendMessage('peer-id', 'hello', DELIVERY_RELIABLE_UNORDERED);
 ```
 
-Options pass through to the engine, including `storageTransfer`. MistLib 0.8.0-beta.2
+Options pass through to the engine, including `storageTransfer`. MistLib 0.8.0-beta.5
 supplies CP50 defaults when it is omitted.
 
 Run `node --test wrappers/web/tests/*.test.mjs` from the repository root to test
@@ -79,7 +79,7 @@ node.leaveAllRooms();     // Leave every room and release the engine
 ```
 
 `leaveAllRooms()` calls the WASM `leave_all_rooms()` export and requires mistlib
-0.8.0-beta.2. `leaveRoom(id)` calls WASM `leave_room(id)`.
+0.8.0-beta.5. `leaveRoom(id)` calls WASM `leave_room(id)`.
 The no-argument `leaveRoom()` and `leaveRoomId(id)` aliases are deprecated and
 warn; use `leaveAllRooms()` and `leaveRoom(id)` respectively.
 
@@ -90,7 +90,7 @@ warn; use `leaveAllRooms()` and `leaveRoom(id)` respectively.
 `node.setLocalTrackAudience(trackId, nodeIds)` limits a registered track to the
 listed peers. Pass `null`/`undefined` for all peers or `[]` for nobody.
 `node.setLocalTrackEncoding(trackId, { maxBitrateBps, maxFramerate, degradationPreference })`
-(mistlib 0.8.0-beta.2) caps the track's RTP senders in every joined room, including peers that
+(mistlib 0.8.0-beta.5) caps the track's RTP senders in every joined room, including peers that
 connect later. Omitted limits are cleared; an omitted `degradationPreference`
 (`maintain-framerate` / `maintain-resolution` / `balanced`) is left unchanged.
 `await setLogLevel('debug')` configures engine logging before the first node init.
@@ -100,7 +100,7 @@ Storage exports follow the engine's async API: `storage_add`, `storage_get`,
 `storage_add_pinned`, `storage_kv_set`, `storage_kv_get`, and `storage_kv_delete`.
 Pinning keeps roots out of eviction; KV data is local to the browser origin.
 
-`storage_add_owned` / `storage_add_pinned_owned` (mistlib 0.8.0-beta.2) avoid
+`storage_add_owned` / `storage_add_pinned_owned` (mistlib 0.8.0-beta.5) avoid
 copying large payloads: they transfer the `Uint8Array`'s entire backing
 `ArrayBuffer`, detaching it and every other view of it before returning, and
 reject shared, detached or non-transferable buffers instead of copying. Pass a

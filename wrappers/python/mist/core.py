@@ -266,7 +266,7 @@ class MistNode:
         return self.leave_room(room_id)
 
     def leave_all_rooms(self):
-        """Leave all rooms and release this process's engine (mistlib 0.7.3-beta.6)."""
+        """Leave all rooms and release this process's engine (mistlib 0.8.0-beta.2)."""
         global _active_instance
         self.lib.leave_all_rooms()
         if _active_instance is self:

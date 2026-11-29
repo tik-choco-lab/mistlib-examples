@@ -1,8 +1,20 @@
 # Changelog
 
-## 2026-11-20 — engine 0.7.3-beta.6 (Web wrapper 0.3.1-beta.5)
+## 2026-11-29 — engine 0.8.0-beta.2
 
-- Pin wrappers, demos, scripts and documentation to engine 0.7.3-beta.6;
+- Pin wrappers, demos, scripts and documentation to engine 0.8.0-beta.2;
+  exported FFI/WASM APIs and event codes remain unchanged.
+- Engine: native peers that both run 0.8 now connect over ICE+QUIC (BBRv3)
+  instead of WebRTC; browser pairs and older native peers stay on WebRTC, and a
+  path that blocks QUIC falls back to WebRTC within a few seconds. Opt out with
+  `"webrtcIceQuic": false`. New native-only key `webrtcSctpCongestion`
+  (`"reno"` default, `"bbr3"`). Native `get_stats` nodes report `link`.
+- Engine fixes: STUN retransmission during server-reflexive gathering, DTLS
+  final-flight retransmission, and a retry of a stalled initial relay connect.
+
+## 2026-11-20 — engine 0.8.0-beta.2 (Web wrapper 0.3.1-beta.5)
+
+- Pin wrappers, demos, scripts and documentation to engine 0.8.0-beta.2;
   event codes remain unchanged.
 - Engine fix: native WebRTC answers renegotiations with the established DTLS
   role.

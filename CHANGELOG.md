@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-11-29 — engine 0.8.0-beta.5
+## 2026-11-29 — engine 0.8.0-beta.5 (Web wrapper 0.3.1-beta.6)
 
 - Pin wrappers, demos, scripts and documentation to engine 0.8.0-beta.5;
   exported FFI/WASM APIs and event codes remain unchanged.

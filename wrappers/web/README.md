@@ -7,7 +7,7 @@ and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5). See 
 [root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.5 exactly.
 
 ```sh
-npm i @tik-choco/mistlib@0.8.0-beta.5 @tik-choco/mistlib-web@0.3.1-beta.5
+npm i @tik-choco/mistlib@0.8.0-beta.5 @tik-choco/mistlib-web@0.3.1-beta.6
 ```
 
 Use in a browser application:

@@ -4,6 +4,10 @@
 
 - Browser demos now show a visible networking engine startup error with recovery steps.
 
+- The media demo keeps its "waiting for another peer" placeholder visible until
+  the first remote stream arrives, shows it again when the last remote stream
+  ends, and says when a peer is connected but not sharing media yet.
+
 - Python examples now show where they looked for the native MistLib engine and
   how to download it when startup fails. If the engine is present but cannot
   load, the error includes the system's explanation.

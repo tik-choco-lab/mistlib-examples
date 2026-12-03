@@ -513,8 +513,8 @@
         <div class="video-grid" id="videoGrid">
           <article class="video-card empty-state" id="peerEmptyState" lang="en">
             <div class="card-message">
-              <strong>No peers connected yet</strong>
-              <span>Wait for someone to join, or open this demo in another tab or on another device and join with the same Room ID and Signaling URL settings.</span>
+              <strong id="peerEmptyTitle">No peers connected yet</strong>
+              <span id="peerEmptyText">Wait for someone to join, or open this demo in another tab or on another device and join with the same Room ID and Signaling URL settings.</span>
             </div>
           </article>
         </div>
@@ -593,6 +593,16 @@
     const statusPillEl = document.getElementById('statusPill');
     const videoGrid = document.getElementById('videoGrid');
     const peerEmptyState = document.getElementById('peerEmptyState');
+    const peerEmptyTitle = document.getElementById('peerEmptyTitle');
+    const peerEmptyText = document.getElementById('peerEmptyText');
+    const EMPTY_NO_PEERS = {
+      title: peerEmptyTitle.textContent,
+      text: peerEmptyText.textContent,
+    };
+    const EMPTY_NO_STREAMS = {
+      title: 'Peer connected, no media yet',
+      text: 'Remote camera, microphone and screen-share streams appear here once the other peer starts sharing.',
+    };
     const logEl = document.getElementById('log');
     const screenViewer = document.getElementById('screenViewer');
     const viewerStage = document.getElementById('viewerStage');
@@ -617,6 +627,7 @@
         screen: null,
         screenAudio: null,
       },
+      connectedPeers: new Set(),
       localCards: new Map(),
       remoteCards: new Map(),
       remoteSlots: new Map(),
@@ -641,6 +652,17 @@
       statusTextEl.textContent = text;
       statusPillEl.textContent = connected ? 'connected' : text;
       statusDotEl.classList.toggle('ok', connected);
+    }
+
+    // The placeholder stays visible until the first remote stream tile is
+    // attached, and comes back when the last one is removed.
+    function updateEmptyState() {
+      const hasRemoteTiles = localState.remoteCards.size > 0;
+      peerEmptyState.hidden = hasRemoteTiles;
+      if (hasRemoteTiles) return;
+      const copy = localState.connectedPeers.size > 0 ? EMPTY_NO_STREAMS : EMPTY_NO_PEERS;
+      peerEmptyTitle.textContent = copy.title;
+      peerEmptyText.textContent = copy.text;
     }
 
     function getTrack(slot) {
@@ -797,6 +819,7 @@
       const entry = makeCard(key, label, kind, false);
       entry.card.dataset.remoteKind = kind;
       localState.remoteCards.set(key, entry);
+      updateEmptyState();
       return entry;
     }
 
@@ -811,6 +834,7 @@
         }
       }
       removeCard(localState.remoteCards, key);
+      updateEmptyState();
     }
 
     function ensureLocalCard(slot, label, cardKind) {
@@ -848,6 +872,7 @@
       if (!entry) return;
 
       localState.remoteCards.delete(cardKey);
+      updateEmptyState();
       clearTransientCard(cardKey);
       const endedKind = entry.card.dataset.remoteKind || kind;
       const endedSlot = entry.card.dataset.remoteSlot;
@@ -1087,7 +1112,8 @@
         log(`MistLib ${await getVersion()}`);
         return node;
       });
-      const connectedPeers = new Set();
+      const connectedPeers = localState.connectedPeers;
+      connectedPeers.clear();
       node.onEvent((type, fromId) => {
         if (type === EVENT_PEER_CONNECTED) {
           connectedPeers.add(fromId);
@@ -1098,7 +1124,7 @@
           log('All peer connections lost; the room remains joined');
           cleanupDeadRemoteCards();
         }
-        peerEmptyState.hidden = connectedPeers.size > 0;
+        updateEmptyState();
       });
 
       node.onMediaEvent((eventType, payload) => {
@@ -1150,7 +1176,8 @@
       } catch (error) {
         node.onEvent(null);
         node.leaveAllRooms();
-        peerEmptyState.hidden = false;
+        connectedPeers.clear();
+        updateEmptyState();
         throw error;
       }
       localState.node = node;
@@ -1180,7 +1207,8 @@
 
       localState.node.onEvent(null);
       localState.node.leaveAllRooms();
-      peerEmptyState.hidden = false;
+      localState.connectedPeers.clear();
+      updateEmptyState();
       localState.node = null;
       localState.joined = false;
       nodeIdEl.textContent = 'not initialized';

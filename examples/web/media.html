@@ -529,8 +529,8 @@
         <div class="video-grid" id="videoGrid">
           <article class="video-card empty-state" id="peerEmptyState" lang="en" role="status" aria-live="polite">
             <div class="card-message">
-              <strong id="peerEmptyTitle">No peers connected yet</strong>
-              <span id="peerEmptyText">Wait for someone to join, or open this demo in another tab or on another device and join with the same Room ID and Signaling URL settings.</span>
+              <strong id="peerEmptyTitle">Join a room to get started</strong>
+              <span id="peerEmptyText">Click Join room, then Start camera to see your preview here. To see a remote stream, join the same room from another tab or device and start sharing there.</span>
             </div>
           </article>
         </div>
@@ -611,9 +611,17 @@
     const peerEmptyState = document.getElementById('peerEmptyState');
     const peerEmptyTitle = document.getElementById('peerEmptyTitle');
     const peerEmptyText = document.getElementById('peerEmptyText');
-    const EMPTY_NO_PEERS = {
+    const EMPTY_BEFORE_JOIN = {
       title: peerEmptyTitle.textContent,
       text: peerEmptyText.textContent,
+    };
+    const EMPTY_START_MEDIA = {
+      title: 'Ready to share',
+      text: 'Click Start camera to see your preview here. You can also start your mic or share your screen.',
+    };
+    const EMPTY_NO_PEERS = {
+      title: 'Waiting for others',
+      text: 'To see a remote stream, open this demo in another tab or on another device, join with the same Room ID and Signaling URL settings, and start sharing there.',
     };
     const EMPTY_NO_STREAMS = {
       title: 'Peer connected, no media yet',
@@ -670,15 +678,22 @@
       statusDotEl.classList.toggle('ok', connected);
     }
 
-    // The placeholder stays visible until the first remote stream tile is
-    // attached, and comes back when the last one is removed.
     function updateEmptyState() {
       const hasRemoteTiles = localState.remoteCards.size > 0;
       peerEmptyState.hidden = hasRemoteTiles;
       if (hasRemoteTiles) return;
-      const copy = localState.connectedPeers.size > 0 ? EMPTY_NO_STREAMS : EMPTY_NO_PEERS;
-      peerEmptyTitle.textContent = copy.title;
-      peerEmptyText.textContent = copy.text;
+      let copy = EMPTY_BEFORE_JOIN;
+      if (localState.joined) {
+        if (localState.connectedPeers.size > 0) {
+          copy = EMPTY_NO_STREAMS;
+        } else {
+          copy = localState.localCards.size > 0 ? EMPTY_NO_PEERS : EMPTY_START_MEDIA;
+        }
+      }
+      if (peerEmptyTitle.textContent !== copy.title) {
+        peerEmptyTitle.textContent = copy.title;
+        peerEmptyText.textContent = copy.text;
+      }
     }
 
     function getTrack(slot) {
@@ -888,6 +903,7 @@
       }
       const entry = makeCard(key, `me · ${label}`, cardKind, true);
       localState.localCards.set(key, entry);
+      updateEmptyState();
       return entry;
     }
 
@@ -1095,6 +1111,7 @@
       }
       setTrack(kind, null);
       removeCard(localState.localCards, `local:${spec.cardKey}`);
+      updateEmptyState();
       if (logStop) {
         log(`Stopped local ${kind} track`);
       }
@@ -1227,6 +1244,7 @@
       }
       localState.node = node;
       localState.joined = true;
+      updateEmptyState();
       nodeIdEl.textContent = nodeId;
       setStatus(`joined room: ${roomId}`, true);
       log(`Joined room ${roomId} as ${nodeId}`);
@@ -1253,9 +1271,9 @@
       localState.node.onEvent(null);
       localState.node.leaveAllRooms();
       localState.connectedPeers.clear();
-      updateEmptyState();
       localState.node = null;
       localState.joined = false;
+      updateEmptyState();
       nodeIdEl.textContent = 'not initialized';
       setStatus('idle', false);
       captureAlert?.remove();

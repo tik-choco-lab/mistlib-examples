@@ -6,7 +6,7 @@ mistlib の Web ラッパーを使ったブラウザ向けサンプルです。
 と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5) で公開予定です。
 セットアップと共通イベント表は [ルート README](../../README.ja.md) を参照してください。
 
-English: [README.md](README.md)
+English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
 - `index.html`: 3D メタバースデモ。初回アクセス時に Web Crypto API で ECDSA 鍵ペアを生成し
   LocalStorage に保存するため、アカウントなしで参加できます (公開鍵のハッシュがノード ID)。

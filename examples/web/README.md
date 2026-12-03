@@ -6,7 +6,7 @@ Engine 0.8.0-beta.5 will be available on [GitHub Releases](https://github.com/ti
 and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5). See the
 [root README](../../README.md) for setup and the unified event table. These clients target engine 0.8.0-beta.5 exactly.
 
-日本語版: [README.ja.md](README.ja.md)
+日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
 - `index.html`: 3D metaverse demo. An ECDSA key pair is generated with the Web Crypto API on first
   visit and kept in LocalStorage, so no account is needed — the hash of the public key is the node

@@ -252,6 +252,10 @@
         radial-gradient(circle at top, rgba(245, 158, 11, 0.14), transparent 45%);
     }
 
+    .video-card.empty-state[hidden] {
+      display: none;
+    }
+
     .video-card.ended {
       border-style: dashed;
     }
@@ -506,7 +510,14 @@
           <div class="eyebrow">Local / Remote Streams</div>
           <h2>Media surfaces</h2>
         </div>
-        <div class="video-grid" id="videoGrid"></div>
+        <div class="video-grid" id="videoGrid">
+          <article class="video-card empty-state" id="peerEmptyState" lang="en">
+            <div class="card-message">
+              <strong>No peers connected yet</strong>
+              <span>Wait for someone to join, or open this demo in another tab or on another device and join with the same Room ID and Signaling URL settings.</span>
+            </div>
+          </article>
+        </div>
       </section>
 
       <section class="stack">
@@ -556,7 +567,10 @@
     if (document.getElementById('mediaContextError').hidden) await runMediaDemo();
 
   async function runMediaDemo() {
-    const { MistNode, getVersion, EVENT_ALL_CONNECTIONS_LOST, MEDIA_EVENT_TRACK_ADDED, MEDIA_EVENT_TRACK_REMOVED } = await withEngineError(() => import('../../wrappers/web/index.js'));
+    const {
+      MistNode, getVersion, EVENT_PEER_CONNECTED, EVENT_PEER_DISCONNECTED,
+      EVENT_ALL_CONNECTIONS_LOST, MEDIA_EVENT_TRACK_ADDED, MEDIA_EVENT_TRACK_REMOVED,
+    } = await withEngineError(() => import('../../wrappers/web/index.js'));
 
     const roomIdInput = document.getElementById('roomId');
     const signalingUrlInput = document.getElementById('signalingUrl');
@@ -578,6 +592,7 @@
     const statusDotEl = document.getElementById('statusDot');
     const statusPillEl = document.getElementById('statusPill');
     const videoGrid = document.getElementById('videoGrid');
+    const peerEmptyState = document.getElementById('peerEmptyState');
     const logEl = document.getElementById('log');
     const screenViewer = document.getElementById('screenViewer');
     const viewerStage = document.getElementById('viewerStage');
@@ -641,29 +656,6 @@
         clearTimeout(timer);
       }
       localState.transientCards.clear();
-    }
-
-    function renderEmptyState() {
-      const hasVisibleCards = [...videoGrid.children].some((child) => !child.dataset.emptyState);
-      const existing = videoGrid.querySelector('[data-empty-state="true"]');
-
-      if (hasVisibleCards) {
-        existing?.remove();
-        return;
-      }
-
-      if (existing) return;
-
-      const card = document.createElement('article');
-      card.className = 'video-card empty-state';
-      card.dataset.emptyState = 'true';
-      card.innerHTML = `
-        <div class="card-message">
-          <strong>No media yet</strong>
-          <span>Join the same room in another tab, then start camera, mic, or screen share to preview local and remote tracks here.</span>
-        </div>
-      `;
-      videoGrid.appendChild(card);
     }
 
     function isScreenShareActive() {
@@ -794,7 +786,6 @@
       card.appendChild(media);
       card.appendChild(badge);
       videoGrid.appendChild(card);
-      renderEmptyState();
       return { card, media, badge };
     }
 
@@ -840,7 +831,6 @@
       }
       entry.card.remove();
       map.delete(key);
-      renderEmptyState();
     }
 
     function clearTransientCard(key) {
@@ -855,10 +845,7 @@
       const cardKey = `${fromId}:${trackId}`;
       const entry = localState.remoteCards.get(cardKey);
 
-      if (!entry) {
-        renderEmptyState();
-        return;
-      }
+      if (!entry) return;
 
       localState.remoteCards.delete(cardKey);
       clearTransientCard(cardKey);
@@ -899,11 +886,9 @@
       const timer = window.setTimeout(() => {
         entry.card.remove();
         localState.transientCards.delete(cardKey);
-        renderEmptyState();
       }, 4500);
 
       localState.transientCards.set(cardKey, timer);
-      renderEmptyState();
     }
 
     function cleanupDeadRemoteCards() {
@@ -1107,11 +1092,18 @@
         log(`MistLib ${await getVersion()}`);
         return node;
       });
-      node.onEvent((type) => {
-        if (type === EVENT_ALL_CONNECTIONS_LOST) {
+      const connectedPeers = new Set();
+      node.onEvent((type, fromId) => {
+        if (type === EVENT_PEER_CONNECTED) {
+          connectedPeers.add(fromId);
+        } else if (type === EVENT_PEER_DISCONNECTED) {
+          connectedPeers.delete(fromId);
+        } else if (type === EVENT_ALL_CONNECTIONS_LOST) {
+          connectedPeers.clear();
           log('All peer connections lost; the room remains joined');
           cleanupDeadRemoteCards();
         }
+        peerEmptyState.hidden = connectedPeers.size > 0;
       });
 
       node.onMediaEvent((eventType, payload) => {
@@ -1161,7 +1153,9 @@
       try {
         await node.joinRoomAsync(roomId);
       } catch (error) {
+        node.onEvent(null);
         node.leaveAllRooms();
+        peerEmptyState.hidden = false;
         throw error;
       }
       localState.node = node;
@@ -1184,12 +1178,14 @@
       localState.remoteSlots.clear();
       clearTransientCards();
       for (const card of [...videoGrid.children]) {
-        if (card.dataset.emptyState !== 'true') {
+        if (card !== peerEmptyState) {
           card.remove();
         }
       }
 
+      localState.node.onEvent(null);
       localState.node.leaveAllRooms();
+      peerEmptyState.hidden = false;
       localState.node = null;
       localState.joined = false;
       nodeIdEl.textContent = 'not initialized';
@@ -1198,7 +1194,6 @@
       captureAlert = undefined;
       log('Left room');
       setButtons();
-      renderEmptyState();
     }
 
     joinBtn.addEventListener('click', async () => {
@@ -1277,7 +1272,6 @@
 
     setButtons();
     setStatus('idle', false);
-    renderEmptyState();
     window.setInterval(() => cleanupDeadRemoteCards(), 3000);
     log('Media demo ready');
   }

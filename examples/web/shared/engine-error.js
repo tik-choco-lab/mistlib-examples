@@ -1,8 +1,3 @@
-const stylesheet = document.createElement('link');
-stylesheet.rel = 'stylesheet';
-stylesheet.href = new URL('./demo-error.css', import.meta.url);
-document.head.append(stylesheet);
-
 let alert;
 
 export function showDemoError(...content) {

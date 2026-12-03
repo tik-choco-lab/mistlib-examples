@@ -1,0 +1,180 @@
+# mistlib-examples
+
+mistlib 的客户端封装（Python / Web / Unity）及使用示例。
+
+引擎本体（Rust 核心及其原生和 WebAssembly 构建产物）位于另一个仓库。本仓库仅包含客户端代码和示例。
+
+English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
+
+如果译文与英文原文有出入，以 README.md 为准。
+
+## 目录结构
+
+| 路径 | 内容 |
+| --- | --- |
+| `wrappers/python/` | Python 封装（`mist` 包，通过 ctypes 调用原生库） |
+| `wrappers/web/` | Web 封装（加载 WebAssembly 构建产物的 ES 模块） |
+| `wrappers/unity/` | Unity 包（`com.tik-choco.mistlib`，通过 P/Invoke 调用） |
+| `examples/python/` | CLI / GUI 客户端和 gRPC 日志收集示例 |
+| `examples/web/` | 浏览器演示（3D 元宇宙、媒体、优化） |
+
+## 安装
+
+每个封装都需要预先构建的引擎二进制文件。这些文件由 [mistlib](https://github.com/tik-choco-lab/mistlib) 发布，本仓库不包含这些文件。
+
+- **Web**：WebAssembly 构建产物以 [`@tik-choco/mistlib`](https://www.npmjs.com/package/@tik-choco/mistlib) 的名称发布到 npm。
+- **Python / Unity**：[每个发行版](https://github.com/tik-choco-lab/mistlib/releases/latest)都提供原生库，文件名为 `mistlib-native-<platform>-<version>.zip`。
+
+所有封装均要求使用 **MistLib 0.8.0-beta.5**。原生和 WASM 构建产物将在 [v0.8.0-beta.5 发行版](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)中提供，引擎将以 `@tik-choco/mistlib@0.8.0-beta.5` 的名称发布到 npm。
+安装 GitHub CLI（`gh`）和 `unzip` 后，运行以下命令下载 0.8.0-beta.5 的构建产物：
+
+```sh
+just fetch 0.8.0-beta.5        # or ./scripts/sync-mistlib.sh --release 0.8.0-beta.5
+```
+
+这会将 WASM 和 Linux x86_64、Windows x86_64、macOS aarch64 的原生库安装到下表所列的路径。若要从引擎源码构建，请运行：
+
+```sh
+cp .env.example .env   # configure the source repository and branch
+just sync              # or ./scripts/sync-mistlib.sh
+```
+
+Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构建。要使用本地构建产物，请让 import map 指向 `../../mistlib-wasm/pkg/mistlib_wasm.js`。其他封装从磁盘读取构建产物，这些文件均不受 Git 跟踪。
+
+| 目标路径 | 引用方 |
+| --- | --- |
+| `target/release/libmistlib.so` | `wrappers/python/mist/core.py` |
+| `mistlib-wasm/pkg/` | `wrappers/web/index.js` |
+| `wrappers/unity/MistLib/Runtime/Plugins/` | Unity 原生插件 |
+
+有关可用设置，请参阅 `.env.example`。如果 `MISTLIB_DEV_PATH` 指向已有的本地检出目录，脚本会保留该目录的状态，不执行 fetch 或 checkout。
+将其留空时，脚本会将仓库克隆到 `.mistlib-dev/` 并自行管理。
+
+## 命令
+
+本仓库使用 [just](https://github.com/casey/just)。运行 `just` 可列出可用任务。
+
+| 命令 | 说明 |
+| --- | --- |
+| `just fetch 0.8.0-beta.5` | 下载发行版构建产物并放到指定路径（无需编译 Rust） |
+| `just sync` | 构建引擎并将产物放到指定路径 |
+| `just sync-fast` | 跳过构建，仅复制已有产物 |
+| `just serve` | 为 Web 示例启动 HTTP 服务器 |
+| `just deps` | 安装 Python 示例的依赖 |
+| `just gui` / `just cli` / `just bot` | 运行 Python 示例 |
+| `just log-server` | 启动 gRPC 日志收集服务器 |
+| `just proto` | 根据 `log.proto` 重新生成 Python 存根 |
+| `just check` | 检查 Python / JavaScript 语法和引擎 API 一致性，并运行发布脚本的测试 |
+| `just publish status\|beta\|stable [--push]` | 查看或准备 Web 封装的发布 |
+| `just clean` | 删除下载的构建产物 |
+
+### 发布 Web 封装
+
+运行 `just publish status` 可查看版本、npm dist-tag 和发布检查项。
+在工作区干净的 `develop` 分支上，`just publish beta` 会开始下一个次版本的 beta 周期，或递增当前 beta 版本号。`just publish beta patch` / `major` 可选择不同的初始版本递增方式。
+`just publish stable` 会结束 beta 周期。加上 `--unity` 可从 Unity 包自身的当前版本出发，按相同的发布渠道和递增方式更新其版本。
+使用 `--dry-run` 可运行所有检查和测试并打印发布计划，同时不做任何修改。
+
+发布要求工作树和暂存区干净，`develop` 已与现有的 `origin/develop` 引用同步，各处固定的引擎版本一致，待发布的 npm 版本尚未发布，且 `just check`、Web 和 Python 测试全部通过。发布前请自行获取远程引用，发布命令不会执行 fetch。发布稳定版封装还要求固定到稳定版引擎。
+
+该命令会更新包版本、安装示例及仓库的变更日志，然后提交这些更新。`--push` 会推送 `develop`，然后在可以快进时更新 `main`，否则会停止并给出合并说明。省略 `--push` 时，命令会打印推送命令。
+**Publish web wrapper** Actions 工作流通过 npm OIDC 可信发布提交版本。维护者必须在 npmjs.com 的 Staged Packages 页面上或通过 `npm stage approve` 使用双因素认证批准暂存的版本。
+Beta 版使用 `beta` dist-tag，稳定版使用 `latest`。批准后，可用 `npm i @tik-choco/mistlib-web@beta` 安装 beta 版。
+
+## 信令
+
+信令使用 Nostr。只有双方的 `inviteSalt`（邀请盐值）和 `inviteCode`（邀请码）都一致，对等节点才能发现彼此。各封装均未提供这两个参数的默认值，请为你的应用选择专用的值。以下示例使用 nostr_auto（自动选择 Nostr 中继）模式：
+
+```js
+new MistNode(id, { signaling: { mode: "nostr_auto", nostr: {
+  inviteSalt: "my-app", inviteCode: "a-shared-secret",
+} } });
+```
+
+各封装的中继设置不同。Python 和 Unity 指向 `ws://127.0.0.1:7777` 上的本地中继，Web 封装则将 `relays` 留空，由引擎在启动时获取中继列表。要使用自己的中继，请显式设置该字段。
+
+默认模式 `nostr_auto`（也可写作 `nostrAuto`）会优先尝试已配置的环回中继。如果能连上其中一个，引擎就不会连接任何远程中继，也不会获取中继列表。如果都连不上，引擎会尝试其余中继。获取到的列表中若也有环回中继（默认列表包含 `ws://localhost:7447`），同样会优先于列表中的远程中继尝试连接。`nostr` 模式会连接所有中继。
+无法访问同一本地中继的节点无法发现仅使用远程中继的节点，因此混用这些配置可能导致节点发现被分割成彼此不可见的组。`websocket` 的行为保持不变。
+
+## 交付方式
+
+| 代码 | 方式 | 交付保证 |
+| --- | --- | --- |
+| 0 | ReliableOrdered | 可靠有序，保证消息送达且顺序不变 |
+| 1 | UnreliableOrdered | 消息可能丢失，送达的消息保持顺序 |
+| 2 | Unreliable | 消息可能丢失或乱序（默认） |
+| 3 | ReliableUnordered | 保证消息送达，不保证顺序 |
+
+所要求的引擎版本支持代码 3。如果对端不支持该方式，引擎会使用可靠有序通道。
+
+Python 和 Web 导出 `DELIVERY_RELIABLE`（0）、`DELIVERY_UNRELIABLE_ORDERED`（1）、`DELIVERY_UNRELIABLE`（2）和 `DELIVERY_RELIABLE_UNORDERED`（3）。
+Unity 通过 `MistEngine.DeliveryMethod` 提供上表所列的方式名称。
+
+MistLib 0.8.0-beta.5 还提供了 `storageTransfer` 的 CP50 默认值。封装直接传递配置，无需设置这些默认值。扁平 FFI JSON 配置中的键为 `storageTransfer`（完整的引擎配置使用 `storage.transfer`）。
+
+## 原生传输（引擎 0.8）
+
+从引擎 0.8 开始，如果两个原生对等节点（Python、Unity 或其他任何原生宿主）都运行 0.8，它们会通过 ICE+QUIC 建立连接，并使用 BBRv3 拥塞控制，取代 WebRTC。上层和封装 API 保持不变。
+如果任一端是浏览器，或是版本低于 0.8 的原生节点，则继续使用 WebRTC。
+如果网络路径阻断 QUIC，双方会在几秒内回退到 WebRTC。
+设置 `"webrtcIceQuic": false` 可让所有节点继续使用 WebRTC。
+仅原生端支持的 `webrtcSctpCongestion`（默认值为 `"reno"`，也可设为 `"bbr3"`）可为整个进程选择 WebRTC DataChannel 的拥塞控制算法。
+原生端的 `get_stats` 会报告每个节点的 `link`（`iceQuic` 或 `webrtc`）。
+
+## 引擎版本
+
+Python 的 `mist` 和 `MistNode` 均提供 `get_version()` / `get_build_info()`。
+Web 提供异步方法 `getVersion()` / `getBuildInfo()`。Unity 提供 `MistEngine.I.GetVersion()` / `GetBuildInfo()`。
+构建信息为 JSON 字符串。这些接口报告的是已加载的引擎信息，与封装包的版本无关。
+
+如果 Web 报告缺少版本导出项，请将 `@tik-choco/mistlib` 更新到 0.8.0-beta.5。
+如果使用本地 import map，请重新运行 `just fetch 0.8.0-beta.5` 或 `just sync`，再重新加载页面。旧的 `mistlib-wasm/pkg` 目录中可能仍是 7 月的 0.1.0 构建产物。
+
+## 事件代码
+
+原生端和 Web 的应用回调使用相同的代码。Python 和 Web 导出 `EVENT_<NAME>` 常量。Unity 通过 `MistLibMessageType` 提供 PascalCase 命名的成员。除非另有说明，载荷均为 UTF-8 字节序列。
+
+| 代码 | 名称 | 发送方 / 载荷 |
+| --- | --- | --- |
+| 0 | RAW | 对等节点 / 应用数据字节 |
+| 1 | OVERLAY | 对等节点 / 覆盖网络数据字节 |
+| 2 | PEER_CONNECTED | 对等节点 / `joined` |
+| 3 | PEER_DISCONNECTED | 对等节点 / `left` |
+| 4 | NEIGHBORS | `rust` / JSON 节点数组 |
+| 5 | AOI_ENTERED | 节点 / `entered` |
+| 6 | AOI_LEFT | 节点 / `left` |
+| 7 | NODE_POSITION_UPDATED | 节点 / JSON `{x,y,z}`，对 AOI 内的节点每个 tick 报告一次 |
+| 8 | AOI_NODES | `rust` / JSON 节点数组 |
+| 9 | ALL_CONNECTIONS_LOST | 自身 / `{"reason":"allConnectionsLost","connectedCount":0}` |
+| 10 | ROOM_JOINED | 发送方为空 / 空字节序列 |
+| 11 | ROOM_JOIN_FAILED | 发送方为空 / 原因字符串 |
+| 12 | ROOM_LEFT | 发送方为空 / 空字节序列 |
+
+Web 媒体回调单独定义为 `MEDIA_EVENT_TRACK_ADDED = 100` 和 `MEDIA_EVENT_TRACK_REMOVED = 101`，它们不属于原生应用回调。
+当会话中已观测到的连接数从非零降到零时，`ALL_CONNECTIONS_LOST` 会触发一次。重新连接后可以再次触发。房间起初为空或显式离开房间时不会触发该事件。触发该事件时，节点仍处于已加入房间的状态。
+
+Web 端对等节点和 AOI 进出事件的载荷均为固定字符串，与原生端一致。
+在 Web 上使用 `TextDecoder` 解码字节，在 Python 中使用 `.decode('utf-8')`。请勿将这些字符串解析为 JSON。
+原生 v2 回调和 Web 回调的第四个参数会传递房间 ID。房间事件的发送方为空，因此需要该 ID 来识别房间。
+Python 示例只加入一个房间。Unity 通过 `OnRoomEvent` 转发房间 ID。
+
+迁移时，Python 移除了 `EVENT_JOIN` / `EVENT_LEAVE`，改用 `EVENT_PEER_CONNECTED` / `EVENT_PEER_DISCONNECTED`，且不保留别名。
+Unity 保留公开枚举的类型名称，并将容易引起误解的成员名改为标准回调名称（`Location` 改为 `Raw`，`Message` 改为 `Overlay`）。
+未使用的 `Heartbeat`、`RequestNodeList` 和 `NodeList` 成员已移除，它们并非引擎回调。
+现有的离开房间方法别名仍标记为弃用，因为重命名这些方法对事件代码迁移没有帮助。
+
+运行 `node scripts/check-engine-api.mjs --source` 可验证事件值、公开导出项、声明和固定版本，无需下载引擎。
+`node scripts/check-engine-api.mjs 0.8.0-beta.5` 还会使用构建产物检查已发布引擎的导出项和枚举，请在发布后运行。
+自动化流程仅使用 `scripts/engine-api.json` 中指定的版本，不使用 npm 的 latest 标签。
+
+有关封装版本的变更，请参阅 [CHANGELOG.md](CHANGELOG.md)。
+
+## 许可证
+
+[Apache License 2.0](LICENSE)
+
+## 离开房间
+
+Python 使用 `node.leave_room(id)` / `node.leave_all_rooms()`，Web 使用 `node.leaveRoom(id)` / `node.leaveAllRooms()`，Unity 使用 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()`。
+每组中，第一个操作用于离开指定房间，第二个用于离开所有房间。
+所有封装都要求使用 mistlib 0.8.0-beta.5。不带参数的离开房间调用已弃用。

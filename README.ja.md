@@ -5,7 +5,7 @@ mistlib のクライアントラッパー (Python / Web / Unity) と、その利
 エンジン本体 (Rust コア、ネイティブ / WebAssembly ビルド) は別リポジトリで管理されており、
 このリポジトリには配布用のクライアントコードとサンプルのみが含まれます。
 
-English: [README.md](README.md)
+English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
 ## 構成
 

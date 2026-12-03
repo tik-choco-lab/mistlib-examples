@@ -5,7 +5,7 @@ Client wrappers for mistlib (Python / Web / Unity) and usage examples.
 The engine itself (the Rust core and its native / WebAssembly builds) lives in a separate
 repository. This repository contains only the client code and the samples.
 
-日本語版: [README.ja.md](README.ja.md)
+日本語版: [README.ja.md](README.ja.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
 ## Layout
 

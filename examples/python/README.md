@@ -17,8 +17,9 @@ and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6). See 
 Install the dependencies and place the engine binary (see the [root README](../../README.md)):
 
 ```sh
-just deps
 just fetch 0.8.0-beta.6
+python3 -m venv .venv && source .venv/bin/activate
+just deps
 ```
 
 Then run a sample from the repository root:

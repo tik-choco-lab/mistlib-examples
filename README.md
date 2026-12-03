@@ -46,11 +46,8 @@ Prerequisites:
 
 - [`just`](https://github.com/casey/just#installation) to run the recipes below. Without it, run
   the script shown in each comment instead.
-- [GitHub CLI (`gh`)](https://cli.github.com/), signed in with `gh auth login`.
 - `unzip`.
-
-The fetch script checks for `gh` and `unzip` and tells you what to install if either is missing.
-It also checks GitHub CLI authentication. If that check fails, run `gh auth login` and retry.
+- `curl` for public downloads without a GitHub account. An already signed-in GitHub CLI (`gh`) is optional.
 
 ```sh
 just fetch 0.8.0-beta.6        # or ./scripts/sync-mistlib.sh --release 0.8.0-beta.6
@@ -96,8 +93,22 @@ We use [just](https://github.com/casey/just). Run `just` to list the recipes.
 | `just publish status\|beta\|stable [--push]` | Inspect or prepare a Web wrapper release |
 | `just clean` | Remove the fetched artifacts |
 
-**Connecting two PCs**\
+**Connecting two PCs**
+
+On each PC, fetch the engine as shown above, then run the following from the repository root:
+
+```sh
+python3 -m venv .venv && source .venv/bin/activate
+just deps
+```
+
 On the first PC run `just cli --remote-relays --id pc-1 --room demo-room`. On the second use the same command with `--id pc-2`.
+
+Each client prints `Connected to <peer-id>` when its first peer connects. If no peer connects within 30 seconds, check the following.
+
+- Both clients use the same room and invite code.
+- Both clients pass `--remote-relays` to use the public relay list.
+- Corporate or mobile networks may require a TURN relay if a direct connection fails.
 
 ### Releasing the Web wrapper
 

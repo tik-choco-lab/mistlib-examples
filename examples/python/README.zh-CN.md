@@ -17,8 +17,9 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 安装依赖并放置引擎二进制文件（见[根目录 README 的安装章节](../../README.zh-CN.md#安装)）。
 
 ```sh
-just deps
 just fetch 0.8.0-beta.6
+python3 -m venv .venv && source .venv/bin/activate
+just deps
 ```
 
 在仓库根目录运行示例。

@@ -36,11 +36,8 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
 - 以下のレシピを実行するには [`just`](https://github.com/casey/just#installation) が必要です。
   `just` がない場合は、各コマンドのコメントに記載されたスクリプトを実行してください。
-- [GitHub CLI (`gh`)](https://cli.github.com/) をインストールし、`gh auth login` でログインしてください。
 - `unzip` をインストールしてください。
-
-`just fetch` は GitHub CLI (`gh`) と `unzip` を確認し、不足しているツールのインストール方法を案内します。
-GitHub CLI の認証状態も確認します。認証チェックに失敗した場合は、`gh auth login` を実行してから再試行してください。
+- GitHub アカウントなしで公開リリースを取得するには `curl` が必要です。ログイン済みの GitHub CLI (`gh`) も使えますが、任意です。
 
 ```sh
 just fetch 0.8.0-beta.6        # または ./scripts/sync-mistlib.sh --release 0.8.0-beta.6
@@ -87,8 +84,22 @@ web のデモは各ページの import map 経由で CDN からエンジンを�
 | `just publish status\|beta\|stable [--push]` | Web ラッパーのリリース状況の確認・準備 |
 | `just clean` | 取得した成果物を削除 |
 
-**2 台の PC を接続する**\
+**2 台の PC を接続する**
+
+両方の PC で上記の手順でエンジンを取得し、リポジトリのルートで次を実行します。
+
+```sh
+python3 -m venv .venv && source .venv/bin/activate
+just deps
+```
+
 1 台目で `just cli --remote-relays --id pc-1 --room demo-room` を実行します。2 台目では同じコマンドで `--id pc-2` を指定します。
+
+最初の相手に接続すると、各クライアントに `Connected to <peer-id>` と表示されます。30 秒たっても接続できない場合は、次の 3 点を確認してください。
+
+- 両方のクライアントでルームと招待コードが一致しているか。
+- 公開リレー一覧を使うために、両方に `--remote-relays` を付けているか。
+- 社内網やモバイル回線で直接接続できない場合は、TURN リレーが必要なことがあります。
 
 ### Web ラッパーのリリース
 

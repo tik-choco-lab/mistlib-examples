@@ -53,3 +53,43 @@ class CliSignalingTests(unittest.TestCase):
         self.assertNotIn("secret-code", summary)
         for expected in ("se***", "shared-salt", "nostr_auto", "ws://[::1]:7777", "--remote-relays"):
             self.assertIn(expected, summary)
+
+    def test_first_connection_and_startup_timeout(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        from cli_client import run_cli
+
+        for connect_at in (1, 32, None):
+            with self.subTest(connect_at=connect_at):
+                client = Mock(
+                    connected_nodes=set(),
+                    neighbor_nodes=set(),
+                    local_transform=SimpleNamespace(position=(0, 0)),
+                )
+
+                def tick():
+                    if client.tick.call_count == connect_at:
+                        client.connected_nodes.add("other-peer")
+                    if client.tick.call_count == 35:
+                        raise KeyboardInterrupt
+
+                client.tick.side_effect = tick
+                output = io.StringIO()
+                with (
+                    patch("cli_client.resolve_signaling",
+                          return_value=(SimpleNamespace(id="peer", room="room", signaling="custom"), None)),
+                    patch.dict("sys.modules", {"client": SimpleNamespace(MistClient=Mock(return_value=client))}),
+                    patch("cli_client.time.monotonic", side_effect=range(35)),
+                    patch("cli_client.time.sleep"),
+                    redirect_stdout(output),
+                ):
+                    run_cli()
+
+                summary = output.getvalue()
+                self.assertEqual(summary.count("Connected to other-peer"), int(connect_at is not None))
+                self.assertEqual(summary.count("No peer connected after 30 seconds"), int(connect_at != 1))
+                if connect_at != 1:
+                    for hint in ("same room and invite code", "--remote-relays", "TURN relay"):
+                        self.assertEqual(summary.count(hint), 1)
+                client.leave_all_rooms.assert_called_once()

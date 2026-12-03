@@ -18,8 +18,9 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
 依存関係のインストールとエンジンバイナリの配置を行います ([ルート README のセットアップ](../../README.ja.md#セットアップ) を参照)。
 
 ```sh
-just deps
 just fetch 0.8.0-beta.6
+python3 -m venv .venv && source .venv/bin/activate
+just deps
 ```
 
 リポジトリのルートから実行します。

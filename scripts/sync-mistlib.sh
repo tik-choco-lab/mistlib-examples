@@ -36,20 +36,19 @@ die() { printf '\033[1;31mエラー:\033[0m %s\n' "$*" >&2; exit 1; }
 
 release_preflight() {
     local missing=0
-    if ! command -v gh >/dev/null 2>&1; then
-        printf '%s\n' 'sync-mistlib: GitHub CLI (gh) is required. Install it from https://cli.github.com/.' >&2
+    if command -v gh >/dev/null 2>&1 && gh auth status --hostname github.com >/dev/null 2>&1; then
+        release_downloader=gh
+    elif command -v curl >/dev/null 2>&1; then
+        release_downloader=curl
+    else
+        printf '%s\n' 'sync-mistlib: Install curl to download public releases without signing in.' >&2
         missing=1
     fi
     if ! command -v unzip >/dev/null 2>&1; then
         printf '%s\n' 'sync-mistlib: unzip is required. Run sudo apt install unzip, sudo dnf install unzip, or brew install unzip. On Windows, use Git Bash with unzip available or install unzip in WSL.' >&2
         missing=1
     fi
-    [ "$missing" -eq 0 ] || return 1
-
-    if ! gh auth status --hostname github.com >/dev/null 2>&1; then
-        printf '%s\n' 'sync-mistlib: GitHub CLI authentication failed. Run gh auth login and try again.' >&2
-        return 1
-    fi
+    [ "$missing" -eq 0 ]
 }
 
 if [ "${1:-}" = "--release" ]; then
@@ -63,11 +62,24 @@ if [ "${1:-}" = "--release" ]; then
     SRC="$release_dir/staged"
     mkdir -p "$SRC/target/release" "$SRC/mistlib-wasm"
     log "リリースを取得: tik-choco-lab/mistlib v$version"
-    gh release download "v$version" -R tik-choco-lab/mistlib --dir "$release_dir" \
-        --pattern "mistlib-native-linux-x86_64-v$version.zip" \
-        --pattern "mistlib-native-windows-x86_64-v$version.zip" \
-        --pattern "mistlib-native-macos-aarch64-v$version.zip" \
-        --pattern "mistlib-wasm-v$version.zip"
+    release_assets=(
+        "mistlib-native-linux-x86_64-v$version.zip"
+        "mistlib-native-windows-x86_64-v$version.zip"
+        "mistlib-native-macos-aarch64-v$version.zip"
+        "mistlib-wasm-v$version.zip"
+    )
+    if [ "$release_downloader" = gh ]; then
+        patterns=()
+        for asset in "${release_assets[@]}"; do
+            patterns+=(--pattern "$asset")
+        done
+        gh release download "v$version" -R tik-choco-lab/mistlib --dir "$release_dir" "${patterns[@]}"
+    else
+        for asset in "${release_assets[@]}"; do
+            curl --fail --location --silent --show-error --output "$release_dir/$asset" \
+                "https://github.com/tik-choco-lab/mistlib/releases/download/v$version/$asset"
+        done
+    fi
     for platform in linux-x86_64 windows-x86_64 macos-aarch64; do
         unzip -q "$release_dir/mistlib-native-$platform-v$version.zip" -d "$release_dir/$platform"
     done

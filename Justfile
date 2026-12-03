@@ -1,4 +1,4 @@
-set shell := ["bash", "-lc"]
+set shell := ["bash", "-c"]
 
 py := "python3"
 
@@ -7,7 +7,7 @@ default:
 
 # --- エンジン成果物の取得 (設定は .env / .env.example を参照) ---
 
-# GitHub リリースから全プラットフォームの成果物を取得する (gh / unzip が必要)。
+# GitHub リリースから全プラットフォームの成果物を取得する (unzip と curl、または unzip と認証済みの gh が必要)。
 fetch version="0.8.0-beta.6":
     ./scripts/sync-mistlib.sh --release {{quote(version)}}
 

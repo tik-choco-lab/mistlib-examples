@@ -30,11 +30,8 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 前提条件
 
 - 安装 [`just`](https://github.com/casey/just#installation) 以运行下列命令。未安装 `just` 时，可直接运行各条注释中给出的脚本。
-- 安装 [GitHub CLI（`gh`）](https://cli.github.com/)，并运行 `gh auth login` 登录。
 - 安装 `unzip`。
-
-`just fetch` 会检查 GitHub CLI（`gh`）和 `unzip`，并提示如何安装缺失的工具。
-它还会检查 GitHub CLI 的身份验证状态。如果检查失败，请运行 `gh auth login` 后重试。
+- 无需 GitHub 账号即可用 `curl` 下载公开发行版。也可使用已登录的 GitHub CLI（`gh`）。
 
 ```sh
 just fetch 0.8.0-beta.6        # 或 ./scripts/sync-mistlib.sh --release 0.8.0-beta.6
@@ -76,8 +73,22 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构�
 | `just publish status\|beta\|stable [--push]` | 查看或准备 Web 封装的发布 |
 | `just clean` | 删除下载的构建产物 |
 
-**连接两台电脑**\
+**连接两台电脑**
+
+在两台电脑上按上文步骤下载引擎，然后在仓库根目录运行以下命令：
+
+```sh
+python3 -m venv .venv && source .venv/bin/activate
+just deps
+```
+
 在第一台电脑上运行 `just cli --remote-relays --id pc-1 --room demo-room`。在第二台电脑上运行相同命令，将节点 ID 改为 `--id pc-2`。
+
+首次连接到对端时，每个客户端都会显示 `Connected to <peer-id>`。如果 30 秒后仍未连接，请检查以下三点。
+
+- 两端使用相同的房间和邀请码。
+- 两端都添加了 `--remote-relays`，以使用公共中继列表。
+- 在企业网络或移动网络上，如果无法直连，可能需要 TURN 中继。
 
 ### 发布 Web 封装
 

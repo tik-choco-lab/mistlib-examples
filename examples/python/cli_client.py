@@ -71,17 +71,33 @@ def run_cli():
     print(f"[*] Starting CLI Client: {args.id} in room: {args.room}")
     print_signaling(args, node_config)
     client = MistClient(args)
+    started_at = time.monotonic()
     client.start(node_config=node_config)
 
     try:
         print("[*] Client running. Press Ctrl+C to stop.")
-        last_print = 0
+        last_print = float("-inf")
+        connected_once = False
+        printed_help = False
         while True:
             client.tick()
-            if time.time() - last_print > 5.0:
+            now = time.monotonic()
+            if client.connected_nodes and not connected_once:
+                print(f"[*] Connected to {min(client.connected_nodes)}", flush=True)
+                connected_once = True
+            if not connected_once and not printed_help and now - started_at >= 30:
+                print(
+                    "[*] No peer connected after 30 seconds. Check the following:\n"
+                    "    - Use the same room and invite code on both clients.\n"
+                    "    - Pass --remote-relays on both clients when using the public relay list.\n"
+                    "    - Corporate or mobile networks may need a TURN relay when a direct connection fails.",
+                    flush=True,
+                )
+                printed_help = True
+            if now - last_print >= 5.0:
                 pos = client.local_transform.position
                 print(f"[Status] Pos:({pos[0]:.1f}, {pos[1]:.1f}) | Conn:{len(client.connected_nodes)} | Neighbors:{len(client.neighbor_nodes)}")
-                last_print = time.time()
+                last_print = now
 
             time.sleep(0.1)
     except KeyboardInterrupt:

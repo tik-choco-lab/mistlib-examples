@@ -6,7 +6,7 @@ mistlib のダイナミックライブラリ (`.dll` / `.so` / `.dylib`) を Pyt
 と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5) で公開予定です。
 セットアップと共通イベント表は [ルート README](../../README.ja.md) を参照してください。
 
-English: [README.md](README.md)
+English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
 - `mist/core.py`: C FFI 定義と `MistNode` クラス
 - `mist/transform.py`: 位置同期用ユーティリティ
@@ -29,6 +29,10 @@ print(get_build_info())              # ビルド情報の JSON 文字列
 mistlib ネイティブ **0.8.0-beta.5**が必要です。リポジトリルートで `just fetch 0.8.0-beta.5` を
 実行して配置してください。メタデータはネイティブのサイズ照会 API で取得し、
 `node.init()` の前に `node.get_version()` / `node.get_build_info()` からも呼び出せます。
+
+ネイティブエンジンが見つからないか読み込めない場合は、ライブラリのパスとインストール手順を含む
+`MistLibNotFoundError` が発生します。リポジトリルートで `just fetch 0.8.0-beta.5` または
+`./scripts/sync-mistlib.sh --release 0.8.0-beta.5` を実行してください。どちらにも `gh` と `unzip` が必要です。
 
 ストレージは `storage_add(name, data)`、`storage_add_at(name, data, x, y, z)`、
 `storage_get(cid)` (bytes または `None`) を使います。
@@ -73,7 +77,7 @@ node.leave_all_rooms()     # 全ルームを退出してエンジンを解放
 ## イベントと変更履歴
 
 Python は独立した版番号を持たないソース配布パッケージです。今回の変更では
-エンジン 0.7.1 のみを対象にし、`EVENT_JOIN` / `EVENT_LEAVE` を
+エンジン 0.7.1 への移行で、`EVENT_JOIN` / `EVENT_LEAVE` を
 `EVENT_PEER_CONNECTED` / `EVENT_PEER_DISCONNECTED` に改名しました（alias なし）。
 イベント 0〜12 をすべて公開し、`EVENT_NODE_POSITION_UPDATED` (7)、
 `EVENT_ROOM_JOINED` (10)、`EVENT_ROOM_JOIN_FAILED` (11)、`EVENT_ROOM_LEFT` (12) を含みます。

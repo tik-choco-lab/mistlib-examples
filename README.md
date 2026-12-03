@@ -32,6 +32,7 @@ All wrappers target **MistLib 0.8.0-beta.5 exactly**. Native and WASM artifacts 
 in the [v0.8.0-beta.5 release](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5),
 and the engine will be published on npm as `@tik-choco/mistlib@0.8.0-beta.5`.
 `just fetch` checks for GitHub CLI (`gh`) and `unzip` and tells you what to install if either is missing.
+It also checks GitHub CLI authentication. If that check fails, run `gh auth login` and retry.
 
 ```sh
 just fetch 0.8.0-beta.5        # or ./scripts/sync-mistlib.sh --release 0.8.0-beta.5

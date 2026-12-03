@@ -6,7 +6,7 @@ Engine 0.8.0-beta.5 will be available on [GitHub Releases](https://github.com/ti
 and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5). See the
 [root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.5 exactly.
 
-日本語版: [README.ja.md](README.ja.md)
+日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
 - `mist/core.py`: C FFI definitions and the `MistNode` class
 - `mist/transform.py`: Utilities for position synchronization
@@ -29,6 +29,11 @@ See [examples/python](../../examples/python) for working code.
 Requires mistlib native **0.8.0-beta.5**. Run `just fetch 0.8.0-beta.5` at the repository
 root to install it. Metadata uses the native size-query API and is also available
 as `node.get_version()` / `node.get_build_info()` before `node.init()`.
+
+If the native engine is missing or cannot be loaded, the wrapper raises
+`MistLibNotFoundError` with the library path and installation instructions. From
+the repository root, run `just fetch 0.8.0-beta.5` or
+`./scripts/sync-mistlib.sh --release 0.8.0-beta.5`. Both require `gh` and `unzip`.
 
 Storage methods are `storage_add(name, data)`,
 `storage_add_at(name, data, x, y, z)` and `storage_get(cid)` (bytes or `None`).

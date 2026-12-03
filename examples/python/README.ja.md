@@ -6,7 +6,7 @@ mistlib を Python から使うサンプルです。
 と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5) で公開予定です。
 セットアップと共通イベント表は [ルート README](../../README.ja.md) を参照してください。
 
-English: [README.md](README.md)
+English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
 - `gui_client.py`: Pygame による 2D 空間の可視化。自分とボットの位置をリアルタイムに表示します。
 - `cli_client.py`: コンソールベースの位置更新。
@@ -46,6 +46,13 @@ python examples/python/gui_client.py --id my-node --room demo-room
 従来の `--signaling` は指定のシグナリングエンドポイントを使います。
 
 各ピアには異なるノード ID を指定し、リレー、ルーム、招待ソルト、招待コードをそろえてください。
+2 台の PC では、両方からアクセスできるリレー URL を指定し、各 PC で以下を実行します。
+2 台目では `pc-1` を `pc-2` に変更してください。
+
+```sh
+just cli --id pc-1 --relay ws://relay.example:7777 --room demo-room --invite-code my-demo
+```
+
 Web のメタバースデモに参加するには次のコマンドを実行します。
 
 ```sh

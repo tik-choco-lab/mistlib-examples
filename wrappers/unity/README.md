@@ -1,5 +1,7 @@
 # Unity wrapper
 
+日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
+
 The `MistLib` package calls the native mistlib engine through P/Invoke.
 Place the platform library in `MistLib/Runtime/Plugins/` (see the repository setup).
 Requires mistlib native **0.8.0-beta.5**. Run `just fetch 0.8.0-beta.5` at the repository

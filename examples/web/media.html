@@ -159,6 +159,15 @@
       background: linear-gradient(135deg, #dc2626, #b91c1c);
     }
 
+    :focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .video-card.clickable:focus-visible {
+      outline-offset: -3px;
+    }
+
     button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
@@ -494,10 +503,10 @@
 
       <div class="stat">
         <div class="label">Status</div>
-        <div class="value" id="statusText">idle</div>
+        <div class="value" id="statusText" role="status">idle</div>
       </div>
 
-      <div class="pill"><span class="dot" id="statusDot"></span><span id="statusPill">disconnected</span></div>
+      <div class="pill" aria-hidden="true"><span class="dot" id="statusDot"></span><span id="statusPill">disconnected</span></div>
 
       <div class="hint">
         別タブを2つ開いて同じ room に参加すると、remote track の受信を確認できます。
@@ -511,7 +520,7 @@
           <h2>Media surfaces</h2>
         </div>
         <div class="video-grid" id="videoGrid">
-          <article class="video-card empty-state" id="peerEmptyState" lang="en">
+          <article class="video-card empty-state" id="peerEmptyState" lang="en" role="status" aria-live="polite">
             <div class="card-message">
               <strong id="peerEmptyTitle">No peers connected yet</strong>
               <span id="peerEmptyText">Wait for someone to join, or open this demo in another tab or on another device and join with the same Room ID and Signaling URL settings.</span>
@@ -531,7 +540,7 @@
   </div>
 
   <div class="viewer" id="screenViewer" aria-hidden="true">
-    <div class="viewer-panel">
+    <div class="viewer-panel" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" aria-describedby="viewerMeta">
       <div class="viewer-bar">
         <div class="viewer-title">
           <strong id="viewerTitle">Screen viewer</strong>
@@ -729,13 +738,19 @@
           // ignore
         }
       }
+      const wasOpen = isViewerOpen();
+      const returnFocus = localState.viewer.returnFocus;
       viewerStage.innerHTML = '';
       screenViewer.classList.remove('open');
       screenViewer.setAttribute('aria-hidden', 'true');
       localState.viewer = { sourceKey: null, media: null };
+      if (wasOpen && returnFocus?.isConnected) {
+        returnFocus.focus();
+      }
     }
 
     function openViewer({ key, title, meta, sourceMedia, muted = false }) {
+      const returnFocus = isViewerOpen() ? localState.viewer.returnFocus : document.activeElement;
       closeViewer();
 
       const tagName = sourceMedia.tagName?.toLowerCase() === 'audio' ? 'audio' : 'video';
@@ -744,6 +759,7 @@
       media.playsInline = true;
       media.controls = true;
       media.muted = muted;
+      media.setAttribute('aria-label', title);
       if (tagName === 'video') {
         media.srcObject = sourceMedia.srcObject;
       } else {
@@ -755,7 +771,8 @@
       viewerMeta.textContent = meta;
       screenViewer.classList.add('open');
       screenViewer.setAttribute('aria-hidden', 'false');
-      localState.viewer = { sourceKey: key, media };
+      localState.viewer = { sourceKey: key, media, returnFocus };
+      viewerCloseBtn.focus();
     }
 
     async function openFullscreenViewer() {
@@ -768,15 +785,34 @@
       }
     }
 
+    function unbindCardViewer(card) {
+      card.classList.remove('clickable');
+      card.onclick = null;
+      card.onkeydown = null;
+      card.removeAttribute('tabindex');
+      card.removeAttribute('role');
+      card.removeAttribute('aria-label');
+    }
+
     function bindCardViewer(entry, { key, title, meta, muted = false }) {
       const isVideoCard = entry.media.tagName?.toLowerCase() === 'video';
       if (!isVideoCard) {
-        entry.card.classList.remove('clickable');
-        entry.card.onclick = null;
+        unbindCardViewer(entry.card);
         return;
       }
+      const open = () => openViewer({ key, title, meta, sourceMedia: entry.media, muted });
       entry.card.classList.add('clickable');
-      entry.card.onclick = () => openViewer({ key, title, meta, sourceMedia: entry.media, muted });
+      entry.card.tabIndex = 0;
+      entry.card.setAttribute('role', 'button');
+      entry.card.setAttribute('aria-label', `Enlarge ${title}`);
+      entry.card.onclick = open;
+      entry.card.onkeydown = (event) => {
+        if (event.target !== entry.card) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      };
     }
 
     function makeCard(id, label, kind, isLocal = false) {
@@ -787,6 +823,7 @@
       const media = kind === 'audio' ? document.createElement('audio') : document.createElement('video');
       media.autoplay = true;
       media.playsInline = true;
+      media.setAttribute('aria-label', `${isLocal ? 'Local' : 'Remote'} ${kind}: ${label}`);
       if (isLocal) {
         media.muted = true;
       }
@@ -889,6 +926,7 @@
         // ignore
       }
       entry.media.srcObject = null;
+      unbindCardViewer(entry.card);
       entry.card.classList.remove('audio-only');
       entry.card.classList.add('ended');
       entry.card.innerHTML = '';

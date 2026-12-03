@@ -1325,7 +1325,7 @@
       }
       switch (name) {
         case 'NotAllowedError':
-          return `Access to your ${device} was denied. Allow access in your browser or system settings and try again.`;
+          return `Access to your ${device} was denied. Allow access for this site in your browser’s site permissions and check your system privacy settings if access is still blocked.`;
         case 'NotFoundError':
           return `No ${device} was found. Connect or enable one and try again.`;
         case 'NotReadableError':
@@ -1346,7 +1346,19 @@
         if (localState.node !== node) return;
         log(`${kind} start failed: ${error?.message ?? error}`);
         captureAlert?.remove();
-        captureAlert = showDemoError(captureErrorMessage(error?.name, TRACK_SPECS[kind].label));
+        const message = captureErrorMessage(error?.name, TRACK_SPECS[kind].label);
+        if (kind === 'screen') {
+          captureAlert = showDemoError(message);
+          return;
+        }
+
+        const detail = document.createElement('div');
+        detail.textContent = message;
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = 'Retry';
+        retry.addEventListener('click', () => startCapture(kind, start));
+        captureAlert = showDemoError(detail, retry);
       }
     }
 

@@ -93,6 +93,10 @@
         <div class="glass-panel">
             <div class="status-header">Network</div>
             <div class="status-value" id="ui-peers">Nearby nodes: 0</div>
+            <div aria-live="polite">
+                <div id="network-startup">Starting the demo...</div>
+                <div id="zero-peer-help" hidden>You can explore on your own. To try multiplayer, share this page and ask a friend to join you nearby.</div>
+            </div>
         </div>
     </div>
     <div id="controls-help" class="glass-panel">
@@ -287,6 +291,16 @@
         const localPlayer = new Avatar(scene, loader, true);
         const firstMove = document.getElementById('first-move');
         const movementControls = document.getElementById('movement-controls');
+        const peerCount = document.getElementById('ui-peers');
+        const networkStartup = document.getElementById('network-startup');
+        const zeroPeerHelp = document.getElementById('zero-peer-help');
+        let roomReady = false;
+        let nearbyCount = 0;
+
+        function updateZeroPeerHelp() {
+            zeroPeerHelp.hidden = !roomReady || nearbyCount !== 0;
+        }
+
         const peers = {}; // id -> Avatar
         node.onEvent((type, fromId, payload) => {
             if (type === EVENT_NODE_POSITION_UPDATED && fromId !== myId) {
@@ -298,11 +312,20 @@
                 document.getElementById('ui-status').innerText = 'All connections lost';
             } else if (type === EVENT_ROOM_JOINED) {
                 document.getElementById('ui-status').innerText = 'Room ready';
+                roomReady = true;
+                networkStartup.hidden = true;
+                updateZeroPeerHelp();
             } else if (type === EVENT_ROOM_JOIN_FAILED) {
                 document.getElementById('ui-status').innerText = 'Join failed';
+                roomReady = false;
+                networkStartup.hidden = true;
+                updateZeroPeerHelp();
                 console.error(new TextDecoder().decode(payload));
             } else if (type === EVENT_ROOM_LEFT) {
                 document.getElementById('ui-status').innerText = 'Left room';
+                roomReady = false;
+                networkStartup.hidden = true;
+                updateZeroPeerHelp();
             }
         });
         node.joinRoom("metaverse-lobby");
@@ -352,7 +375,9 @@
                         peers[nb.id].transform.update(nb.x, nb.z);
                     }
                 });
-                document.getElementById('ui-peers').innerText = 'Nearby nodes: ' + nbs.length;
+                nearbyCount = nbs.length;
+                peerCount.innerText = 'Nearby nodes: ' + nearbyCount;
+                updateZeroPeerHelp();
                 lastSync = now;
             }
 

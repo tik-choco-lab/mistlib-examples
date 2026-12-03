@@ -64,19 +64,15 @@
         }
 
         #forward-control {
-            display: none;
             min-height: 44px;
             touch-action: none;
             user-select: none;
             color: inherit;
         }
 
-        @media (any-pointer: coarse) {
-            #forward-control { display: block; }
-        }
-
-        @media (pointer: coarse) {
-            #keyboard-controls { display: none; }
+        #forward-control:focus-visible {
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
         }
 
         .key {
@@ -105,16 +101,16 @@
     <div id="ui-overlay">
         <a class="glass-panel" href="demos.html">Back to all demos</a>
         <div class="glass-panel">
-            <div class="status-header">Identity</div>
-            <div class="status-value highlight" id="ui-id">Generating...</div>
+            <div class="status-header" id="identity-label">Identity</div>
+            <div class="status-value highlight" id="ui-id" role="status" aria-labelledby="identity-label">Generating...</div>
         </div>
         <div class="glass-panel">
-            <div class="status-header">Connection</div>
-            <div class="status-value" id="ui-status">Initializing...</div>
+            <div class="status-header" id="connection-label">Connection</div>
+            <div class="status-value" id="ui-status" role="status" aria-labelledby="connection-label">Initializing...</div>
         </div>
         <div class="glass-panel">
             <div class="status-header">Network</div>
-            <div class="status-value" id="ui-peers">Nearby nodes: 0</div>
+            <div class="status-value" id="ui-peers" role="status">Nearby nodes: 0</div>
             <div aria-live="polite">
                 <div id="network-startup">Starting the demo...</div>
                 <div id="zero-peer-help" hidden>You can explore on your own. To try multiplayer, share this page and ask a friend to join you nearby.</div>
@@ -123,8 +119,9 @@
     </div>
     <div id="controls-help" class="glass-panel">
         <div class="status-header">Controls</div>
-        <button id="forward-control" class="key" type="button">Hold to move forward</button>
-        <div id="keyboard-controls">
+        <button id="forward-control" class="key" type="button" aria-describedby="forward-help">Hold to move forward</button>
+        <span id="forward-help" hidden>Hold Space or Enter to move. Release to stop.</span>
+        <div id="keyboard-controls" role="group" aria-label="Keyboard and camera controls">
             <div aria-live="polite">
                 <span id="first-move">Press <span class="key">W</span> to take your first step.</span>
                 <span id="movement-controls" hidden><span class="highlight">You moved!</span>
@@ -364,6 +361,16 @@
         window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k in keys) keys[k] = 0; });
 
         let forwardPointer = null;
+        let forwardKey = null;
+        forwardControl.addEventListener('keydown', e => {
+            if (e.key !== ' ' && e.key !== 'Enter') return;
+            e.preventDefault();
+            if (!e.repeat) forwardKey = e.key;
+        });
+        forwardControl.addEventListener('keyup', e => {
+            if (e.key === forwardKey) forwardKey = null;
+        });
+        forwardControl.addEventListener('blur', () => { forwardKey = null; });
         forwardControl.addEventListener('pointerdown', e => {
             if (e.button !== 0 || forwardPointer !== null) return;
             forwardControl.setPointerCapture(e.pointerId);
@@ -376,6 +383,7 @@
         }
         window.addEventListener('blur', () => {
             forwardPointer = null;
+            forwardKey = null;
             keys.w = keys.a = keys.s = keys.d = 0;
         });
 
@@ -388,7 +396,7 @@
 
             // Local Movement
             let vx = 0, vz = 0;
-            if (keys.w || forwardPointer !== null) { vx += Math.sin(camTheta); vz += Math.cos(camTheta); }
+            if (keys.w || forwardPointer !== null || forwardKey !== null) { vx += Math.sin(camTheta); vz += Math.cos(camTheta); }
             if (keys.s) { vx -= Math.sin(camTheta); vz -= Math.cos(camTheta); }
             if (keys.a) { vx += Math.sin(camTheta + Math.PI / 2); vz += Math.cos(camTheta + Math.PI / 2); }
             if (keys.d) { vx += Math.sin(camTheta - Math.PI / 2); vz += Math.cos(camTheta - Math.PI / 2); }
@@ -421,9 +429,11 @@
                         peers[nb.id].transform.update(nb.x, nb.z);
                     }
                 });
-                nearbyCount = nbs.length;
-                peerCount.innerText = 'Nearby nodes: ' + nearbyCount;
-                updateZeroPeerHelp();
+                if (nearbyCount !== nbs.length) {
+                    nearbyCount = nbs.length;
+                    peerCount.innerText = 'Nearby nodes: ' + nearbyCount;
+                    updateZeroPeerHelp();
+                }
                 lastSync = now;
             }
 

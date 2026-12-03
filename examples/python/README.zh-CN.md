@@ -4,7 +4,7 @@
 
 引擎 0.8.0-beta.5 将在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)
 和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5) 上发布。
-安装步骤和通用事件表见[根目录 README](../../README.zh-CN.md)。
+安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。这些客户端仅适用于引擎 0.8.0-beta.5。
 
 English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
@@ -14,7 +14,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 ## 运行
 
-安装依赖并放置引擎二进制文件（见[根目录 README](../../README.zh-CN.md)）。
+安装依赖并放置引擎二进制文件（见[根目录 README 的安装章节](../../README.zh-CN.md#安装)）。
 
 ```sh
 just deps

@@ -29,8 +29,16 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
   `mistlib-native-<platform>-<version>.zip`。
 
 すべてのラッパーは **MistLib 0.8.0-beta.5 のみ**を対象にします。ネイティブと WASM の成果物は
-[v0.8.0-beta.5 リリース](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5) で公開予定で、
-エンジンは npm の `@tik-choco/mistlib@0.8.0-beta.5` として公開予定です。
+[v0.8.0-beta.5 リリース](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5) に添付されており、
+エンジンは npm で `@tik-choco/mistlib@0.8.0-beta.5` として公開されています。
+
+前提条件
+
+- 以下のレシピを実行するには [`just`](https://github.com/casey/just#installation) が必要です。
+  `just` がない場合は、各コマンドのコメントに記載されたスクリプトを実行してください。
+- [GitHub CLI (`gh`)](https://cli.github.com/) をインストールし、`gh auth login` でログインしてください。
+- `unzip` をインストールしてください。
+
 `just fetch` は GitHub CLI (`gh`) と `unzip` を確認し、不足しているツールのインストール方法を案内します。
 GitHub CLI の認証状態も確認します。認証チェックに失敗した場合は、`gh auth login` を実行してから再試行してください。
 

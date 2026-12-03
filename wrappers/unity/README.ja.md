@@ -9,7 +9,7 @@ Linux x86_64、Windows x86_64、macOS aarch64 用のプラグインがインス�
 
 エンジン 0.8.0-beta.5 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)
 と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5) で公開予定です。
-セットアップ手順と共通イベント表は [ルート README](../../README.ja.md) を参照してください。
+セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
 このラッパーはエンジン 0.8.0-beta.5 専用です。
 
 ```csharp

@@ -25,19 +25,26 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 - **Web**：WebAssembly 构建产物以 [`@tik-choco/mistlib`](https://www.npmjs.com/package/@tik-choco/mistlib) 的名称发布到 npm。
 - **Python / Unity**：[每个发行版](https://github.com/tik-choco-lab/mistlib/releases/latest)都提供原生库，文件名为 `mistlib-native-<platform>-<version>.zip`。
 
-所有封装均要求使用 **MistLib 0.8.0-beta.5**。原生和 WASM 构建产物将在 [v0.8.0-beta.5 发行版](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)中提供，引擎将以 `@tik-choco/mistlib@0.8.0-beta.5` 的名称发布到 npm。
+所有封装均要求使用 **MistLib 0.8.0-beta.5**。原生和 WASM 构建产物随 [v0.8.0-beta.5 发行版](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)提供，引擎已在 npm 上以 `@tik-choco/mistlib@0.8.0-beta.5` 的名称发布。
+
+前提条件
+
+- 安装 [`just`](https://github.com/casey/just#installation) 以运行下列命令。未安装 `just` 时，可直接运行各条注释中给出的脚本。
+- 安装 [GitHub CLI（`gh`）](https://cli.github.com/)，并运行 `gh auth login` 登录。
+- 安装 `unzip`。
+
 `just fetch` 会检查 GitHub CLI（`gh`）和 `unzip`，并提示如何安装缺失的工具。
 它还会检查 GitHub CLI 的身份验证状态。如果检查失败，请运行 `gh auth login` 后重试。
 
 ```sh
-just fetch 0.8.0-beta.5        # or ./scripts/sync-mistlib.sh --release 0.8.0-beta.5
+just fetch 0.8.0-beta.5        # 或 ./scripts/sync-mistlib.sh --release 0.8.0-beta.5
 ```
 
 这会将 WASM 和 Linux x86_64、Windows x86_64、macOS aarch64 的原生库安装到下表所列的路径。若要从引擎源码构建，请运行：
 
 ```sh
-cp .env.example .env   # configure the source repository and branch
-just sync              # or ./scripts/sync-mistlib.sh
+cp .env.example .env   # 配置源仓库和分支
+just sync              # 或 ./scripts/sync-mistlib.sh
 ```
 
 Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构建。要使用本地构建产物，请让 import map 指向 `../../mistlib-wasm/pkg/mistlib_wasm.js`。其他封装从磁盘读取构建产物，这些文件均不受 Git 跟踪。

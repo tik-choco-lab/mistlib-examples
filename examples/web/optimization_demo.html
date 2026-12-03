@@ -152,6 +152,7 @@
         </div>
 
         <div class="ui-panel">
+            <a href="demos.html" style="color: inherit">Back to all demos</a>
             <h2>P2P Overlay Stats (3D)</h2>
             <div class="stat-row">
                 <span>My ID:</span>
@@ -481,7 +482,7 @@
 
             // Camera Controls
             document.getElementById('canvas-container').addEventListener('click', (e) => {
-                if (e.target.tagName !== 'BUTTON') document.body.requestPointerLock();
+                if (!e.target.closest('button, a')) document.body.requestPointerLock();
             });
 
             document.addEventListener('mousemove', e => {

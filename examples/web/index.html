@@ -25,6 +25,11 @@
             gap: 10px;
         }
 
+        #ui-overlay > a {
+            align-self: flex-start;
+            pointer-events: auto;
+        }
+
         .glass-panel {
             background: rgba(20, 20, 30, 0.6);
             backdrop-filter: blur(10px);
@@ -98,6 +103,7 @@
 
 <body>
     <div id="ui-overlay">
+        <a class="glass-panel" href="demos.html">Back to all demos</a>
         <div class="glass-panel">
             <div class="status-header">Identity</div>
             <div class="status-value highlight" id="ui-id">Generating...</div>
@@ -287,7 +293,7 @@
         // --- Pointer Lock & Camera Logic ---
         const forwardControl = document.getElementById('forward-control');
         document.addEventListener('click', e => {
-            if (e.target !== forwardControl) document.body.requestPointerLock?.();
+            if (e.target !== forwardControl && !e.target.closest('a')) document.body.requestPointerLock?.();
         });
 
         const focusHint = document.getElementById('focus-hint');

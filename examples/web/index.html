@@ -58,6 +58,22 @@
             left: 20px;
         }
 
+        #forward-control {
+            display: none;
+            min-height: 44px;
+            touch-action: none;
+            user-select: none;
+            color: inherit;
+        }
+
+        @media (any-pointer: coarse) {
+            #forward-control { display: block; }
+        }
+
+        @media (pointer: coarse) {
+            #keyboard-controls { display: none; }
+        }
+
         .key {
             display: inline-block;
             background: rgba(255, 255, 255, 0.1);
@@ -101,15 +117,18 @@
     </div>
     <div id="controls-help" class="glass-panel">
         <div class="status-header">Controls</div>
-        <div aria-live="polite">
-            <span id="first-move">Press <span class="key">W</span> to take your first step.</span>
-            <span id="movement-controls" hidden><span class="highlight">You moved!</span>
-                Use <span class="key">W</span><span class="key">A</span><span class="key">S</span><span
-                    class="key">D</span> to move.</span>
-        </div>
-        <div>
-            <span id="focus-hint">Click anywhere to focus the camera.</span>
-            <span id="release-hint" hidden>Press <span class="key">Esc</span> to release the mouse.</span>
+        <button id="forward-control" class="key" type="button">Hold to move forward</button>
+        <div id="keyboard-controls">
+            <div aria-live="polite">
+                <span id="first-move">Press <span class="key">W</span> to take your first step.</span>
+                <span id="movement-controls" hidden><span class="highlight">You moved!</span>
+                    Use <span class="key">W</span><span class="key">A</span><span class="key">S</span><span
+                        class="key">D</span> to move.</span>
+            </div>
+            <div>
+                <span id="focus-hint">Click anywhere to focus the camera.</span>
+                <span id="release-hint" hidden>Press <span class="key">Esc</span> to release the mouse.</span>
+            </div>
         </div>
     </div>
 
@@ -266,8 +285,9 @@
         let camPhi = 0.8, camTheta = 0, camRadius = 8;
 
         // --- Pointer Lock & Camera Logic ---
-        document.addEventListener('click', () => {
-            document.body.requestPointerLock();
+        const forwardControl = document.getElementById('forward-control');
+        document.addEventListener('click', e => {
+            if (e.target !== forwardControl) document.body.requestPointerLock?.();
         });
 
         const focusHint = document.getElementById('focus-hint');
@@ -333,6 +353,22 @@
         window.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k in keys) keys[k] = 1; });
         window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k in keys) keys[k] = 0; });
 
+        let forwardPointer = null;
+        forwardControl.addEventListener('pointerdown', e => {
+            if (e.button !== 0 || forwardPointer !== null) return;
+            forwardControl.setPointerCapture(e.pointerId);
+            forwardPointer = e.pointerId;
+        });
+        for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+            forwardControl.addEventListener(event, e => {
+                if (e.pointerId === forwardPointer) forwardPointer = null;
+            });
+        }
+        window.addEventListener('blur', () => {
+            forwardPointer = null;
+            keys.w = keys.a = keys.s = keys.d = 0;
+        });
+
         let pX = 0, pZ = 0, lastSync = 0;
         const clock = new THREE.Clock();
 
@@ -342,7 +378,7 @@
 
             // Local Movement
             let vx = 0, vz = 0;
-            if (keys.w) { vx += Math.sin(camTheta); vz += Math.cos(camTheta); }
+            if (keys.w || forwardPointer !== null) { vx += Math.sin(camTheta); vz += Math.cos(camTheta); }
             if (keys.s) { vx -= Math.sin(camTheta); vz -= Math.cos(camTheta); }
             if (keys.a) { vx += Math.sin(camTheta + Math.PI / 2); vz += Math.cos(camTheta + Math.PI / 2); }
             if (keys.d) { vx += Math.sin(camTheta - Math.PI / 2); vz += Math.cos(camTheta - Math.PI / 2); }

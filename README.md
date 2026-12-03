@@ -20,13 +20,8 @@ repository. This repository contains only the client code and the samples.
 ## Browser demo quickstart
 
 From the repository root, run `python3 -m http.server 8000 --bind localhost`.
-Open `http://localhost:8000` in your browser and use the entry path below.
-
-| Demo | Entry path | First action |
-| --- | --- | --- |
-| 3D metaverse | [`/examples/web/index.html`](examples/web/index.html) | Press **W** to move forward. |
-| Media | [`/examples/web/media.html`](examples/web/media.html) | Click **Join room** to join the displayed room. |
-| Optimization | [`/examples/web/optimization_demo.html`](examples/web/optimization_demo.html) | Click **Spawn Bot Simulation (+10)** to add ten bots. |
+Open the [MistLib demo landing page](http://localhost:8000/examples/web/demos.html)
+to choose a demo and see its first action.
 
 The demos need internet access to load MistLib WebAssembly from a CDN. The 3D
 metaverse and optimization demos also load Three.js and a 3D model remotely.

@@ -19,12 +19,31 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
 ## ブラウザデモのクイックスタート
 
-リポジトリのルートで `python3 -m http.server 8000 --bind localhost` を実行します。
-ブラウザで [MistLib デモ一覧](examples/web/demos.html)（`http://localhost:8000/examples/web/demos.html`）を開くと、デモを選んで最初の操作を確認できます。
-
-デモは CDN から MistLib の WebAssembly を読み込むため、インターネット接続が必要です。
+必要なのは、このリポジトリのコピー、Python 3、最新のデスクトップまたはモバイルのブラウザ、
+インターネット接続だけです。デモは CDN から MistLib の WebAssembly を読み込み、
 3D メタバースと最適化のデモは Three.js と 3D モデルも外部から読み込みます。
-既定の設定でデモを実行する場合は、ラッパーのセットアップを省略できます。
+そのため `just`、`unzip`、`curl`、GitHub CLI、`just fetch` は不要です。
+既定の設定でデモを実行する場合は、[セットアップ](#セットアップ)を省略できます。
+
+1. リポジトリのルートで `python3 -m http.server 8000 --bind localhost` を実行します。
+2. ブラウザで [MistLib デモ一覧](examples/web/demos.html)（`http://localhost:8000/examples/web/demos.html`）を開くと、デモを選んで最初の操作を確認できます。
+
+**別の端末に操作が届くことを確認する**
+
+1. 2 台目の PC でも、そこにあるリポジトリのコピーで手順 1〜2 を行います。
+   デモはセキュアコンテキストが必要なため、各端末は自分の `localhost` からページを開いてください。
+   `http://<LAN のアドレス>` では動きません。同じ PC のブラウザで別ウィンドウを開いても確認できます。
+2. 両方の端末で **3D metaverse**（`http://localhost:8000/examples/web/index.html`）を開き、
+   **Connection** が `Room ready` になるまで待ちます。
+3. 受信側の端末では **Connection** が `Connected` に、**Network** が `Nearby nodes: 1` 以上に変わり、
+   2 匹目のキツネが表示されます。
+4. 送信側の端末で **Hold to move forward** を押し続けるか <kbd>W</kbd> を押すと、
+   受信側の 2 匹目のキツネが同じように歩きます。
+
+30 秒たっても `Room ready` のままで **Network** が `Nearby nodes: 0` の場合は、
+両方の端末がオンラインか、ネットワークが WebRTC を遮断していないかを確認してください。
+社内ネットワークやモバイル回線では TURN リレーが必要になることがあります。
+公開デモのルームには、ほかの訪問者が表示されることもあります。
 
 ## セットアップ
 

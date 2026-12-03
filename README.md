@@ -19,13 +19,33 @@ repository. This repository contains only the client code and the samples.
 
 ## Browser demo quickstart
 
-From the repository root, run `python3 -m http.server 8000 --bind localhost`.
-Open the [MistLib demo landing page](examples/web/demos.html) at `http://localhost:8000/examples/web/demos.html`
-to choose a demo and see its first action.
+You need only a copy of this repository, Python 3, a current desktop or mobile
+browser, and internet access. The demos load MistLib WebAssembly from a CDN, and
+the 3D metaverse and optimization demos also load Three.js and a 3D model remotely,
+so `just`, `unzip`, `curl`, the GitHub CLI and `just fetch` are not needed. Skip
+[Setup](#setup) when running the demos with these defaults.
 
-The demos need internet access to load MistLib WebAssembly from a CDN. The 3D
-metaverse and optimization demos also load Three.js and a 3D model remotely.
-You can skip wrapper setup when running the demos with these defaults.
+1. From the repository root, run `python3 -m http.server 8000 --bind localhost`.
+2. Open the [MistLib demo landing page](examples/web/demos.html) at
+   `http://localhost:8000/examples/web/demos.html` to choose a demo and see its first action.
+
+**Seeing another device receive your moves**
+
+1. Repeat steps 1–2 on a second PC with its own copy of the repository. Each device must
+   open the page from its own `localhost`: the demos need a secure context, which a
+   plain `http://<LAN address>` URL does not provide. A second browser window on the
+   same PC also works.
+2. On both devices open **3D metaverse** (`http://localhost:8000/examples/web/index.html`)
+   and wait until **Connection** shows `Room ready`.
+3. On the receiving device, **Connection** changes to `Connected`, **Network** shows
+   `Nearby nodes: 1` or more, and a second fox appears.
+4. On the sending device, hold **Hold to move forward** or press <kbd>W</kbd>. The second
+   fox on the receiving device walks in step.
+
+If the status stays at `Room ready` and **Network** keeps `Nearby nodes: 0` after
+30 seconds, check that both devices are online and that the network does not block
+WebRTC; corporate or mobile networks may need a TURN relay. Other visitors to the
+public demo room can also appear.
 
 ## Setup
 

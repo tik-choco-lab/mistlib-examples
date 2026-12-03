@@ -20,11 +20,23 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 ## 浏览器演示快速入门
 
-在仓库根目录运行 `python3 -m http.server 8000 --bind localhost`。
-在浏览器中通过 `http://localhost:8000/examples/web/demos.html` 打开 [MistLib 演示首页](examples/web/demos.html)，即可选择演示并查看第一步操作。
+只需要本仓库的副本、Python 3、较新的桌面或移动浏览器以及网络连接。演示从 CDN 加载 MistLib WebAssembly，
+3D 元宇宙和优化演示还会从外部加载 Three.js 和 3D 模型，因此不需要 `just`、`unzip`、`curl`、GitHub CLI 或 `just fetch`。
+使用默认配置运行演示时，可以跳过[安装](#安装)。
 
-演示需要联网才能从 CDN 加载 MistLib WebAssembly。3D 元宇宙和优化演示还会从外部加载 Three.js 和 3D 模型。
-使用默认配置运行演示时，可以跳过封装安装。
+1. 在仓库根目录运行 `python3 -m http.server 8000 --bind localhost`。
+2. 在浏览器中通过 `http://localhost:8000/examples/web/demos.html` 打开 [MistLib 演示首页](examples/web/demos.html)，即可选择演示并查看第一步操作。
+
+**确认另一台设备收到你的操作**
+
+1. 在第二台 PC 上使用其自己的仓库副本重复第 1–2 步。演示需要安全上下文，因此每台设备都要从自己的 `localhost` 打开页面，
+   `http://<局域网地址>` 无法运行。也可以在同一台 PC 上另开一个浏览器窗口。
+2. 在两台设备上打开 **3D metaverse**（`http://localhost:8000/examples/web/index.html`），等待 **Connection** 显示 `Room ready`。
+3. 在接收端，**Connection** 变为 `Connected`，**Network** 显示 `Nearby nodes: 1` 或更多，并出现第二只狐狸。
+4. 在发送端按住 **Hold to move forward** 或按 <kbd>W</kbd>，接收端的第二只狐狸会同步行走。
+
+如果 30 秒后仍为 `Room ready` 且 **Network** 一直是 `Nearby nodes: 0`，请确认两台设备都已联网，且网络没有阻止 WebRTC；
+公司网络或移动网络可能需要 TURN 中继。公开演示房间中也可能出现其他访问者。
 
 ## 安装
 

@@ -16,6 +16,10 @@
 
 - The Web wrapper and browser demos require MistLib 0.8.0-beta.6 to match
   peers using mistl 0.4.0-beta.1. Use the same MistLib version on every peer.
+- The engine functions, event names and event codes used by the wrappers are
+  unchanged from 0.8.0-beta.5, so updating needs only new version pins:
+  `npm i @tik-choco/mistlib@0.8.0-beta.6 @tik-choco/mistlib-web@0.3.1-beta.7`.
+  The Web wrapper's peer dependency requires exactly 0.8.0-beta.6.
 
 ## 2026-11-29 — engine 0.8.0-beta.5 (Web wrapper 0.3.1-beta.6)
 

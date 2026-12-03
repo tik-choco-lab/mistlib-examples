@@ -139,7 +139,11 @@
     </div>
 
     <script type="module">
-        import { withEngineError } from './shared/engine-error.js';
+        import { requireSecureContext, withEngineError } from './shared/engine-error.js';
+
+        if (requireSecureContext()) await runDemo();
+
+        async function runDemo() {
         const { MistNode, getVersion, EVENT_PEER_CONNECTED, EVENT_NODE_POSITION_UPDATED, EVENT_ALL_CONNECTIONS_LOST, EVENT_ROOM_JOINED, EVENT_ROOM_JOIN_FAILED, EVENT_ROOM_LEFT } = await withEngineError(() => import('../../wrappers/web/index.js'));
         const [THREE, { GLTFLoader }] = await Promise.all([
             import('three'),
@@ -428,6 +432,7 @@
         }
         animate();
         window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+        }
     </script>
 </body>
 

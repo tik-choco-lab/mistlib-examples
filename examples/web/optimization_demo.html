@@ -198,7 +198,11 @@
     <div id="iframe-container"></div>
 
     <script type="module">
-        import { withEngineError } from './shared/engine-error.js';
+        import { requireSecureContext, withEngineError } from './shared/engine-error.js';
+
+        if (requireSecureContext()) await runDemo();
+
+        async function runDemo() {
         const { MistNode, getVersion } = await withEngineError(() => import('../../wrappers/web/index.js'));
         const [THREE, { GLTFLoader }] = await Promise.all([
             import('three'),
@@ -644,6 +648,7 @@
         startNetwork();
         requestAnimationFrame(loop);
 
+        }
     </script>
 </body>
 

@@ -10,6 +10,19 @@ export function showDemoError(...content) {
     return overlay;
 }
 
+export function requireSecureContext() {
+    if (window.isSecureContext) return true;
+
+    const summary = document.createElement('strong');
+    summary.textContent = 'These demos require a secure context.';
+    const detail = document.createElement('div');
+    detail.textContent = 'Plain HTTP at a LAN address does not provide one.';
+    const hint = document.createElement('div');
+    hint.textContent = 'Serve and open the demo from localhost on each device, or open a second localhost window on the same device. You can also use HTTPS.';
+    showDemoError(summary, detail, hint);
+    return false;
+}
+
 export async function withEngineError(start) {
     try {
         const result = await start();

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MistLib browser demos</title>
+  <link rel="stylesheet" href="./shared/demo-error.css">
   <style>
     body {
       max-width: 38rem;
@@ -36,5 +37,10 @@
     </ul>
     <p>The demos need internet access to load their dependencies.</p>
   </main>
+  <script type="module">
+    import { requireSecureContext } from './shared/engine-error.js';
+
+    requireSecureContext();
+  </script>
 </body>
 </html>

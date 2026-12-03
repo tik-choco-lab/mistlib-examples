@@ -564,7 +564,7 @@
 
   <section id="mediaContextError" class="demo-error" lang="en" role="alert" aria-live="assertive" hidden></section>
   <script>
-    if (!window.isSecureContext || location.protocol === 'file:') {
+    if (location.protocol === 'file:') {
       const alert = document.getElementById('mediaContextError');
       alert.hidden = false;
       alert.textContent = 'Camera and microphone access requires a secure page. Open this demo over HTTPS or serve it from localhost.';
@@ -578,9 +578,9 @@
       }
   </script>
   <script type="module">
-    import { showDemoError, withEngineError } from './shared/engine-error.js';
+    import { requireSecureContext, showDemoError, withEngineError } from './shared/engine-error.js';
 
-    if (document.getElementById('mediaContextError').hidden) await runMediaDemo();
+    if (document.getElementById('mediaContextError').hidden && requireSecureContext()) await runMediaDemo();
 
   async function runMediaDemo() {
     const {

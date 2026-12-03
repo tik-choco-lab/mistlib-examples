@@ -71,6 +71,7 @@ check:
     for f in wrappers/web/*.js; do node --check "$f"; done
     node scripts/check-engine-api.mjs --source
     node --test scripts/publish-web.test.mjs
+    bash scripts/sync-mistlib.test.sh
     @echo "OK"
 
 # Web ラッパーの beta / stable リリース (npm 公開は CI + 2FA 承認)。例: just publish beta --push

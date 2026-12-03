@@ -31,7 +31,7 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 すべてのラッパーは **MistLib 0.8.0-beta.5 のみ**を対象にします。ネイティブと WASM の成果物は
 [v0.8.0-beta.5 リリース](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5) で公開予定で、
 エンジンは npm の `@tik-choco/mistlib@0.8.0-beta.5` として公開予定です。
-GitHub CLI (`gh`) と `unzip` を用意して取得します。
+`just fetch` は GitHub CLI (`gh`) と `unzip` を確認し、不足しているツールのインストール方法を案内します。
 
 ```sh
 just fetch 0.8.0-beta.5        # または ./scripts/sync-mistlib.sh --release 0.8.0-beta.5

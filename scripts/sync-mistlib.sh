@@ -34,13 +34,30 @@ log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m警告:\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[1;31mエラー:\033[0m %s\n' "$*" >&2; exit 1; }
 
+release_preflight() {
+    local missing=0
+    if ! command -v gh >/dev/null 2>&1; then
+        printf '%s\n' 'sync-mistlib: GitHub CLI (gh) is required. Install it from https://cli.github.com/.' >&2
+        missing=1
+    fi
+    if ! command -v unzip >/dev/null 2>&1; then
+        printf '%s\n' 'sync-mistlib: unzip is required. Run sudo apt install unzip, sudo dnf install unzip, or brew install unzip. On Windows, use Git Bash with unzip available or install unzip in WSL.' >&2
+        missing=1
+    fi
+    [ "$missing" -eq 0 ] || return 1
+
+    if ! gh auth status --hostname github.com >/dev/null 2>&1; then
+        printf '%s\n' 'sync-mistlib: GitHub CLI authentication failed. Run gh auth login and try again.' >&2
+        return 1
+    fi
+}
+
 if [ "${1:-}" = "--release" ]; then
     [ "$#" -eq 2 ] || die "使い方: $0 --release 0.8.0-beta.5"
     version="${2#v}"
     [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]] || die "無効なバージョン: $version"
     [ "$version" = "0.8.0-beta.5" ] || die "mistlib 0.8.0-beta.5 が必要です"
-    command -v gh >/dev/null 2>&1 || die "GitHub CLI (gh) が必要です"
-    command -v unzip >/dev/null 2>&1 || die "unzip が必要です"
+    release_preflight
     release_dir="$(mktemp -d)"
     trap 'rm -rf "$release_dir"' EXIT
     SRC="$release_dir/staged"

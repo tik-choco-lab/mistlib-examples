@@ -26,7 +26,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 - **Python / Unity**：[每个发行版](https://github.com/tik-choco-lab/mistlib/releases/latest)都提供原生库，文件名为 `mistlib-native-<platform>-<version>.zip`。
 
 所有封装均要求使用 **MistLib 0.8.0-beta.5**。原生和 WASM 构建产物将在 [v0.8.0-beta.5 发行版](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)中提供，引擎将以 `@tik-choco/mistlib@0.8.0-beta.5` 的名称发布到 npm。
-安装 GitHub CLI（`gh`）和 `unzip` 后，运行以下命令下载 0.8.0-beta.5 的构建产物：
+`just fetch` 会检查 GitHub CLI（`gh`）和 `unzip`，并提示如何安装缺失的工具。
 
 ```sh
 just fetch 0.8.0-beta.5        # or ./scripts/sync-mistlib.sh --release 0.8.0-beta.5

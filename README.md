@@ -17,6 +17,21 @@ repository. This repository contains only the client code and the samples.
 | `examples/python/` | CLI / GUI clients and a gRPC log collection sample |
 | `examples/web/` | Browser demos (3D metaverse, media, optimization) |
 
+## Browser demo quickstart
+
+From the repository root, run `python3 -m http.server 8000 --bind localhost`.
+Open `http://localhost:8000` in your browser and use the entry path below.
+
+| Demo | Entry path | First action |
+| --- | --- | --- |
+| 3D metaverse | [`/examples/web/index.html`](examples/web/index.html) | Press **W** to move forward. |
+| Media | [`/examples/web/media.html`](examples/web/media.html) | Click **Join room** to join the displayed room. |
+| Optimization | [`/examples/web/optimization_demo.html`](examples/web/optimization_demo.html) | Click **Spawn Bot Simulation (+10)** to add ten bots. |
+
+The demos need internet access to load MistLib WebAssembly from a CDN. The 3D
+metaverse and optimization demos also load Three.js and a 3D model remotely.
+You can skip wrapper setup when running the demos with these defaults.
+
 ## Setup
 
 Every wrapper needs a prebuilt engine binary. Those binaries are not part of this repository —

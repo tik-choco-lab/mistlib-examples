@@ -17,6 +17,15 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 | `examples/python/` | CLI / GUI クライアントと、gRPC ログ収集のサンプル |
 | `examples/web/` | ブラウザ向けデモ (3D メタバース、メディア、最適化デモ) |
 
+## ブラウザデモのクイックスタート
+
+リポジトリのルートで `python3 -m http.server 8000 --bind localhost` を実行します。
+ブラウザで [MistLib デモ一覧](examples/web/demos.html)（`http://localhost:8000/examples/web/demos.html`）を開くと、デモを選んで最初の操作を確認できます。
+
+デモは CDN から MistLib の WebAssembly を読み込むため、インターネット接続が必要です。
+3D メタバースと最適化のデモは Three.js と 3D モデルも外部から読み込みます。
+既定の設定でデモを実行する場合は、ラッパーのセットアップを省略できます。
+
 ## セットアップ
 
 各ラッパーはビルド済みのエンジンバイナリを必要とします。これらはこのリポジトリには含まれず、

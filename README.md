@@ -20,7 +20,7 @@ repository. This repository contains only the client code and the samples.
 ## Browser demo quickstart
 
 From the repository root, run `python3 -m http.server 8000 --bind localhost`.
-Open the [MistLib demo landing page](http://localhost:8000/examples/web/demos.html)
+Open the [MistLib demo landing page](examples/web/demos.html) at `http://localhost:8000/examples/web/demos.html`
 to choose a demo and see its first action.
 
 The demos need internet access to load MistLib WebAssembly from a CDN. The 3D

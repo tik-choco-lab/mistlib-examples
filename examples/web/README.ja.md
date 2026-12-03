@@ -16,15 +16,12 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
 - `media.html`: media API による音声・映像・画面共有。システム音声の共有や共有画面の切り替えを含みます。
 - `optimization_demo.html`: DNVE3 の接続最適化の可視化。
 
+## ブラウザデモのクイックスタート
+
+リポジトリのルートで `python3 -m http.server 8000 --bind localhost` を実行します。
+ブラウザで [MistLib デモ一覧](demos.html)（`http://localhost:8000/examples/web/demos.html`）を開くと、デモを選んで最初の操作を確認できます。
+
 ## 実行
-
-サンプルは ES モジュールのため、`file://` では動きません。HTTP サーバーを起動してください。
-
-```sh
-just serve   # または python -m http.server 8000
-```
-
-その後 `http://localhost:8000/examples/web/index.html` を開きます。
 
 import map はエンジン 0.8.0-beta.6 を指定しています。各デモは起動時にバージョンを
 ブラウザのコンソール (media は画面のログ) へ表示します。ローカルビルドを使う場合は

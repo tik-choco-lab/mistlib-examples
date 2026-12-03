@@ -18,6 +18,14 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 | `examples/python/` | CLI / GUI 客户端和 gRPC 日志收集示例 |
 | `examples/web/` | 浏览器演示（3D 元宇宙、媒体、优化） |
 
+## 浏览器演示快速入门
+
+在仓库根目录运行 `python3 -m http.server 8000 --bind localhost`。
+在浏览器中通过 `http://localhost:8000/examples/web/demos.html` 打开 [MistLib 演示首页](examples/web/demos.html)，即可选择演示并查看第一步操作。
+
+演示需要联网才能从 CDN 加载 MistLib WebAssembly。3D 元宇宙和优化演示还会从外部加载 Three.js 和 3D 模型。
+使用默认配置运行演示时，可以跳过封装安装。
+
 ## 安装
 
 每个封装都需要预先构建的引擎二进制文件。这些文件由 [mistlib](https://github.com/tik-choco-lab/mistlib) 发布，本仓库不包含这些文件。

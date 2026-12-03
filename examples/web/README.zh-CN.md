@@ -14,15 +14,12 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 - `media.html`：通过媒体 API 分享音频、视频和屏幕，支持共享系统音频和切换共享屏幕。
 - `optimization_demo.html`：展示 DNVE3 连接优化过程。
 
+## 浏览器演示快速入门
+
+在仓库根目录运行 `python3 -m http.server 8000 --bind localhost`。
+在浏览器中通过 `http://localhost:8000/examples/web/demos.html` 打开 [MistLib 演示首页](demos.html)，即可选择演示并查看第一步操作。
+
 ## 运行
-
-示例使用 ES 模块，需要通过 HTTP 服务器访问，无法直接用 `file://` 打开。
-
-```sh
-just serve   # or: python -m http.server 8000
-```
-
-然后打开 `http://localhost:8000/examples/web/index.html`。
 
 导入映射将引擎固定为 0.8.0-beta.6。每个演示启动时都会在浏览器控制台（媒体演示则在页面日志中）
 显示已加载的版本。如需使用本地构建，请运行 `just fetch 0.8.0-beta.6`，再将导入映射指向

@@ -16,15 +16,13 @@ and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6). See 
   switching the shared screen.
 - `optimization_demo.html`: Visualization of DNVE3 connection optimization.
 
+## Browser demo quickstart
+
+From the repository root, run `python3 -m http.server 8000 --bind localhost`.
+Open the [MistLib demo landing page](demos.html) at `http://localhost:8000/examples/web/demos.html`
+to choose a demo and see its first action.
+
 ## Running
-
-The samples are ES modules, so they need an HTTP server — `file://` will not work.
-
-```sh
-just serve   # or: python -m http.server 8000
-```
-
-Then open `http://localhost:8000/examples/web/index.html`.
 
 The import maps pin engine 0.8.0-beta.6. Each demo logs its loaded version at startup
 (in the browser console, or the media demo log). To use a local build, run

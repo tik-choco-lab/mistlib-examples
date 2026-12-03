@@ -97,9 +97,16 @@
     </div>
     <div id="controls-help" class="glass-panel">
         <div class="status-header">Controls</div>
-        <span class="key">Click Anywhere</span> to focus | <span class="key"></span>W</span><span
-            class="key">A</span><span class="key">S</span><span class="key">D</span> to move | <span
-            class="key">ESC</span> to release mouse
+        <div aria-live="polite">
+            <span id="first-move">Press <span class="key">W</span> to take your first step.</span>
+            <span id="movement-controls" hidden><span class="highlight">You moved!</span>
+                Use <span class="key">W</span><span class="key">A</span><span class="key">S</span><span
+                    class="key">D</span> to move.</span>
+        </div>
+        <div>
+            <span id="focus-hint">Click anywhere to focus the camera.</span>
+            <span id="release-hint" hidden>Press <span class="key">Esc</span> to release the mouse.</span>
+        </div>
     </div>
 
     <script type="module">
@@ -259,6 +266,14 @@
             document.body.requestPointerLock();
         });
 
+        const focusHint = document.getElementById('focus-hint');
+        const releaseHint = document.getElementById('release-hint');
+        document.addEventListener('pointerlockchange', () => {
+            const focused = document.pointerLockElement === document.body;
+            focusHint.hidden = focused;
+            releaseHint.hidden = !focused;
+        });
+
         document.addEventListener('mousemove', e => {
             if (document.pointerLockElement === document.body) {
                 camTheta -= e.movementX * 0.005;
@@ -270,6 +285,8 @@
         // --- World Logic ---
         const loader = new GLTFLoader();
         const localPlayer = new Avatar(scene, loader, true);
+        const firstMove = document.getElementById('first-move');
+        const movementControls = document.getElementById('movement-controls');
         const peers = {}; // id -> Avatar
         node.onEvent((type, fromId, payload) => {
             if (type === EVENT_NODE_POSITION_UPDATED && fromId !== myId) {
@@ -313,6 +330,10 @@
                 pZ += (vz / mag) * 8 * dt;
             }
             localPlayer.update(dt, pX, pZ);
+            if (movementControls.hidden && localPlayer.isMoving) {
+                firstMove.hidden = true;
+                movementControls.hidden = false;
+            }
 
             // Camera
             camera.position.set(pX + Math.sin(camTheta) * Math.cos(camPhi) * -camRadius, 1.5 + Math.sin(camPhi) * camRadius, pZ + Math.cos(camTheta) * Math.cos(camPhi) * -camRadius);

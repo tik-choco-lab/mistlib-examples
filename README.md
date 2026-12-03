@@ -9,6 +9,8 @@ repository. This repository contains only the client code and the samples.
 
 [Open the browser demos](https://tik-choco-lab.github.io/mistlib-examples/) to try the 3D, media, and connection optimization demos. Follow the [5-minute tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/) to connect two tabs or devices and exchange text messages.
 
+Try the [shared board game](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/) and invite friends with a room link to move pieces on the same board.
+
 ## Layout
 
 | Path | Contents |

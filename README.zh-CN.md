@@ -10,6 +10,8 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 打开[公开浏览器演示](https://tik-choco-lab.github.io/mistlib-examples/)，即可体验 3D、媒体和连接优化演示。跟随[五分钟教程](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)，连接两个标签页或设备并收发文本消息。
 
+打开[共享棋盘游戏](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/)，通过房间链接邀请朋友，在同一棋盘上移动棋子。
+
 ## 目录结构
 
 | 路径 | 内容 |

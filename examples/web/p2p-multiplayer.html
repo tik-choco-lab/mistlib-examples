@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P2P multiplayer game with MistLib</title>
+  <style>
+    body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; color-scheme: light dark; }
+    pre { overflow-x: auto; padding: 1rem; border: 1px solid; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>P2P multiplayer game with MistLib</h1>
+  <p>MistLib provides WebRTC peer connections for browser games. Try the <a href="game/">shared board</a> with a second browser, or view its page source for a complete build-free example.</p>
+
+  <h2>Install</h2>
+  <p>For an npm project, install the Web wrapper with its matching WASM engine. Serve your app over HTTPS or localhost. The shared board loads both dependencies from a CDN.</p>
+  <pre><code>npm i @tik-choco/mistlib@0.8.0-beta.6 @tik-choco/mistlib-web@0.3.1-beta.7</code></pre>
+
+  <h2>Join and synchronize</h2>
+  <p>Open the app and share its URL including the fragment. Each browser gets a fresh node ID. Use the same room name, invite salt and invite code on every peer. Nostr handles discovery and WebRTC carries game state.</p>
+  <pre><code>import {
+  MistNode, DELIVERY_RELIABLE, EVENT_RAW,
+  EVENT_PEER_CONNECTED, EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST,
+} from '@tik-choco/mistlib-web';
+
+const room = 'my-game-v1';
+const url = new URL(location.href);
+const inviteCode = url.hash.slice(1) || crypto.randomUUID();
+url.hash = inviteCode;
+history.replaceState(null, '', url);
+
+const node = new MistNode(crypto.randomUUID(), {
+  signaling: { mode: 'nostr_auto', nostr: { inviteSalt: 'my-game', inviteCode } },
+});
+const peers = new Map();
+const decoder = new TextDecoder();
+let position = { x: 0.5, y: 0.5 };
+const send = peer =&gt; node.sendMessage(peer, position, DELIVERY_RELIABLE, room);
+
+node.onEvent((type, peer, bytes, roomId) =&gt; {
+  if (roomId !== room) return;
+  if (type === EVENT_PEER_CONNECTED) {
+    if (!peers.has(peer)) peers.set(peer, null);
+    send(peer);
+  }
+  if (type === EVENT_RAW &amp;&amp; peers.has(peer)) {
+    try {
+      const point = JSON.parse(decoder.decode(new Uint8Array(bytes)));
+      if ([point?.x, point?.y].every(n =&gt; Number.isFinite(n) &amp;&amp; n &gt;= 0 &amp;&amp; n &lt;= 1)) {
+        peers.set(peer, point);
+      }
+    } catch { /* Ignore invalid messages. */ }
+  }
+  if (type === EVENT_PEER_DISCONNECTED) peers.delete(peer);
+  if (type === EVENT_ALL_CONNECTIONS_LOST) peers.clear();
+});
+
+await node.init();
+await node.joinRoomAsync(room);
+
+// Call from input after joining. Draw position and peers in your game loop.
+function move(x, y) {
+  position = { x, y };
+  for (const peer of peers.keys()) send(peer);
+}
+
+// Call when the player chooses to leave.
+async function leave() {
+  await node.leaveRoomAsync(room);
+  peers.clear();
+}</code></pre>
+  <p>Send a full position when a peer connects so late joiners see the current board. Send only your own position when you move. Use the sender ID as the key for remote state and remove its piece when the connection drops.</p>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>The board is designed for two to four players. Each player sends an update to every connected peer. Keep reliable updates small and limit how often you send them.</li>
+    <li>Players control their own state. Competitive games need authoritative rules, identity checks, and validation beyond checking coordinate ranges.</li>
+    <li>The invite link grants access to whoever has it. Connections depend on signaling availability and whether WebRTC can connect across the players’ networks.</li>
+  </ul>
+</main>
+</body>
+</html>

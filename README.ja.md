@@ -9,6 +9,8 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
 [公開ブラウザデモ](https://tik-choco-lab.github.io/mistlib-examples/)で 3D、メディア、接続最適化を試せます。[5 分チュートリアル](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)では、2 つのタブまたは端末を接続してテキストを送受信します。
 
+[共有ボードゲーム](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/)では、ルームリンクで友達を招待し、同じ盤面で駒を動かせます。
+
 ## 構成
 
 | パス | 内容 |

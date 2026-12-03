@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared board · MistLib</title>
+  <style>
+    body { max-width: 32rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; color-scheme: light dark; }
+    #board { position: relative; width: 100%; aspect-ratio: 1; box-sizing: border-box; border: 1px solid; cursor: crosshair; }
+    .piece { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; width: 1.5rem; height: 1.5rem; background: #0b56c2; color: white; text-align: center; pointer-events: none; }
+    .you { background: #a23810; }
+    input { width: 100%; box-sizing: border-box; }
+  </style>
+  <script type="importmap">
+    {"imports":{"@tik-choco/mistlib":"https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.6/mistlib_wasm.js","mistlib-web":"https://cdn.jsdelivr.net/gh/tik-choco-lab/mistlib-examples@49054690fffbf01d4f3b85e390832979ccad5e3f/wrappers/web/index.js"}}
+  </script>
+</head>
+<body>
+<main>
+  <h1>Shared board</h1>
+  <p>Share the room link with up to three friends. Tap the board or focus it and use the arrow keys to move your orange piece.</p>
+  <label>Room link <input id="invite" readonly></label>
+  <button id="copy" disabled>Copy link</button>
+  <button id="leave" disabled>Leave room</button>
+  <button id="rejoin" hidden>Rejoin room</button>
+  <p id="status" role="status">Joining room…</p>
+  <div id="board" tabindex="0" role="region" aria-label="Game board"></div>
+  <p><a href="../p2p-multiplayer.html">P2P multiplayer game with MistLib</a></p>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const board = $('board');
+const room = 'shared-board-v1';
+const peers = new Map();
+const decoder = new TextDecoder();
+const position = { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.7 };
+let node, joined = false, leaving = false;
+
+function render() {
+  $('status').textContent = peers.size
+    ? `Connected peers: ${peers.size}`
+    : 'Waiting for another player. Share the room link to invite one.';
+  board.replaceChildren();
+  for (const [point, label] of [[position, 'You'], ...Array.from(peers.values(), p => [p, 'Peer'])]) {
+    if (!point) continue;
+    const piece = document.createElement('span');
+    piece.className = label === 'You' ? 'piece you' : 'piece';
+    piece.textContent = label === 'You' ? 'Y' : '•';
+    piece.title = label;
+    piece.style.left = `${point.x * 100}%`;
+    piece.style.top = `${point.y * 100}%`;
+    board.append(piece);
+  }
+}
+
+// Synchronize each player's own position using reliable, ordered snapshots.
+function move(x, y) {
+  if (!joined || leaving) return;
+  const clamp = value => Math.max(0.05, Math.min(0.95, value));
+  Object.assign(position, { x: clamp(x), y: clamp(y) });
+  render();
+  for (const peer of peers.keys()) sendPosition(peer);
+}
+
+function receivePosition(peer, bytes) {
+  if (!peers.has(peer) || bytes.length > 128) return;
+  let point;
+  try { point = JSON.parse(decoder.decode(new Uint8Array(bytes))); }
+  catch { return; }
+  if (![point?.x, point?.y].every(value => Number.isFinite(value) && value >= 0.05 && value <= 0.95)) return;
+  peers.set(peer, point);
+}
+
+let sendPosition;
+async function join() {
+  const url = new URL(location.href);
+  const code = url.hash.slice(1) || crypto.randomUUID();
+  url.hash = code;
+  history.replaceState(null, '', url);
+  const share = url.protocol === 'file:'
+    ? new URL('https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/')
+    : new URL(url);
+  share.hash = code;
+  $('invite').value = share.href;
+  $('rejoin').onclick = () => location.reload();
+  $('copy').disabled = false;
+  $('copy').onclick = async () => {
+    $('invite').select();
+    try { await navigator.clipboard.writeText(share.href); $('copy').textContent = 'Link copied'; }
+    catch { $('invite').focus(); }
+  };
+  const { MistNode, DELIVERY_RELIABLE, EVENT_RAW, EVENT_PEER_CONNECTED,
+    EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST } = await import('mistlib-web');
+  node = new MistNode(crypto.randomUUID(), { signaling: { mode: 'nostr_auto', nostr: {
+    inviteSalt: 'mistlib-shared-board', inviteCode: code,
+  } } });
+  sendPosition = peer => node.sendMessage(peer, position, DELIVERY_RELIABLE, room);
+  node.onEvent((type, peer, payload, roomId) => {
+    if (leaving || roomId !== room) return;
+    if (type === EVENT_PEER_CONNECTED) {
+      if (!peers.has(peer)) peers.set(peer, null);
+      sendPosition(peer);
+    }
+    if (type === EVENT_RAW) receivePosition(peer, payload);
+    // Remove stale pieces. A reconnect sends a fresh snapshot.
+    if (type === EVENT_PEER_DISCONNECTED) peers.delete(peer);
+    if (type === EVENT_ALL_CONNECTIONS_LOST) peers.clear();
+    if (joined) render();
+  });
+  await node.init();
+  await node.joinRoomAsync(room);
+  joined = true;
+  $('leave').disabled = false;
+  render();
+}
+
+$('leave').onclick = async () => {
+  leaving = true;
+  $('leave').disabled = true;
+  try {
+    await node.leaveRoomAsync(room);
+    joined = false;
+    peers.clear();
+    board.replaceChildren();
+    $('status').textContent = 'You left the room.';
+    $('rejoin').hidden = false;
+  } catch (error) {
+    leaving = false;
+    $('leave').disabled = false;
+    $('status').textContent = 'Could not leave the room. ' + error.message;
+  }
+};
+
+board.onclick = event => {
+  const bounds = board.getBoundingClientRect();
+  move((event.clientX - bounds.left) / bounds.width, (event.clientY - bounds.top) / bounds.height);
+};
+board.onkeydown = event => {
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+  if (!step || !joined) return;
+  event.preventDefault();
+  move(position.x + step[0] * 0.05, position.y + step[1] * 0.05);
+};
+
+join().catch(error => { $('status').textContent = 'Could not join. Reload to try again. ' + error.message; });
+</script>
+</body>
+</html>

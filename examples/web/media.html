@@ -1061,13 +1061,8 @@
 
     async function changeScreenShare() {
       if (!isScreenShareActive()) return;
-      try {
-        await startScreenShare({ replace: true });
-        log('Changed shared screen surface');
-      } catch (error) {
-        console.error(error);
-        log(`Screen change failed: ${error.message ?? error}`);
-      }
+      await startScreenShare({ replace: true });
+      log('Changed shared screen surface');
     }
 
     async function joinRoom() {
@@ -1225,6 +1220,18 @@
     let captureAlert;
 
     function captureErrorMessage(name, device) {
+      if (device === TRACK_SPECS.screen.label) {
+        switch (name) {
+          case 'NotAllowedError':
+            return 'Screen sharing was cancelled or blocked. Choose a screen, window or tab to share, and allow screen recording in your browser or system settings if asked.';
+          case 'NotFoundError':
+            return 'No screen, window or tab is available to share.';
+          case 'NotReadableError':
+            return 'Your screen could not be captured. Check your system screen recording settings and try again.';
+          default:
+            return 'Could not start screen sharing. Check your browser settings and try again.';
+        }
+      }
       switch (name) {
         case 'NotAllowedError':
           return `Access to your ${device} was denied. Allow access in your browser or system settings and try again.`;
@@ -1237,12 +1244,12 @@
       }
     }
 
-    async function startCapture(kind) {
+    async function startCapture(kind, start = () => startTrack(kind)) {
       captureAlert?.remove();
       captureAlert = undefined;
       const node = localState.node;
       try {
-        await startTrack(kind);
+        await start();
       } catch (error) {
         console.error(error);
         if (localState.node !== node) return;
@@ -1254,17 +1261,10 @@
 
     startCamBtn.addEventListener('click', () => startCapture('video'));
     startMicBtn.addEventListener('click', () => startCapture('audio'));
-    startScreenBtn.addEventListener('click', async () => {
-      try {
-        await startTrack('screen');
-      } catch (error) {
-        console.error(error);
-        log(`Screen share start failed: ${error.message ?? error}`);
-      }
-    });
+    startScreenBtn.addEventListener('click', () => startCapture('screen'));
     stopCamBtn.addEventListener('click', () => stopTrack('video'));
     stopMicBtn.addEventListener('click', () => stopTrack('audio'));
-    changeScreenBtn.addEventListener('click', () => changeScreenShare());
+    changeScreenBtn.addEventListener('click', () => startCapture('screen', changeScreenShare));
     stopScreenBtn.addEventListener('click', () => stopScreenShare());
     toggleCamBtn.addEventListener('click', () => toggleTrack('video'));
     toggleMicBtn.addEventListener('click', () => toggleTrack('audio'));

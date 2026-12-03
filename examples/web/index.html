@@ -102,9 +102,12 @@
     </div>
 
     <script type="module">
-        import * as THREE from 'three';
-        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-        import { MistNode, getVersion, EVENT_PEER_CONNECTED, EVENT_NODE_POSITION_UPDATED, EVENT_ALL_CONNECTIONS_LOST, EVENT_ROOM_JOINED, EVENT_ROOM_JOIN_FAILED, EVENT_ROOM_LEFT } from '../../wrappers/web/index.js';
+        import { withEngineError } from './shared/engine-error.js';
+        const { MistNode, getVersion, EVENT_PEER_CONNECTED, EVENT_NODE_POSITION_UPDATED, EVENT_ALL_CONNECTIONS_LOST, EVENT_ROOM_JOINED, EVENT_ROOM_JOIN_FAILED, EVENT_ROOM_LEFT } = await withEngineError(() => import('../../wrappers/web/index.js'));
+        const [THREE, { GLTFLoader }] = await Promise.all([
+            import('three'),
+            import('three/addons/loaders/GLTFLoader.js'),
+        ]);
 
         // --- Utils: SmoothDamp & Transform ---
         function smoothDamp(current, target, state, smoothTime, dt) {
@@ -220,13 +223,16 @@
         // Peers find each other only if they share these two values, so they
         // double as this demo's namespace. Change them for your own app --
         // anyone who knows the pair can join.
-        const node = new MistNode(myId, {
-            signaling: { mode: "nostr_auto", nostr: {
-                inviteSalt: "mistlib-example-metaverse", inviteCode: "public-demo",
-            } },
+        const node = await withEngineError(async () => {
+            const node = new MistNode(myId, {
+                signaling: { mode: "nostr_auto", nostr: {
+                    inviteSalt: "mistlib-example-metaverse", inviteCode: "public-demo",
+                } },
+            });
+            await node.init();
+            console.info(`MistLib ${await getVersion()}`);
+            return node;
         });
-        await node.init();
-        console.info(`MistLib ${await getVersion()}`);
         document.getElementById('ui-status').innerText = 'Joining...';
 
         // --- Scene & Camera ---

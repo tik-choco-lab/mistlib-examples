@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Browser demos now show a visible networking engine startup error with recovery steps.
+
 - Python examples now show where they looked for the native MistLib engine and
   how to download it when startup fails. If the engine is present but cannot
   load, the error includes the system's explanation.

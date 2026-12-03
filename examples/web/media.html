@@ -542,7 +542,8 @@
       }
   </script>
   <script type="module">
-    import { MistNode, getVersion, EVENT_ALL_CONNECTIONS_LOST, MEDIA_EVENT_TRACK_ADDED, MEDIA_EVENT_TRACK_REMOVED } from '../../wrappers/web/index.js';
+    import { withEngineError } from './shared/engine-error.js';
+    const { MistNode, getVersion, EVENT_ALL_CONNECTIONS_LOST, MEDIA_EVENT_TRACK_ADDED, MEDIA_EVENT_TRACK_REMOVED } = await withEngineError(() => import('../../wrappers/web/index.js'));
 
     const roomIdInput = document.getElementById('roomId');
     const signalingUrlInput = document.getElementById('signalingUrl');
@@ -1083,15 +1084,18 @@
       // Peers find each other only if they share these two values, so they double
       // as this demo's namespace. Change them for your own app -- anyone who knows
       // the pair can join.
-      const node = signalingUrl
-        ? new MistNode(nodeId, signalingUrl)
-        : new MistNode(nodeId, {
-            signaling: { mode: "nostr_auto", nostr: {
-              inviteSalt: "mistlib-example-media", inviteCode: "public-demo",
-            } },
-          });
-      await node.init();
-      log(`MistLib ${await getVersion()}`);
+      const node = await withEngineError(async () => {
+        const node = signalingUrl
+          ? new MistNode(nodeId, signalingUrl)
+          : new MistNode(nodeId, {
+              signaling: { mode: "nostr_auto", nostr: {
+                inviteSalt: "mistlib-example-media", inviteCode: "public-demo",
+              } },
+            });
+        await node.init();
+        log(`MistLib ${await getVersion()}`);
+        return node;
+      });
       node.onEvent((type) => {
         if (type === EVENT_ALL_CONNECTIONS_LOST) {
           log('All peer connections lost; the room remains joined');

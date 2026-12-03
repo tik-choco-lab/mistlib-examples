@@ -96,8 +96,8 @@ function ensureWasmInitialized() {
         const missing = ['get_version', 'get_build_info'].filter(name => typeof mistWasm[name] !== 'function');
         if (missing.length) {
             throw new Error(
-                `mistlib-wasm is missing ${missing.join(', ')}; update to @tik-choco/mistlib 0.8.0-beta.5 ` +
-                'or rerun just fetch 0.8.0-beta.5 / just sync to refresh mistlib-wasm/pkg.',
+                `mistlib-wasm is missing ${missing.join(', ')}; update to @tik-choco/mistlib 0.8.0-beta.6 ` +
+                'or rerun just fetch 0.8.0-beta.6 / just sync to refresh mistlib-wasm/pkg.',
             );
         }
         wasmInitPromise = init().catch((err) => {
@@ -369,7 +369,7 @@ export class MistNode {
         mist_set_local_track_enabled(trackId, enabled);
     }
 
-    /** RTP sender limits for a registered track; omitted limits are cleared. Requires mistlib 0.8.0-beta.5. */
+    /** RTP sender limits for a registered track; omitted limits are cleared. Requires mistlib 0.8.0-beta.6. */
     setLocalTrackEncoding(trackId, encoding = {}) {
         const { maxBitrateBps, maxFramerate, degradationPreference } = encoding ?? {};
         mist_set_local_track_encoding(
@@ -418,7 +418,7 @@ export class MistNode {
         return mist_leave_room_async(roomId);
     }
 
-    /** Leave all rooms and release the engine. Requires mistlib 0.8.0-beta.5. */
+    /** Leave all rooms and release the engine. Requires mistlib 0.8.0-beta.6. */
     leaveAllRooms() {
         mist_leave_all_rooms();
         if (activeNode === this) {

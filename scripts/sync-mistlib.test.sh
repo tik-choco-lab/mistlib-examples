@@ -10,7 +10,7 @@ cp "$script_dir/sync-mistlib.sh" "$fixture/scripts/"
 ln -s "$(command -v dirname)" "$fixture/bin/dirname"
 
 expect_failure() {
-    if PATH="$fixture/bin" "$bash_path" "$fixture/scripts/sync-mistlib.sh" --release 0.8.0-beta.5 \
+    if PATH="$fixture/bin" "$bash_path" "$fixture/scripts/sync-mistlib.sh" --release 0.8.0-beta.6 \
         >"$fixture/stdout" 2>"$fixture/stderr"; then
         printf '%s\n' 'Expected release preflight to fail' >&2
         exit 1

@@ -4,12 +4,12 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 `MistLib` 包通过 P/Invoke 调用原生 mistlib 引擎。
 请将对应平台的库放到 `MistLib/Runtime/Plugins/`（参见仓库的安装步骤）。
-需要 mistlib 原生库 **0.8.0-beta.5**。在仓库根目录运行 `just fetch 0.8.0-beta.5`，
+需要 mistlib 原生库 **0.8.0-beta.6**。在仓库根目录运行 `just fetch 0.8.0-beta.6`，
 即可安装 Linux x86_64、Windows x86_64 和 macOS aarch64 的插件。
 
-引擎 0.8.0-beta.5 将在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)
-和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5) 上发布。
-安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.5。
+引擎 0.8.0-beta.6 将在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
+和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) 上发布。
+安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.6。
 
 ```csharp
 Debug.Log(MistEngine.I.GetVersion());   // Loaded engine version
@@ -28,7 +28,7 @@ Debug.Log(MistEngine.I.GetBuildInfo()); // Build details as a JSON string
 | `Unreliable` | 2 | 可能丢失或乱序（默认） |
 | `ReliableUnordered` | 3 | 完全可靠，无序 |
 
-代码 3 在 mistlib 0.8.0-beta.5 中可用。当对端不支持该功能时，
+代码 3 在 mistlib 0.8.0-beta.6 中可用。当对端不支持该功能时，
 引擎会回退到可靠有序通道。
 
 ```csharp
@@ -36,7 +36,7 @@ MistEngine.I.SendMessage("peer-id", data, MistEngine.DeliveryMethod.ReliableUnor
 ```
 
 JSON 配置（包括 `storageTransfer`）会原样传给引擎。
-省略时，MistLib 0.8.0-beta.5 会提供 CP50 默认值。
+省略时，MistLib 0.8.0-beta.6 会提供 CP50 默认值。
 
 ## 离开房间
 
@@ -45,7 +45,7 @@ MistEngine.I.LeaveRoom("my-room"); // Leave only this room
 MistEngine.I.LeaveAllRooms();     // Leave every room
 ```
 
-`LeaveAllRooms()` 需要 mistlib 原生库 0.8.0-beta.5，并且在销毁引擎时也会被调用。
+`LeaveAllRooms()` 需要 mistlib 原生库 0.8.0-beta.6，并且在销毁引擎时也会被调用。
 `LeaveRoom(id)` 绑定原生 `leave_room_id`；`LeaveAllRooms()` 绑定
 `leave_all_rooms`。封装从不调用原生 `leave_room` 符号，
 该符号的签名将在 0.8 中改变。旧的无参数 `LeaveRoom()` 是转发到

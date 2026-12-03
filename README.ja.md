@@ -28,9 +28,9 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
   [各リリース](https://github.com/tik-choco-lab/mistlib/releases/latest) の
   `mistlib-native-<platform>-<version>.zip`。
 
-すべてのラッパーは **MistLib 0.8.0-beta.5 のみ**を対象にします。ネイティブと WASM の成果物は
-[v0.8.0-beta.5 リリース](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5) に添付されており、
-エンジンは npm で `@tik-choco/mistlib@0.8.0-beta.5` として公開されています。
+すべてのラッパーは **MistLib 0.8.0-beta.6 のみ**を対象にします。ネイティブと WASM の成果物は
+[v0.8.0-beta.6 リリース](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6) に添付されており、
+エンジンは npm で `@tik-choco/mistlib@0.8.0-beta.6` として公開されています。
 
 前提条件
 
@@ -43,7 +43,7 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 GitHub CLI の認証状態も確認します。認証チェックに失敗した場合は、`gh auth login` を実行してから再試行してください。
 
 ```sh
-just fetch 0.8.0-beta.5        # または ./scripts/sync-mistlib.sh --release 0.8.0-beta.5
+just fetch 0.8.0-beta.6        # または ./scripts/sync-mistlib.sh --release 0.8.0-beta.6
 ```
 
 WASM と Linux x86_64 / Windows x86_64 / macOS aarch64 のネイティブライブラリを
@@ -75,7 +75,7 @@ web のデモは各ページの import map 経由で CDN からエンジンを�
 
 | コマンド | 内容 |
 | --- | --- |
-| `just fetch 0.8.0-beta.5` | リリース成果物を取得して配置 (Rust ビルド不要) |
+| `just fetch 0.8.0-beta.6` | リリース成果物を取得して配置 (Rust ビルド不要) |
 | `just sync` | エンジンをビルドして成果物を配置 |
 | `just sync-fast` | ビルドを省略してコピーのみ |
 | `just serve` | Web サンプル用の HTTP サーバーを起動 |
@@ -109,8 +109,12 @@ stable の公開には stable エンジンの pin が必要です。
 不可能な場合はマージ手順を表示して停止します。`--push` なしでは push コマンドを表示します。
 **Publish web wrapper** Actions が npm OIDC trusted publishing でステージングし、
 メンテナーが npmjs.com の Staged Packages または `npm stage approve` で 2FA 承認すると公開されます。
+
 beta は `beta`、stable は `latest` dist-tag を使います。
 承認後の beta は `npm i @tik-choco/mistlib-web@beta` でインストールできます。
+
+バージョン更新済みのリリースは、`main` にマージするか、`main` から **Publish web wrapper** を手動実行してください。
+ワークフローはエンジンのバージョン指定と Web テストを確認してから、承認待ちのパッケージを提出します。
 
 ## シグナリング
 
@@ -143,14 +147,14 @@ new MistNode(id, { signaling: { mode: "nostr_auto", nostr: {
 | 2 | Unreliable | 欠落・順序入れ替わりの可能性あり（既定） |
 | 3 | ReliableUnordered | 完全な信頼性、順序保証なし |
 
-コード 3 は mistlib 0.8.0-beta.5 で利用できます。相手が未対応の場合、エンジンは
+コード 3 は mistlib 0.8.0-beta.6 で利用できます。相手が未対応の場合、エンジンは
 信頼性と順序を保証するチャネルへフォールバックします。コード 0〜2 は変更ありません。
 
 Python と Web は `DELIVERY_RELIABLE` (0)、`DELIVERY_UNRELIABLE_ORDERED` (1)、
 `DELIVERY_UNRELIABLE` (2)、`DELIVERY_RELIABLE_UNORDERED` (3) を公開します。
 Unity は上表の方式名を `MistEngine.DeliveryMethod` で公開します。
 
-mistlib 0.8.0-beta.5 は `storageTransfer` の CP50 既定値も提供します。ラッパーは設定を
+mistlib 0.8.0-beta.6 は `storageTransfer` の CP50 既定値も提供します。ラッパーは設定を
 そのまま渡すため、既定値の指定は不要です。flat FFI JSON のキーは `storageTransfer`
 です（エンジンの完全な設定では `storage.transfer`）。
 
@@ -171,8 +175,8 @@ Web は非同期の `getVersion()` / `getBuildInfo()`、Unity は
 `MistEngine.I.GetVersion()` / `GetBuildInfo()` を公開します。ビルド情報は JSON 文字列です。
 ラッパーのパッケージバージョンとは別に、読み込まれたエンジンを確認できます。
 
-Web でバージョンの export が見つからない場合は `@tik-choco/mistlib` を 0.8.0-beta.5に
-更新してください。ローカルの import map を使う場合は `just fetch 0.8.0-beta.5` または
+Web でバージョンの export が見つからない場合は `@tik-choco/mistlib` を 0.8.0-beta.6に
+更新してください。ローカルの import map を使う場合は `just fetch 0.8.0-beta.6` または
 `just sync` を再実行してページを再読み込みしてください。古い `mistlib-wasm/pkg` には
 7 月の 0.1.0 ビルドが残っていることがあります。
 
@@ -214,7 +218,7 @@ Python の `EVENT_JOIN` / `EVENT_LEAVE` は `EVENT_PEER_CONNECTED` /
 ルーム退出メソッドの非推奨 alias は、この変更に不要な破壊を避けるため維持します。
 
 `node scripts/check-engine-api.mjs --source` でバイナリ取得なしの検証ができます。
-公開後に `node scripts/check-engine-api.mjs 0.8.0-beta.5` で配布エンジンの export と enum を検証します。
+公開後に `node scripts/check-engine-api.mjs 0.8.0-beta.6` で配布エンジンの export と enum を検証します。
 自動更新も `scripts/engine-api.json` の指定バージョンだけを使います。
 変更履歴は [CHANGELOG.md](CHANGELOG.md) を参照してください。
 
@@ -228,5 +232,5 @@ Python は `node.leave_room(id)` / `node.leave_all_rooms()`、Web は
 `node.leaveRoom(id)` / `node.leaveAllRooms()`、Unity は
 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` を使います。
 前者は指定ルームのみ、後者は全ルームを退出します。
-すべてのラッパーには mistlib 0.8.0-beta.5 が必要です。
+すべてのラッパーには mistlib 0.8.0-beta.6 が必要です。
 引数なしのルーム退出呼び出しは非推奨です。

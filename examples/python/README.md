@@ -2,9 +2,9 @@
 
 Samples using mistlib from Python.
 
-Engine 0.8.0-beta.5 will be available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)
-and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5). See the
-[root README](../../README.md) for setup and the unified event table. These clients target engine 0.8.0-beta.5 exactly.
+Engine 0.8.0-beta.6 will be available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
+and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6). See the
+[root README](../../README.md) for setup and the unified event table. These clients target engine 0.8.0-beta.6 exactly.
 
 日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
@@ -18,7 +18,7 @@ Install the dependencies and place the engine binary (see the [root README](../.
 
 ```sh
 just deps
-just fetch 0.8.0-beta.5
+just fetch 0.8.0-beta.6
 ```
 
 Then run a sample from the repository root:
@@ -29,7 +29,7 @@ python examples/python/gui_client.py --id my-node --room demo-room
 
 Or via `just`: `just gui`, `just cli`, `just bot` (headless).
 
-The samples print the loaded engine version at startup. MistLib 0.8.0-beta.5 is required.
+The samples print the loaded engine version at startup. MistLib 0.8.0-beta.6 is required.
 
 ## CLI signaling
 
@@ -79,4 +79,4 @@ Use `node.leave_room(id)` / `node.leave_all_rooms()` in Python,
 `node.leaveRoom(id)` / `node.leaveAllRooms()` on the Web, or
 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` in Unity.
 The first operation leaves one room; the second leaves all rooms.
-All wrappers require mistlib 0.8.0-beta.5. No-argument room-leave calls are deprecated.
+All wrappers require mistlib 0.8.0-beta.6. No-argument room-leave calls are deprecated.

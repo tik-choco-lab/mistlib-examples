@@ -1,4 +1,4 @@
-# Use `just publish beta|stable [--push]` to bump and release the Web wrapper.
+# Merge a version bump to main or dispatch this workflow from main to stage it.
 # The first version was published manually because npm trusted publishing can
 # only be configured on an existing package.
 #
@@ -20,6 +20,8 @@ permissions:
 
 jobs:
   npm:
+    if: github.ref == 'refs/heads/main'
+    concurrency: publish-web
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +29,11 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+
+      - name: Verify engine pins and Web wrapper
+        run: |
+          node scripts/check-engine-api.mjs --source
+          node --test scripts/publish-web.test.mjs wrappers/web/tests/*.test.mjs
 
       # `npm stage` requires npm >= 11.15.0 (trusted publishing itself >= 11.5.1).
       - name: Ensure npm supports staged trusted publishing

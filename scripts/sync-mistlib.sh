@@ -4,7 +4,7 @@
 # ソースからのビルド設定は .env で行う (.env.example を参照)。
 #
 #   cp .env.example .env && ./scripts/sync-mistlib.sh
-#   ./scripts/sync-mistlib.sh --release 0.8.0-beta.5
+#   ./scripts/sync-mistlib.sh --release 0.8.0-beta.6
 #
 # 配置先はラッパーの探索パスに合わせてある:
 #   target/release/libmistlib.so                  <- wrappers/python/mist/core.py
@@ -53,10 +53,10 @@ release_preflight() {
 }
 
 if [ "${1:-}" = "--release" ]; then
-    [ "$#" -eq 2 ] || die "使い方: $0 --release 0.8.0-beta.5"
+    [ "$#" -eq 2 ] || die "使い方: $0 --release 0.8.0-beta.6"
     version="${2#v}"
     [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]] || die "無効なバージョン: $version"
-    [ "$version" = "0.8.0-beta.5" ] || die "mistlib 0.8.0-beta.5 が必要です"
+    [ "$version" = "0.8.0-beta.6" ] || die "mistlib 0.8.0-beta.6 が必要です"
     release_preflight
     release_dir="$(mktemp -d)"
     trap 'rm -rf "$release_dir"' EXIT
@@ -79,7 +79,7 @@ if [ "${1:-}" = "--release" ]; then
     grep -Eq "\"version\"[[:space:]]*:[[:space:]]*\"${version//./\\.}\"" \
         "$SRC/mistlib-wasm/pkg/package.json" || die "wasm のバージョンが v$version と一致しません"
 else
-    [ "$#" -eq 0 ] || die "使い方: $0 [--release 0.8.0-beta.5]"
+    [ "$#" -eq 0 ] || die "使い方: $0 [--release 0.8.0-beta.6]"
 
     # --- 取得元の決定 -----------------------------------------------------------
     #
@@ -151,11 +151,11 @@ fi
 # --- 配置 -------------------------------------------------------------------
 
 [ -f "$SRC/mistlib-wasm/pkg/mistlib_wasm_bg.wasm" ] || die "wasm バイナリが見つかりません"
-grep -Eq '"version"[[:space:]]*:[[:space:]]*"0\.8\.0-beta\.5"' \
-    "$SRC/mistlib-wasm/pkg/package.json" || die "mistlib 0.8.0-beta.5 が必要です"
+grep -Eq '"version"[[:space:]]*:[[:space:]]*"0\.8\.0-beta\.6"' \
+    "$SRC/mistlib-wasm/pkg/package.json" || die "mistlib 0.8.0-beta.6 が必要です"
 for symbol in get_version get_build_info leave_all_rooms; do
     grep -q "export function $symbol(" "$SRC/mistlib-wasm/pkg/mistlib_wasm.js" \
-        || die "wasm に $symbol がありません。mistlib 0.8.0-beta.5 で再ビルドしてください"
+        || die "wasm に $symbol がありません。mistlib 0.8.0-beta.6 で再ビルドしてください"
 done
 
 copied=0

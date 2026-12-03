@@ -2,10 +2,10 @@
 
 mistlib を Python から使うサンプルです。
 
-エンジン 0.8.0-beta.5 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)
-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5) で公開予定です。
+エンジン 0.8.0-beta.6 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
+と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) で公開予定です。
 セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
-これらのクライアントはエンジン 0.8.0-beta.5 専用です。
+これらのクライアントはエンジン 0.8.0-beta.6 専用です。
 
 English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
@@ -19,7 +19,7 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
 
 ```sh
 just deps
-just fetch 0.8.0-beta.5
+just fetch 0.8.0-beta.6
 ```
 
 リポジトリのルートから実行します。
@@ -30,7 +30,7 @@ python examples/python/gui_client.py --id my-node --room demo-room
 
 `just` からも起動できます: `just gui`, `just cli`, `just bot` (headless)。
 
-サンプルは起動時に読み込んだエンジンのバージョンを表示します。MistLib 0.8.0-beta.5 が必要です。
+サンプルは起動時に読み込んだエンジンのバージョンを表示します。MistLib 0.8.0-beta.6 が必要です。
 
 ## CLI のシグナリング
 
@@ -80,5 +80,5 @@ Python は `node.leave_room(id)` / `node.leave_all_rooms()`、Web は
 `node.leaveRoom(id)` / `node.leaveAllRooms()`、Unity は
 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` を使います。
 前者は指定ルームのみ、後者は全ルームを退出します。
-すべてのラッパーには mistlib 0.8.0-beta.5 が必要です。
+すべてのラッパーには mistlib 0.8.0-beta.6 が必要です。
 引数なしのルーム退出呼び出しは非推奨です。

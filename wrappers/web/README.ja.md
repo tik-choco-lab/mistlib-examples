@@ -2,16 +2,18 @@
 
 [mistlib エンジン](https://github.com/tik-choco-lab/mistlib) をブラウザから利用するための薄いラッパーです。
 
-エンジン 0.8.0-beta.5 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)
-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5) で公開予定です。
+エンジン 0.8.0-beta.6 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
+と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) で公開予定です。
 セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
-このラッパーはエンジン 0.8.0-beta.5 専用です。
+このラッパーはエンジン 0.8.0-beta.6 専用です。
 
 English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
 ```sh
-npm i @tik-choco/mistlib@0.8.0-beta.5 @tik-choco/mistlib-web@0.3.1-beta.6
+npm i @tik-choco/mistlib@0.8.0-beta.6 @tik-choco/mistlib-web@0.3.1-beta.7
 ```
+
+mistl 0.4.0-beta.1 を使うピアも含め、すべてのピアで MistLib 0.8.0-beta.6 を使用してください。
 
 ブラウザアプリケーションでの使用例：
 
@@ -42,12 +44,12 @@ await node.joinRoomAsync('my-room');
 Web 版の既定のリレー一覧は空です。
 ラッパーはパッケージ名（`@tik-choco/mistlib`）でエンジンをインポートするため、
 バンドラーまたはブラウザのインポートマップで名前を解決できる必要があります。
-エンジンには 0.8.0-beta.5 が必要です。ラッパーとエンジンのバージョンは独立しています。
+エンジンには 0.8.0-beta.6 が必要です。ラッパーとエンジンのバージョンは独立しています。
 
 メタデータ取得関数はいずれもノードを起動せずに WASM を初期化し、文字列を返します。
 `getBuildInfo()` の戻り値は JSON です。読み込んだエンジンにこれらのエクスポートがない場合は、
-`@tik-choco/mistlib 0.8.0-beta.5` に更新してください。ローカルのインポートマップを使う場合は、
-リポジトリのルートで `just fetch 0.8.0-beta.5` または `just sync` を再実行し、ページを再読み込みしてください。
+`@tik-choco/mistlib 0.8.0-beta.6` に更新してください。ローカルのインポートマップを使う場合は、
+リポジトリのルートで `just fetch 0.8.0-beta.6` または `just sync` を再実行し、ページを再読み込みしてください。
 
 ## 配信方式
 
@@ -69,7 +71,7 @@ node.sendMessage('peer-id', 'hello', DELIVERY_RELIABLE_UNORDERED);
 ```
 
 `storageTransfer` を含むオプションはそのままエンジンに渡されます。
-省略した場合は MistLib 0.8.0-beta.5 が CP50 の既定値を適用します。
+省略した場合は MistLib 0.8.0-beta.6 が CP50 の既定値を適用します。
 
 リポジトリのルートで `node --test wrappers/web/tests/*.test.mjs` を実行すると、
 モックエンジンでテストできます。WASM バイナリは不要です。
@@ -81,7 +83,7 @@ node.leaveRoom('my-room'); // Leave only this room
 node.leaveAllRooms();     // Leave every room and release the engine
 ```
 
-`leaveAllRooms()` は WASM の `leave_all_rooms()` を呼び出します。mistlib 0.8.0-beta.5 が必要です。
+`leaveAllRooms()` は WASM の `leave_all_rooms()` を呼び出します。mistlib 0.8.0-beta.6 が必要です。
 `leaveRoom(id)` は WASM の `leave_room(id)` を呼び出します。
 引数なしの `leaveRoom()` と `leaveRoomId(id)` は非推奨で、呼び出すと警告が出ます。
 それぞれ `leaveAllRooms()` と `leaveRoom(id)` を使用してください。
@@ -93,7 +95,7 @@ node.leaveAllRooms();     // Leave every room and release the engine
 `node.setLocalTrackAudience(trackId, nodeIds)` は、登録済みのトラックの配信先を指定したピアに限定します。
 全ピアに配信する場合は `null` または `undefined` を、配信しない場合は `[]` を渡します。
 `node.setLocalTrackEncoding(trackId, { maxBitrateBps, maxFramerate, degradationPreference })`
-（mistlib 0.8.0-beta.5）は、参加中のすべてのルームで、後から接続するピアも含め、
+（mistlib 0.8.0-beta.6）は、参加中のすべてのルームで、後から接続するピアも含め、
 トラックの RTP 送信に上限を設定します。省略した上限は解除されます。
 `degradationPreference`（`maintain-framerate` / `maintain-resolution` / `balanced`）を省略すると、既存の設定が維持されます。
 最初のノードを初期化する前に `await setLogLevel('debug')` でエンジンのログレベルを設定できます。
@@ -103,7 +105,7 @@ node.leaveAllRooms();     // Leave every room and release the engine
 `storage_add_pinned`、`storage_kv_set`、`storage_kv_get`、`storage_kv_delete`。
 ピン留めしたルートは自動削除の対象外です。KV データはブラウザのオリジン内に保存されます。
 
-`storage_add_owned` / `storage_add_pinned_owned`（mistlib 0.8.0-beta.5）は、大きなペイロードのコピーを回避します。
+`storage_add_owned` / `storage_add_pinned_owned`（mistlib 0.8.0-beta.6）は、大きなペイロードのコピーを回避します。
 `Uint8Array` の基になる `ArrayBuffer` 全体を転送し、戻る前にバッファを切り離すため、そのすべてのビューが使えなくなります。
 共有バッファ、切り離し済み、または転送できないバッファはコピーせず拒否します。
 `await storage_add_owned('clip', bytes)` のように、使い終えたバッファを渡してください。

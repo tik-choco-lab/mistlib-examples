@@ -2,9 +2,9 @@
 
 使用 mistlib Web 封装库的浏览器示例。
 
-引擎 0.8.0-beta.5 将在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)
-和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5) 上发布。
-安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。这些客户端仅适用于引擎 0.8.0-beta.5。
+引擎 0.8.0-beta.6 将在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
+和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) 上发布。
+安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。这些客户端仅适用于引擎 0.8.0-beta.6。
 
 English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
@@ -24,8 +24,8 @@ just serve   # or: python -m http.server 8000
 
 然后打开 `http://localhost:8000/examples/web/index.html`。
 
-导入映射将引擎固定为 0.8.0-beta.5。每个演示启动时都会在浏览器控制台（媒体演示则在页面日志中）
-显示已加载的版本。如需使用本地构建，请运行 `just fetch 0.8.0-beta.5`，再将导入映射指向
+导入映射将引擎固定为 0.8.0-beta.6。每个演示启动时都会在浏览器控制台（媒体演示则在页面日志中）
+显示已加载的版本。如需使用本地构建，请运行 `just fetch 0.8.0-beta.6`，再将导入映射指向
 `../../mistlib-wasm/pkg/mistlib_wasm.js`。如果缺少版本相关的导出，请更新旧的本地构建产物。
 
 ## 操作
@@ -40,4 +40,4 @@ Python 使用 `node.leave_room(id)` / `node.leave_all_rooms()`，Web 使用
 `node.leaveRoom(id)` / `node.leaveAllRooms()`，Unity 使用
 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()`。
 每组的第一个方法退出指定房间，第二个方法退出所有房间。
-所有封装库都需要 mistlib 0.8.0-beta.5。无参数的房间退出调用已弃用。
+所有封装库都需要 mistlib 0.8.0-beta.6。无参数的房间退出调用已弃用。

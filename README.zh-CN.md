@@ -25,7 +25,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 - **Web**：WebAssembly 构建产物以 [`@tik-choco/mistlib`](https://www.npmjs.com/package/@tik-choco/mistlib) 的名称发布到 npm。
 - **Python / Unity**：[每个发行版](https://github.com/tik-choco-lab/mistlib/releases/latest)都提供原生库，文件名为 `mistlib-native-<platform>-<version>.zip`。
 
-所有封装均要求使用 **MistLib 0.8.0-beta.5**。原生和 WASM 构建产物随 [v0.8.0-beta.5 发行版](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)提供，引擎已在 npm 上以 `@tik-choco/mistlib@0.8.0-beta.5` 的名称发布。
+所有封装均要求使用 **MistLib 0.8.0-beta.6**。原生和 WASM 构建产物随 [v0.8.0-beta.6 发行版](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)提供，引擎已在 npm 上以 `@tik-choco/mistlib@0.8.0-beta.6` 的名称发布。
 
 前提条件
 
@@ -37,7 +37,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 它还会检查 GitHub CLI 的身份验证状态。如果检查失败，请运行 `gh auth login` 后重试。
 
 ```sh
-just fetch 0.8.0-beta.5        # 或 ./scripts/sync-mistlib.sh --release 0.8.0-beta.5
+just fetch 0.8.0-beta.6        # 或 ./scripts/sync-mistlib.sh --release 0.8.0-beta.6
 ```
 
 这会将 WASM 和 Linux x86_64、Windows x86_64、macOS aarch64 的原生库安装到下表所列的路径。若要从引擎源码构建，请运行：
@@ -64,7 +64,7 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构�
 
 | 命令 | 说明 |
 | --- | --- |
-| `just fetch 0.8.0-beta.5` | 下载发行版构建产物并放到指定路径（无需编译 Rust） |
+| `just fetch 0.8.0-beta.6` | 下载发行版构建产物并放到指定路径（无需编译 Rust） |
 | `just sync` | 构建引擎并将产物放到指定路径 |
 | `just sync-fast` | 跳过构建，仅复制已有产物 |
 | `just serve` | 为 Web 示例启动 HTTP 服务器 |
@@ -90,7 +90,11 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构�
 
 该命令会更新包版本、安装示例及仓库的变更日志，然后提交这些更新。`--push` 会推送 `develop`，然后在可以快进时更新 `main`，否则会停止并给出合并说明。省略 `--push` 时，命令会打印推送命令。
 **Publish web wrapper** Actions 工作流通过 npm OIDC 可信发布提交版本。维护者必须在 npmjs.com 的 Staged Packages 页面上或通过 `npm stage approve` 使用双因素认证批准暂存的版本。
+
 Beta 版使用 `beta` dist-tag，稳定版使用 `latest`。批准后，可用 `npm i @tik-choco/mistlib-web@beta` 安装 beta 版。
+
+如果已更新发布版本，请合并到 `main`，或从 `main` 手动运行 **Publish web wrapper** 工作流。
+工作流会检查引擎版本和 Web 测试，然后提交待批准的软件包。
 
 ## 信令
 
@@ -121,7 +125,7 @@ new MistNode(id, { signaling: { mode: "nostr_auto", nostr: {
 Python 和 Web 导出 `DELIVERY_RELIABLE`（0）、`DELIVERY_UNRELIABLE_ORDERED`（1）、`DELIVERY_UNRELIABLE`（2）和 `DELIVERY_RELIABLE_UNORDERED`（3）。
 Unity 通过 `MistEngine.DeliveryMethod` 提供上表所列的方式名称。
 
-MistLib 0.8.0-beta.5 还提供了 `storageTransfer` 的 CP50 默认值。封装直接传递配置，无需设置这些默认值。扁平 FFI JSON 配置中的键为 `storageTransfer`（完整的引擎配置使用 `storage.transfer`）。
+MistLib 0.8.0-beta.6 还提供了 `storageTransfer` 的 CP50 默认值。封装直接传递配置，无需设置这些默认值。扁平 FFI JSON 配置中的键为 `storageTransfer`（完整的引擎配置使用 `storage.transfer`）。
 
 ## 原生传输（引擎 0.8）
 
@@ -138,8 +142,8 @@ Python 的 `mist` 和 `MistNode` 均提供 `get_version()` / `get_build_info()`�
 Web 提供异步方法 `getVersion()` / `getBuildInfo()`。Unity 提供 `MistEngine.I.GetVersion()` / `GetBuildInfo()`。
 构建信息为 JSON 字符串。这些接口报告的是已加载的引擎信息，与封装包的版本无关。
 
-如果 Web 报告缺少版本导出项，请将 `@tik-choco/mistlib` 更新到 0.8.0-beta.5。
-如果使用本地 import map，请重新运行 `just fetch 0.8.0-beta.5` 或 `just sync`，再重新加载页面。旧的 `mistlib-wasm/pkg` 目录中可能仍是 7 月的 0.1.0 构建产物。
+如果 Web 报告缺少版本导出项，请将 `@tik-choco/mistlib` 更新到 0.8.0-beta.6。
+如果使用本地 import map，请重新运行 `just fetch 0.8.0-beta.6` 或 `just sync`，再重新加载页面。旧的 `mistlib-wasm/pkg` 目录中可能仍是 7 月的 0.1.0 构建产物。
 
 ## 事件代码
 
@@ -175,7 +179,7 @@ Unity 保留公开枚举的类型名称，并将容易引起误解的成员名�
 现有的离开房间方法别名仍标记为弃用，因为重命名这些方法对事件代码迁移没有帮助。
 
 运行 `node scripts/check-engine-api.mjs --source` 可验证事件值、公开导出项、声明和固定版本，无需下载引擎。
-`node scripts/check-engine-api.mjs 0.8.0-beta.5` 还会使用构建产物检查已发布引擎的导出项和枚举，请在发布后运行。
+`node scripts/check-engine-api.mjs 0.8.0-beta.6` 还会使用构建产物检查已发布引擎的导出项和枚举，请在发布后运行。
 自动化流程仅使用 `scripts/engine-api.json` 中指定的版本，不使用 npm 的 latest 标签。
 
 有关封装版本的变更，请参阅 [CHANGELOG.md](CHANGELOG.md)。
@@ -188,4 +192,4 @@ Unity 保留公开枚举的类型名称，并将容易引起误解的成员名�
 
 Python 使用 `node.leave_room(id)` / `node.leave_all_rooms()`，Web 使用 `node.leaveRoom(id)` / `node.leaveAllRooms()`，Unity 使用 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()`。
 每组中，第一个操作用于离开指定房间，第二个用于离开所有房间。
-所有封装都要求使用 mistlib 0.8.0-beta.5。不带参数的离开房间调用已弃用。
+所有封装都要求使用 mistlib 0.8.0-beta.6。不带参数的离开房间调用已弃用。

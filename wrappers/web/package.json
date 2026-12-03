@@ -1,6 +1,6 @@
 {
     "name": "@tik-choco/mistlib-web",
-    "version": "0.3.1-beta.6",
+    "version": "0.3.1-beta.7",
     "description": "Thin browser wrapper around @tik-choco/mistlib for web applications",
     "type": "module",
     "license": "Apache-2.0",
@@ -14,7 +14,7 @@
     },
     "files": ["index.js", "index.d.ts", "options.js", "README.md"],
     "peerDependencies": {
-        "@tik-choco/mistlib": "0.8.0-beta.5"
+        "@tik-choco/mistlib": "0.8.0-beta.6"
     },
     "repository": {
         "type": "git",

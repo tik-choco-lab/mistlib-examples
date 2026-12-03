@@ -4,13 +4,13 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
 
 `MistLib` パッケージは P/Invoke 経由でネイティブの mistlib エンジンを呼び出します。
 プラットフォーム用ライブラリを `MistLib/Runtime/Plugins/` に配置してください（リポジトリのセットアップ手順を参照）。
-mistlib ネイティブ **0.8.0-beta.5** が必要です。リポジトリのルートで `just fetch 0.8.0-beta.5` を実行すると、
+mistlib ネイティブ **0.8.0-beta.6** が必要です。リポジトリのルートで `just fetch 0.8.0-beta.6` を実行すると、
 Linux x86_64、Windows x86_64、macOS aarch64 用のプラグインがインストールされます。
 
-エンジン 0.8.0-beta.5 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5)
-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.5) で公開予定です。
+エンジン 0.8.0-beta.6 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
+と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) で公開予定です。
 セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
-このラッパーはエンジン 0.8.0-beta.5 専用です。
+このラッパーはエンジン 0.8.0-beta.6 専用です。
 
 ```csharp
 Debug.Log(MistEngine.I.GetVersion());   // Loaded engine version
@@ -29,7 +29,7 @@ Debug.Log(MistEngine.I.GetBuildInfo()); // Build details as a JSON string
 | `Unreliable` | 2 | 欠落・順序入れ替わりの可能性あり（既定） |
 | `ReliableUnordered` | 3 | 完全な信頼性、順序保証なし |
 
-コード 3 は mistlib 0.8.0-beta.5 で利用できます。相手ピアがこの機能に対応していない場合、
+コード 3 は mistlib 0.8.0-beta.6 で利用できます。相手ピアがこの機能に対応していない場合、
 エンジンは信頼性・順序保証ありのチャネルにフォールバックします。
 
 ```csharp
@@ -37,7 +37,7 @@ MistEngine.I.SendMessage("peer-id", data, MistEngine.DeliveryMethod.ReliableUnor
 ```
 
 JSON 設定は `storageTransfer` を含めてそのままエンジンに渡されます。
-省略した場合、MistLib 0.8.0-beta.5 は CP50 の既定値を補います。
+省略した場合、MistLib 0.8.0-beta.6 は CP50 の既定値を補います。
 
 ## ルームからの退出
 
@@ -46,7 +46,7 @@ MistEngine.I.LeaveRoom("my-room"); // Leave only this room
 MistEngine.I.LeaveAllRooms();     // Leave every room
 ```
 
-`LeaveAllRooms()` には mistlib ネイティブ 0.8.0-beta.5 が必要で、エンジン破棄時にも使用されます。
+`LeaveAllRooms()` には mistlib ネイティブ 0.8.0-beta.6 が必要で、エンジン破棄時にも使用されます。
 `LeaveRoom(id)` はネイティブの `leave_room_id` に、`LeaveAllRooms()` は
 `leave_all_rooms` にバインドされます。ラッパーはネイティブの `leave_room` シンボルを呼び出しません
 （このシグネチャは 0.8 で変更されます）。引数なしの旧 `LeaveRoom()` は

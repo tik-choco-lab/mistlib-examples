@@ -12,6 +12,11 @@
   how to download it when startup fails. If the engine is present but cannot
   load, the error includes the system's explanation.
 
+## 2026-12-03 — engine 0.8.0-beta.6 (Web wrapper 0.3.1-beta.7)
+
+- The Web wrapper and browser demos require MistLib 0.8.0-beta.6 to match
+  peers using mistl 0.4.0-beta.1. Use the same MistLib version on every peer.
+
 ## 2026-11-29 — engine 0.8.0-beta.5 (Web wrapper 0.3.1-beta.6)
 
 - Pin wrappers, demos, scripts and documentation to engine 0.8.0-beta.5;

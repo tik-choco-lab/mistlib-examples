@@ -28,10 +28,18 @@ they are published by [mistlib](https://github.com/tik-choco-lab/mistlib):
   [each release](https://github.com/tik-choco-lab/mistlib/releases/latest) as
   `mistlib-native-<platform>-<version>.zip`.
 
-All wrappers target **MistLib 0.8.0-beta.5 exactly**. Native and WASM artifacts will be available
-in the [v0.8.0-beta.5 release](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5),
-and the engine will be published on npm as `@tik-choco/mistlib@0.8.0-beta.5`.
-`just fetch` checks for GitHub CLI (`gh`) and `unzip` and tells you what to install if either is missing.
+All wrappers target **MistLib 0.8.0-beta.5 exactly**. The native and WASM artifacts are attached
+to the [v0.8.0-beta.5 release](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.5),
+and the engine is published on npm as `@tik-choco/mistlib@0.8.0-beta.5`.
+
+Prerequisites:
+
+- [`just`](https://github.com/casey/just#installation) to run the recipes below. Without it, run
+  the script shown in each comment instead.
+- [GitHub CLI (`gh`)](https://cli.github.com/), signed in with `gh auth login`.
+- `unzip`.
+
+The fetch script checks for `gh` and `unzip` and tells you what to install if either is missing.
 It also checks GitHub CLI authentication. If that check fails, run `gh auth login` and retry.
 
 ```sh

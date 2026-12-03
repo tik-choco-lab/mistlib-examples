@@ -8,8 +8,8 @@
   pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
 <h1>MistLib 5-minute tutorial</h1>
-<p>Copy the room link into another tab or device. Wait for PEER_CONNECTED on both sides, then send a message from each and look for RAW on the other side.</p>
-<p lang="ja">ルームリンクを別のタブや端末で開きます。両方に PEER_CONNECTED が表示されたら、それぞれからメッセージを送り、相手側に RAW が表示されることを確認します。</p>
+<p>Use the same room link in two tabs or on two devices to try sending a message and replying.</p>
+<p lang="ja">同じルームリンクを2つのタブまたは端末で開き、メッセージの送信と返信を試しましょう。</p>
 <p><a id="invite">Room link / ルームリンク</a> <button id="copy" disabled>Copy / コピー</button></p>
 <p id="status" role="status">Starting… / 起動中…</p>
 <form id="chat"><label>Message / メッセージ <input id="message" required></label> <button id="send" disabled>Send / 送信</button></form>
@@ -33,23 +33,52 @@ try {
   };
   const { MistNode, EVENT_PEER_CONNECTED, EVENT_PEER_DISCONNECTED, EVENT_RAW, DELIVERY_RELIABLE } = await import('mistlib-web');
   const room = 'text-chat';
-  const peers = new Set();
+  const peers = new Map();
+  const updateProgress = () => {
+    $('send').disabled = peers.size === 0;
+    const exchanges = [...peers.values()];
+    let status;
+    if (peers.size === 0) {
+      status = 'Waiting for the other tab. Open or reopen the room link there. / 相手のタブの接続を待っています。別のタブでルームリンクを開いてください。';
+    } else if (exchanges.some(({ sent, received }) => sent && received)) {
+      status = 'Round trip complete! You sent and received a message. / メッセージが往復しました！送信と受信ができました。';
+    } else if (exchanges.some(({ received }) => received)) {
+      status = 'Message received! Send a reply from this tab. / メッセージを受信しました！このタブから返信してください。';
+    } else if (exchanges.some(({ sent }) => sent)) {
+      status = 'Message sent. Send a reply from the other tab. / メッセージを送信しました。相手のタブから返信してください。';
+    } else {
+      status = 'Connected! Send a message from either tab. / 接続しました！どちらかのタブからメッセージを送信してください。';
+    }
+    if ($('status').textContent !== status) $('status').textContent = status;
+  };
   const node = new MistNode(crypto.randomUUID(), { signaling: { mode: 'nostr_auto', nostr: {
     inviteSalt: 'mistlib-text-tutorial', inviteCode: code,
   } } });
   node.onEvent((type, peer, bytes) => {
-    if (type === EVENT_PEER_CONNECTED) { peers.add(peer); $('events').textContent += 'PEER_CONNECTED\n'; }
+    if (type === EVENT_PEER_CONNECTED) {
+      if (!peers.has(peer)) peers.set(peer, { sent: false, received: false });
+      $('events').textContent += 'PEER_CONNECTED\n';
+    }
     if (type === EVENT_PEER_DISCONNECTED) { peers.delete(peer); $('events').textContent += 'PEER_DISCONNECTED\n'; }
-    if (type === EVENT_RAW) $('events').textContent += 'RAW ' + new TextDecoder().decode(new Uint8Array(bytes)) + '\n';
-    $('send').disabled = peers.size === 0;
+    if (type === EVENT_RAW) {
+      $('events').textContent += 'RAW ' + new TextDecoder().decode(new Uint8Array(bytes)) + '\n';
+      const exchange = peers.get(peer);
+      if (exchange) exchange.received = true;
+    }
+    updateProgress();
   });
   $('chat').onsubmit = event => {
     event.preventDefault();
-    for (const peer of peers) node.sendMessage(peer, $('message').value, DELIVERY_RELIABLE, room);
+    if (peers.size === 0) return;
+    for (const [peer, exchange] of peers) {
+      node.sendMessage(peer, $('message').value, DELIVERY_RELIABLE, room);
+      exchange.sent = true;
+    }
     $('message').value = '';
+    updateProgress();
   };
   await node.init();
   await node.joinRoomAsync(room);
-  $('status').textContent = 'Room ready / ルーム参加済み';
+  updateProgress();
 } catch (error) { $('status').textContent = 'Could not join / 参加できませんでした — ' + error.message; }
 </script>

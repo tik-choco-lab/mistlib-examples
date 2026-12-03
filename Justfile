@@ -68,6 +68,7 @@ proto:
 # Python と JavaScript の構文・API チェックとリリーススクリプトのテスト。
 check:
     {{py}} -m compileall -q examples/python wrappers/python
+    {{py}} -m unittest discover -s examples/python
     for f in wrappers/web/*.js; do node --check "$f"; done
     node scripts/check-engine-api.mjs --source
     node --test scripts/publish-web.test.mjs

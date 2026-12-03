@@ -68,6 +68,9 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构�
 | `just publish status\|beta\|stable [--push]` | 查看或准备 Web 封装的发布 |
 | `just clean` | 删除下载的构建产物 |
 
+**连接两台电脑**\
+在第一台电脑上运行 `just cli --remote-relays --id pc-1 --room demo-room`。在第二台电脑上运行相同命令，将节点 ID 改为 `--id pc-2`。
+
 ### 发布 Web 封装
 
 运行 `just publish status` 可查看版本、npm dist-tag 和发布检查项。

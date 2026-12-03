@@ -15,10 +15,10 @@ try:
 except ImportError:
     _psutil = None
 
-from utils import decode_rust_str, load_sim_config, setup_mist_path
+from utils import decode_rust_str, demo_node_config, load_sim_config, setup_mist_path
 
 setup_mist_path()
-from mist import MistNode, MistTransform, EVENT_RAW, EVENT_NEIGHBORS, EVENT_PEER_DISCONNECTED, EVENT_PEER_CONNECTED, EVENT_AOI_NODES, EVENT_ALL_CONNECTIONS_LOST, EVENT_ROOM_JOINED, EVENT_ROOM_JOIN_FAILED, EVENT_ROOM_LEFT, DELIVERY_UNRELIABLE, default_config
+from mist import MistNode, MistTransform, EVENT_RAW, EVENT_NEIGHBORS, EVENT_PEER_DISCONNECTED, EVENT_PEER_CONNECTED, EVENT_AOI_NODES, EVENT_ALL_CONNECTIONS_LOST, EVENT_ROOM_JOINED, EVENT_ROOM_JOIN_FAILED, EVENT_ROOM_LEFT, DELIVERY_UNRELIABLE
 
 _ARG_CONFIG_MAP = {
     'max_connection_count': 'maxConnectionCount',
@@ -136,22 +136,16 @@ class MistClient:
             try: self.event_queue.put_nowait(event)
             except queue.Full: pass
 
-    def start(self):
+    def start(self, *, node_config=None):
         tracemalloc.start()
 
         signaling_raw = getattr(self.args, 'signaling', None)
         signaling_url = signaling_raw.encode('utf-8') if signaling_raw and signaling_raw.strip() else None
 
-        # Peers find each other only if they share these two values, so they double
-        # as this demo's namespace. Change them for your own app -- anyone who knows
-        # the pair can join.
-        demo_config = default_config()
-        demo_config["signaling"]["nostr"]["inviteSalt"] = "mistlib-example-python"
-        demo_config["signaling"]["nostr"]["inviteCode"] = "public-demo"
         self.node = (
             MistNode(self.args.id, signaling_url=signaling_url)
             if signaling_url
-            else MistNode(self.args.id, config=demo_config)
+            else MistNode(self.args.id, config=node_config if node_config is not None else demo_node_config())
         )
         final_rust_config = {}
         rust_config_path = getattr(self.args, 'rust_config_path', None)

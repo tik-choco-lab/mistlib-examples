@@ -31,6 +31,27 @@ Or via `just`: `just gui`, `just cli`, `just bot` (headless).
 
 The samples print the loaded engine version at startup. MistLib 0.8.0-beta.5 is required.
 
+## CLI signaling
+
+| CLI option | Environment variable | Effect |
+| --- | --- | --- |
+| `--relay URL` | `MIST_RELAYS` | Replace the relay list. Repeat the flag for multiple URLs or separate URLs with commas in the environment variable. |
+| `--remote-relays` | | Fetch the engine's default public relay list. Use this or `--relay`. |
+| `--invite-salt SALT` | `MIST_INVITE_SALT` | Set the discovery invite salt. |
+| `--invite-code CODE` | `MIST_INVITE_CODE` | Set the discovery invite code. |
+
+Flags take precedence over environment variables, followed by the defaults
+`ws://127.0.0.1:7777`, `mistlib-example-python`, and `public-demo`. An empty
+`MIST_RELAYS` selects the engine's default relay list. The legacy `--signaling`
+option uses its own signaling endpoint.
+
+Use distinct node IDs and share the same relay, room, invite salt, and invite
+code across peers. To join the web metaverse demo, run:
+
+```sh
+just cli --remote-relays --room metaverse-lobby --invite-salt mistlib-example-metaverse --invite-code public-demo
+```
+
 ## Options
 
 | Option | Description |

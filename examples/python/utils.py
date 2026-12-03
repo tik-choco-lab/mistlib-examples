@@ -148,7 +148,18 @@ def get_python_hard_defaults(is_gui=False, default_rust_config=None) -> dict:
     }
 
 
-def initialize_config(description="MistLib Client", is_gui=False, argv=None):
+def demo_node_config():
+    from mist import default_config
+
+    config = default_config()
+    config["signaling"]["nostr"].update(
+        inviteSalt="mistlib-example-python",
+        inviteCode="public-demo",
+    )
+    return config
+
+
+def initialize_config(description="MistLib Client", is_gui=False, argv=None, *, configure_parser=None):
     """
     Common entry point to set up paths, load config, parse CLI, and merge everything.
     Priority: CLI Argument > Environment Variable > Config File > Hardcoded Default
@@ -181,6 +192,9 @@ def initialize_config(description="MistLib Client", is_gui=False, argv=None):
     parser.add_argument("--eval-server", type=str)
     parser.add_argument("--eval-interval", type=float)
     parser.add_argument("--log-server", type=str, help="gRPC log server address (e.g. localhost:50051)")
+
+    if configure_parser is not None:
+        configure_parser(parser)
 
     cli_args = parser.parse_args(argv)
     for key, value in vars(cli_args).items():

@@ -77,6 +77,9 @@ We use [just](https://github.com/casey/just). Run `just` to list the recipes.
 | `just publish status\|beta\|stable [--push]` | Inspect or prepare a Web wrapper release |
 | `just clean` | Remove the fetched artifacts |
 
+**Connecting two PCs**\
+On the first PC run `just cli --remote-relays --id pc-1 --room demo-room`. On the second use the same command with `--id pc-2`.
+
 ### Releasing the Web wrapper
 
 Run `just publish status` to inspect versions, npm dist-tags and release guards.

@@ -78,6 +78,9 @@ web のデモは各ページの import map 経由で CDN からエンジンを�
 | `just publish status\|beta\|stable [--push]` | Web ラッパーのリリース状況の確認・準備 |
 | `just clean` | 取得した成果物を削除 |
 
+**2 台の PC を接続する**\
+1 台目で `just cli --remote-relays --id pc-1 --room demo-room` を実行します。2 台目では同じコマンドで `--id pc-2` を指定します。
+
 ### Web ラッパーのリリース
 
 `just publish status` でバージョン、npm dist-tags、リリースガードを確認できます。

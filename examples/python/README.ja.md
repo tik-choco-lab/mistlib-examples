@@ -31,6 +31,27 @@ python examples/python/gui_client.py --id my-node --room demo-room
 
 サンプルは起動時に読み込んだエンジンのバージョンを表示します。MistLib 0.8.0-beta.5 が必要です。
 
+## CLI のシグナリング
+
+| CLI オプション | 環境変数 | 内容 |
+| --- | --- | --- |
+| `--relay URL` | `MIST_RELAYS` | リレー一覧を置き換えます。複数の URL はフラグを繰り返すか、環境変数でカンマ区切りにします。 |
+| `--remote-relays` | | エンジンの既定の公開リレー一覧を取得します。`--relay` とは同時に指定できません。 |
+| `--invite-salt SALT` | `MIST_INVITE_SALT` | ピア検出用の招待ソルトを設定します。 |
+| `--invite-code CODE` | `MIST_INVITE_CODE` | ピア検出用の招待コードを設定します。 |
+
+フラグ、環境変数、既定値の順で優先します。既定値はそれぞれ
+`ws://127.0.0.1:7777`、`mistlib-example-python`、`public-demo` です。
+`MIST_RELAYS` が空の場合は、エンジンの既定の公開リレー一覧を使います。
+従来の `--signaling` は指定のシグナリングエンドポイントを使います。
+
+各ピアには異なるノード ID を指定し、リレー、ルーム、招待ソルト、招待コードをそろえてください。
+Web のメタバースデモに参加するには次のコマンドを実行します。
+
+```sh
+just cli --remote-relays --room metaverse-lobby --invite-salt mistlib-example-metaverse --invite-code public-demo
+```
+
 ## オプション
 
 | オプション | 内容 |

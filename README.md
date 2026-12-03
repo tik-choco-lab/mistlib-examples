@@ -29,7 +29,7 @@ so `just`, `unzip`, `curl`, the GitHub CLI and `just fetch` are not needed. Skip
 2. Open the [MistLib demo landing page](examples/web/demos.html) at
    `http://localhost:8000/examples/web/demos.html` to choose a demo and see its first action.
 
-**Seeing another device receive your moves**
+### Seeing another device receive your moves
 
 1. Repeat steps 1–2 on a second PC with its own copy of the repository. Each device must
    open the page from its own `localhost`: the demos need a secure context, which a

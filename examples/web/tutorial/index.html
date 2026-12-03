@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MistLib 5-minute tutorial</title>
+<style>
+  body { max-width: 38rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; color-scheme: light dark; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<h1>MistLib 5-minute tutorial</h1>
+<p>Copy the room link into another tab or device. Wait for PEER_CONNECTED on both sides, then send a message from each and look for RAW on the other side.</p>
+<p lang="ja">ルームリンクを別のタブや端末で開きます。両方に PEER_CONNECTED が表示されたら、それぞれからメッセージを送り、相手側に RAW が表示されることを確認します。</p>
+<p><a id="invite">Room link / ルームリンク</a> <button id="copy" disabled>Copy / コピー</button></p>
+<p id="status" role="status">Starting… / 起動中…</p>
+<form id="chat"><label>Message / メッセージ <input id="message" required></label> <button id="send" disabled>Send / 送信</button></form>
+<pre id="events" role="log"></pre>
+<p>Copy this page’s HTML and serve it over HTTPS or localhost. <span lang="ja">このページの HTML をコピーし、HTTPS または localhost で配信できます。</span></p>
+<script type="importmap">
+{"imports":{"@tik-choco/mistlib":"https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.6/mistlib_wasm.js","mistlib-web":"https://cdn.jsdelivr.net/gh/tik-choco-lab/mistlib-examples@49054690fffbf01d4f3b85e390832979ccad5e3f/wrappers/web/index.js"}}
+</script>
+<script type="module">
+const $ = id => document.getElementById(id);
+try {
+  const url = new URL(location.href);
+  const code = url.hash.slice(1) || crypto.randomUUID();
+  url.hash = code;
+  history.replaceState(null, '', url);
+  $('invite').href = url.href;
+  $('copy').disabled = false;
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(url.href); $('copy').textContent = 'Copied / コピー済み'; }
+    catch { $('invite').focus(); $('copy').textContent = 'Copy the link manually / リンクを手動でコピー'; }
+  };
+  const { MistNode, EVENT_PEER_CONNECTED, EVENT_PEER_DISCONNECTED, EVENT_RAW, DELIVERY_RELIABLE } = await import('mistlib-web');
+  const room = 'text-chat';
+  const peers = new Set();
+  const node = new MistNode(crypto.randomUUID(), { signaling: { mode: 'nostr_auto', nostr: {
+    inviteSalt: 'mistlib-text-tutorial', inviteCode: code,
+  } } });
+  node.onEvent((type, peer, bytes) => {
+    if (type === EVENT_PEER_CONNECTED) { peers.add(peer); $('events').textContent += 'PEER_CONNECTED\n'; }
+    if (type === EVENT_PEER_DISCONNECTED) { peers.delete(peer); $('events').textContent += 'PEER_DISCONNECTED\n'; }
+    if (type === EVENT_RAW) $('events').textContent += 'RAW ' + new TextDecoder().decode(new Uint8Array(bytes)) + '\n';
+    $('send').disabled = peers.size === 0;
+  });
+  $('chat').onsubmit = event => {
+    event.preventDefault();
+    for (const peer of peers) node.sendMessage(peer, $('message').value, DELIVERY_RELIABLE, room);
+    $('message').value = '';
+  };
+  await node.init();
+  await node.joinRoomAsync(room);
+  $('status').textContent = 'Room ready / ルーム参加済み';
+} catch (error) { $('status').textContent = 'Could not join / 参加できませんでした — ' + error.message; }
+</script>

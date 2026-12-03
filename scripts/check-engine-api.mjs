@@ -68,7 +68,7 @@ assert.equal(JSON.parse(source("wrappers/web/package.json")).peerDependencies["@
 const pythonEnginePin = python.match(/^_REQUIRED_ENGINE_VERSION = "([^"]+)"$/m);
 assert.equal(pythonEnginePin?.[1], engineVersion, "Python wrapper engine pin");
 if (sourceOnly) {
-    for (const page of ["index.html", "media.html", "optimization_demo.html"]) {
+    for (const page of ["index.html", "media.html", "optimization_demo.html", "tutorial/index.html"]) {
         const pin = source(`examples/web/${page}`).match(/@tik-choco\/mistlib@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\//);
         assert.equal(pin?.[1], engineVersion, page);
     }

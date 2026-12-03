@@ -7,6 +7,8 @@ repository. This repository contains only the client code and the samples.
 
 日本語版: [README.ja.md](README.ja.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
+[Open the browser demos](https://tik-choco-lab.github.io/mistlib-examples/) to try the 3D, media, and connection optimization demos. Follow the [5-minute tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/) to connect two tabs or devices and exchange text messages.
+
 ## Layout
 
 | Path | Contents |
@@ -17,7 +19,7 @@ repository. This repository contains only the client code and the samples.
 | `examples/python/` | CLI / GUI clients and a gRPC log collection sample |
 | `examples/web/` | Browser demos (3D metaverse, media, optimization) |
 
-## Browser demo quickstart
+## For developers: run the demos locally
 
 You need only a copy of this repository, Python 3, a current desktop or mobile
 browser, and internet access. The demos load MistLib WebAssembly from a CDN, and

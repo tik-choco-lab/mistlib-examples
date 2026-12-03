@@ -7,6 +7,8 @@ mistlib のクライアントラッパー (Python / Web / Unity) と、その利
 
 English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
+[公開ブラウザデモ](https://tik-choco-lab.github.io/mistlib-examples/)で 3D、メディア、接続最適化を試せます。[5 分チュートリアル](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)では、2 つのタブまたは端末を接続してテキストを送受信します。
+
 ## 構成
 
 | パス | 内容 |
@@ -17,7 +19,7 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 | `examples/python/` | CLI / GUI クライアントと、gRPC ログ収集のサンプル |
 | `examples/web/` | ブラウザ向けデモ (3D メタバース、メディア、最適化デモ) |
 
-## ブラウザデモのクイックスタート
+## 開発者向けのローカル起動
 
 必要なのは、このリポジトリのコピー、Python 3、最新のデスクトップまたはモバイルのブラウザ、
 インターネット接続だけです。デモは CDN から MistLib の WebAssembly を読み込み、

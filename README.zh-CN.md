@@ -8,6 +8,8 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 如果译文与英文原文有出入，以 README.md 为准。
 
+打开[公开浏览器演示](https://tik-choco-lab.github.io/mistlib-examples/)，即可体验 3D、媒体和连接优化演示。跟随[五分钟教程](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)，连接两个标签页或设备并收发文本消息。
+
 ## 目录结构
 
 | 路径 | 内容 |
@@ -18,7 +20,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 | `examples/python/` | CLI / GUI 客户端和 gRPC 日志收集示例 |
 | `examples/web/` | 浏览器演示（3D 元宇宙、媒体、优化） |
 
-## 浏览器演示快速入门
+## 开发者本地运行指南
 
 只需要本仓库的副本、Python 3、较新的桌面或移动浏览器以及网络连接。演示从 CDN 加载 MistLib WebAssembly，
 3D 元宇宙和优化演示还会从外部加载 Three.js 和 3D 模型，因此不需要 `just`、`unzip`、`curl`、GitHub CLI 或 `just fetch`。

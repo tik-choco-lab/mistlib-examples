@@ -65,6 +65,8 @@ const imported = ["default", ...wrapper.matchAll(/\b(\w+): mist_\w+/g)].map(
     (match) => typeof match === "string" ? match : match[1]);
 assert.deepEqual(imported.sort(), [...required].sort(), "engine export manifest must match wrapper imports");
 assert.equal(JSON.parse(source("wrappers/web/package.json")).peerDependencies["@tik-choco/mistlib"], engineVersion);
+const pythonEnginePin = python.match(/^_REQUIRED_ENGINE_VERSION = "([^"]+)"$/m);
+assert.equal(pythonEnginePin?.[1], engineVersion, "Python wrapper engine pin");
 if (sourceOnly) {
     for (const page of ["index.html", "media.html", "optimization_demo.html"]) {
         const pin = source(`examples/web/${page}`).match(/@tik-choco\/mistlib@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\//);

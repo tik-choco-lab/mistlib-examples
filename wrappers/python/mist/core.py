@@ -43,12 +43,30 @@ else:
     DLL_PATH = debug_path
 
 DEFAULT_NOSTR_RELAY_URL = "ws://127.0.0.1:7777"
+_REQUIRED_ENGINE_VERSION = "0.8.0-beta.5"
+
+
+class MistLibNotFoundError(RuntimeError):
+    """The native MistLib engine is missing or could not be loaded."""
 
 
 def _load_library():
+    path = os.path.abspath(DLL_PATH)
+    version = _REQUIRED_ENGINE_VERSION
+    help_text = (
+        f"From the repository root, run `just fetch {version}` or "
+        f"`./scripts/sync-mistlib.sh --release {version}` without just "
+        "(requires `gh` and `unzip`).\n"
+        f"Release: https://github.com/tik-choco-lab/mistlib/releases/tag/v{version}"
+    )
     if not os.path.exists(DLL_PATH):
-        raise FileNotFoundError(f"DLL not found: {DLL_PATH}")
-    lib = ctypes.CDLL(DLL_PATH)
+        raise MistLibNotFoundError(f"MistLib engine not found at {path}.\n{help_text}")
+    try:
+        lib = ctypes.CDLL(DLL_PATH)
+    except OSError as e:
+        raise MistLibNotFoundError(
+            f"Could not load the MistLib engine at {path}: {e}\n{help_text}"
+        ) from e
     for name in ("get_version", "get_build_info"):
         fn = getattr(lib, name)
         fn.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t]
@@ -266,7 +284,7 @@ class MistNode:
         return self.leave_room(room_id)
 
     def leave_all_rooms(self):
-        """Leave all rooms and release this process's engine (mistlib 0.8.0-beta.5)."""
+        """Leave all rooms and release this process's engine."""
         global _active_instance
         self.lib.leave_all_rooms()
         if _active_instance is self:

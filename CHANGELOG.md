@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Python examples now show where they looked for the native MistLib engine and
+  how to download it when startup fails. If the engine is present but cannot
+  load, the error includes the system's explanation.
+
 ## 2026-11-29 — engine 0.8.0-beta.5 (Web wrapper 0.3.1-beta.6)
 
 - Pin wrappers, demos, scripts and documentation to engine 0.8.0-beta.5;

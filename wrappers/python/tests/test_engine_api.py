@@ -3,6 +3,7 @@
 import ctypes
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -26,6 +27,28 @@ class EngineApiTests(unittest.TestCase):
     def setUp(self):
         self.node = mist.MistNode.__new__(mist.MistNode)
         self.node.lib = Mock()
+
+    def test_missing_engine_reports_path_and_fetch_command(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, mist.core.lib_name)
+            with patch('mist.core.DLL_PATH', path), patch('mist.core.ctypes.CDLL') as load:
+                with self.assertRaises(mist.MistLibNotFoundError) as raised:
+                    mist.get_version()
+            load.assert_not_called()
+        self.assertIn(str(path), str(raised.exception))
+        self.assertIn('just fetch', str(raised.exception))
+
+    def test_unloadable_engine_preserves_loader_error(self):
+        error = OSError('wrong architecture')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, mist.core.lib_name)
+            path.touch()
+            with patch('mist.core.DLL_PATH', path), patch('mist.core.ctypes.CDLL', side_effect=error):
+                with self.assertRaises(mist.MistLibNotFoundError) as raised:
+                    mist.get_build_info()
+        self.assertIn(str(path), str(raised.exception))
+        self.assertIn(str(error), str(raised.exception))
+        self.assertIs(raised.exception.__cause__, error)
 
     def test_metadata_queries_size_then_reads_exact_utf8_bytes(self):
         info = json.dumps({'version': '0.8.0-beta.5', 'target': '日本語', 'extra': 'x' * 8192}, ensure_ascii=False)

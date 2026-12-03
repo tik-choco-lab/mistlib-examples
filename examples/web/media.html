@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MistLib Media Demo</title>
+  <link rel="stylesheet" href="./shared/demo-error.css" />
   <style>
     :root {
       --bg: #0b1020;
@@ -534,6 +535,14 @@
     </div>
   </div>
 
+  <section id="mediaContextError" class="demo-error" lang="en" role="alert" aria-live="assertive" hidden></section>
+  <script>
+    if (!window.isSecureContext || location.protocol === 'file:') {
+      const alert = document.getElementById('mediaContextError');
+      alert.hidden = false;
+      alert.textContent = 'Camera and microphone access requires a secure page. Open this demo over HTTPS or serve it from localhost.';
+    }
+  </script>
   <script type="importmap">
       {
           "imports": {
@@ -542,7 +551,11 @@
       }
   </script>
   <script type="module">
-    import { withEngineError } from './shared/engine-error.js';
+    import { showDemoError, withEngineError } from './shared/engine-error.js';
+
+    if (document.getElementById('mediaContextError').hidden) await runMediaDemo();
+
+  async function runMediaDemo() {
     const { MistNode, getVersion, EVENT_ALL_CONNECTIONS_LOST, MEDIA_EVENT_TRACK_ADDED, MEDIA_EVENT_TRACK_REMOVED } = await withEngineError(() => import('../../wrappers/web/index.js'));
 
     const roomIdInput = document.getElementById('roomId');
@@ -993,16 +1006,14 @@
       }
       if (getTrack(kind)) return;
 
-      let stream;
-      let track;
       const constraints = kind === 'video'
         ? { video: true, audio: false }
         : { video: false, audio: true };
-      stream = await localState.node.createLocalMedia(constraints);
-      track = kind === 'video' ? stream.getVideoTracks()[0] : stream.getAudioTracks()[0];
+      const stream = await localState.node.createLocalMedia(constraints);
+      const track = kind === 'video' ? stream.getVideoTracks()[0] : stream.getAudioTracks()[0];
 
       if (!track) {
-        throw new Error(`No ${kind} track available`);
+        throw new DOMException(`No ${kind} track available`, 'NotFoundError');
       }
 
       registerOrReplaceTrack(kind, track);
@@ -1183,6 +1194,8 @@
       localState.joined = false;
       nodeIdEl.textContent = 'not initialized';
       setStatus('idle', false);
+      captureAlert?.remove();
+      captureAlert = undefined;
       log('Left room');
       setButtons();
       renderEmptyState();
@@ -1214,22 +1227,38 @@
         closeViewer();
       }
     });
-    startCamBtn.addEventListener('click', async () => {
+    let captureAlert;
+
+    function captureErrorMessage(name, device) {
+      switch (name) {
+        case 'NotAllowedError':
+          return `Access to your ${device} was denied. Allow access in your browser or system settings and try again.`;
+        case 'NotFoundError':
+          return `No ${device} was found. Connect or enable one and try again.`;
+        case 'NotReadableError':
+          return `Your ${device} could not be opened. Close other apps using it, check the device connection, and try again.`;
+        default:
+          return `Could not start your ${device}. Check your device and browser settings and try again.`;
+      }
+    }
+
+    async function startCapture(kind) {
+      captureAlert?.remove();
+      captureAlert = undefined;
+      const node = localState.node;
       try {
-        await startTrack('video');
+        await startTrack(kind);
       } catch (error) {
         console.error(error);
-        log(`Video start failed: ${error.message ?? error}`);
+        if (localState.node !== node) return;
+        log(`${kind} start failed: ${error?.message ?? error}`);
+        captureAlert?.remove();
+        captureAlert = showDemoError(captureErrorMessage(error?.name, TRACK_SPECS[kind].label));
       }
-    });
-    startMicBtn.addEventListener('click', async () => {
-      try {
-        await startTrack('audio');
-      } catch (error) {
-        console.error(error);
-        log(`Audio start failed: ${error.message ?? error}`);
-      }
-    });
+    }
+
+    startCamBtn.addEventListener('click', () => startCapture('video'));
+    startMicBtn.addEventListener('click', () => startCapture('audio'));
     startScreenBtn.addEventListener('click', async () => {
       try {
         await startTrack('screen');
@@ -1251,6 +1280,7 @@
     renderEmptyState();
     window.setInterval(() => cleanupDeadRemoteCards(), 3000);
     log('Media demo ready');
+  }
   </script>
 </body>
 

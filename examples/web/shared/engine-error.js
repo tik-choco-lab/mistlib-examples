@@ -1,4 +1,19 @@
+const stylesheet = document.createElement('link');
+stylesheet.rel = 'stylesheet';
+stylesheet.href = new URL('./demo-error.css', import.meta.url);
+document.head.append(stylesheet);
+
 let alert;
+
+export function showDemoError(...content) {
+    const overlay = document.createElement('section');
+    overlay.lang = 'en';
+    overlay.className = 'demo-error';
+    overlay.setAttribute('role', 'alert');
+    document.body.append(overlay);
+    overlay.append(...content);
+    return overlay;
+}
 
 export async function withEngineError(start) {
     try {
@@ -14,17 +29,6 @@ export async function withEngineError(start) {
 
 function showEngineError(error) {
     alert?.remove();
-    const overlay = document.createElement('section');
-    overlay.lang = 'en';
-    overlay.setAttribute('role', 'alert');
-    overlay.style.cssText = `
-        position: fixed; bottom: 1rem; left: 1rem; right: 1rem;
-        z-index: 2147483647; max-width: 40rem; max-height: 50vh; overflow: auto;
-        margin-inline: auto; padding: 1rem; border: 2px solid #9d2222;
-        background: #fff; color: #161616; font: 1rem/1.5 system-ui;
-        overflow-wrap: anywhere;
-    `;
-
     const summary = document.createElement('strong');
     summary.textContent = 'The networking engine failed to load.';
     const detail = document.createElement('div');
@@ -37,9 +41,7 @@ function showEngineError(error) {
     const localPath = '../../mistlib-wasm/pkg/mistlib_wasm.js';
     localHint.textContent = `For a local build, run just fetch, then point the import map at ${localPath}.`;
 
-    document.body.append(overlay);
-    overlay.append(summary, detail, version, networkHint, localHint);
-    alert = overlay;
+    alert = showDemoError(summary, detail, version, networkHint, localHint);
 
     // The wrapper's peer dependency stays available even if the import map is broken.
     fetch(new URL('../../../wrappers/web/package.json', import.meta.url))

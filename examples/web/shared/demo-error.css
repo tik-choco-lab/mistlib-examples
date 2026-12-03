@@ -1,0 +1,7 @@
+.demo-error {
+    position: fixed; bottom: 1rem; left: 1rem; right: 1rem;
+    z-index: 2147483647; max-width: 40rem; max-height: 50vh; overflow: auto;
+    margin-inline: auto; padding: 1rem; border: 2px solid #9d2222;
+    background: #fff; color: #161616; font: 1rem/1.5 system-ui;
+    overflow-wrap: anywhere;
+}

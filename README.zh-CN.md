@@ -32,7 +32,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 1. 在仓库根目录运行 `python3 -m http.server 8000 --bind localhost`。
 2. 在第一个标签页中打开[文本消息教程](examples/web/tutorial/)（`http://localhost:8000/examples/web/tutorial/`）。
-   点击 **Room link**（房间链接）旁的 **Copy**（复制），将复制的链接粘贴到第二个标签页并打开。
+   点击 **Room link**（房间链接），在第二个标签页中打开同一房间。
 3. 两个标签页都显示 `Connected!` 后，在第一个标签页的 **Message**（消息）栏中输入文字，再点击 **Send**（发送）。
    第二个标签页收到消息后，在该标签页输入回复并点击 **Send**。
 4. 两个标签页各自发送并收到一条消息后，都会显示 `Round trip complete! You sent and received a message.`，表示消息已完成往返。
@@ -40,7 +40,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 ### 在两台设备上收发消息
 
 教程需要安全上下文。请在每台设备上用各自的仓库副本启动服务器，并使用该设备自己的 `localhost`。
-局域网地址上的普通 HTTP 连接无法提供安全上下文。在第二台设备上打开第一台设备的 **Room link**，
+局域网地址上的普通 HTTP 连接无法提供安全上下文。在第一台设备上用 **Copy**（复制）分享 **Room link**，再在第二台设备上打开，
 保留 `#` 后面的部分，然后按上述步骤发送和回复消息。
 
 更多演示见 [MistLib 演示首页](examples/web/demos.zh-CN.html)。

@@ -33,8 +33,7 @@ so `just`, `unzip`, `curl`, the GitHub CLI and `just fetch` are not needed. Skip
 
 1. From the repository root, run `python3 -m http.server 8000 --bind localhost`.
 2. In the first tab, open the [text-message tutorial](examples/web/tutorial/) at
-   `http://localhost:8000/examples/web/tutorial/`. Use **Copy** next to **Room link**
-   and paste the copied link into a second tab.
+   `http://localhost:8000/examples/web/tutorial/`. Select **Room link** to open the room in a second tab.
 3. When both tabs show `Connected!`, type a **Message** in the first tab and click **Send**.
    When the message arrives in the second tab, type a reply there and click **Send**.
 4. Both tabs show `Round trip complete! You sent and received a message.` once each
@@ -44,8 +43,9 @@ so `just`, `unzip`, `curl`, the GitHub CLI and `just fetch` are not needed. Skip
 
 The tutorial needs a secure context. Run the server from a copy of the repository on
 each device and use each device’s own `localhost`. A plain HTTP LAN address does
-not provide a secure context. Open the first device’s **Room link** on the second
-device, including the part after `#`, then send and reply as above.
+not provide a secure context. Use **Copy** on the first device to share the
+**Room link**. Open it on the second device, including the part after `#`, then
+send and reply as above.
 
 See the [MistLib demo list](examples/web/demos.html) for more demos.
 

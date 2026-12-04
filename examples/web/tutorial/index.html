@@ -10,9 +10,9 @@
   .demo-error { color-scheme: light; }
 </style>
 <h1>MistLib 5-minute tutorial</h1>
-<p>Use the same room link in two tabs or on two devices to try sending a message and replying.</p>
-<p lang="ja">同じルームリンクを2つのタブまたは端末で開き、メッセージの送信と返信を試しましょう。</p>
-<p><a id="invite">Room link / ルームリンク</a> <button id="copy" disabled>Copy / コピー</button></p>
+<p>Open the room link in a new tab, or use Copy to share it with another device. Then send a message and reply.</p>
+<p lang="ja">ルームリンクで新しいタブを開くか、コピーして別の端末で開きます。メッセージを送って返信してみましょう。</p>
+<p><a id="invite" target="_blank" rel="noopener">Room link / ルームリンク</a> <button id="copy" disabled>Copy / コピー</button></p>
 <p id="status" role="status">Starting… / 起動中…</p>
 <form id="chat"><label>Message / メッセージ <input id="message" required></label> <button id="send" disabled>Send / 送信</button></form>
 <pre id="events" role="log"></pre>
@@ -50,7 +50,7 @@ try {
     const exchanges = [...peers.values()];
     let status;
     if (peers.size === 0) {
-      status = 'Waiting for the other tab. Open or reopen the room link there. / 相手のタブの接続を待っています。別のタブでルームリンクを開いてください。';
+      status = 'Waiting for another tab or device to connect. / 別のタブまたは端末の接続を待っています。';
     } else if (exchanges.some(({ sent, received }) => sent && received)) {
       status = 'Round trip complete! You sent and received a message. / メッセージが往復しました！送信と受信ができました。';
     } else if (exchanges.some(({ received }) => received)) {

@@ -28,13 +28,26 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 3D 元宇宙和优化演示还会从外部加载 Three.js 和 3D 模型，因此不需要 `just`、`unzip`、`curl`、GitHub CLI 或 `just fetch`。
 使用默认配置运行演示时，可以跳过[安装](#安装)。
 
+### 在同一台电脑的两个标签页中收发消息
+
 1. 在仓库根目录运行 `python3 -m http.server 8000 --bind localhost`。
-2. 在浏览器中通过 `http://localhost:8000/examples/web/demos.zh-CN.html` 打开 [MistLib 演示首页](examples/web/demos.zh-CN.html)，即可选择演示并查看第一步操作。
+2. 在第一个标签页中打开[文本消息教程](examples/web/tutorial/)（`http://localhost:8000/examples/web/tutorial/`）。
+   点击 **Room link**（房间链接）旁的 **Copy**（复制），将复制的链接粘贴到第二个标签页并打开。
+3. 两个标签页都显示 `Connected!` 后，在第一个标签页的 **Message**（消息）栏中输入文字，再点击 **Send**（发送）。
+   第二个标签页收到消息后，在该标签页输入回复并点击 **Send**。
+4. 两个标签页各自发送并收到一条消息后，都会显示 `Round trip complete! You sent and received a message.`，表示消息已完成往返。
 
-**确认另一台设备收到你的操作**
+### 在两台设备上收发消息
 
-1. 在第二台 PC 上使用其自己的仓库副本重复第 1–2 步。演示需要安全上下文，因此每台设备都要从自己的 `localhost` 打开页面，
-   `http://<局域网地址>` 无法运行。也可以在同一台 PC 上另开一个浏览器窗口。
+教程需要安全上下文。请在每台设备上用各自的仓库副本启动服务器，并使用该设备自己的 `localhost`。
+局域网地址上的普通 HTTP 连接无法提供安全上下文。在第二台设备上打开第一台设备的 **Room link**，
+保留 `#` 后面的部分，然后按上述步骤发送和回复消息。
+
+更多演示见 [MistLib 演示首页](examples/web/demos.zh-CN.html)。
+
+### 在 3D 演示中确认另一台设备收到你的操作
+
+1. 按上述步骤在两台设备上启动本地服务器。
 2. 在两台设备上打开 **3D metaverse**（`http://localhost:8000/examples/web/index.html`），等待 **Connection** 显示 `Room ready`。
 3. 在接收端，**Connection** 变为 `Connected`，**Network** 显示 `Nearby nodes: 1` 或更多，并出现第二只狐狸。
 4. 在发送端按住 **Hold to move forward** 或按 <kbd>W</kbd>，接收端的第二只狐狸会同步行走。

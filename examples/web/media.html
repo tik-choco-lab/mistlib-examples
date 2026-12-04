@@ -284,6 +284,10 @@
       font-size: 16px;
     }
 
+    .card-message a {
+      color: var(--accent);
+    }
+
     .badge.warn {
       border-color: rgba(245, 158, 11, 0.28);
       color: #fde68a;
@@ -532,10 +536,13 @@
           <h2>Media surfaces</h2>
         </div>
         <div class="video-grid" id="videoGrid">
-          <article class="video-card empty-state" id="peerEmptyState" role="status" aria-live="polite">
+          <article class="video-card empty-state" id="peerEmptyState">
             <div class="card-message">
-              <strong id="peerEmptyTitle">Join a room to get started</strong>
-              <span id="peerEmptyText">Click Join room, then Start camera to see your preview here. To see a remote stream, join the same room from another tab or device and start sharing there.</span>
+              <div id="peerEmptyStatus" role="status">
+                <strong id="peerEmptyTitle">Share your first stream</strong>
+                <p id="peerEmptyText">Choose Join room, then Start camera or Share screen. Trying it solo? Open a second tab before sharing and join there to watch your stream arrive.</p>
+              </div>
+              <a id="secondTabLink" href="./media.html" target="_blank" rel="noopener">Open the same room in a new tab</a>
             </div>
           </article>
         </div>
@@ -576,19 +583,45 @@
     const roomEntryCopy = {
       ja: {
         joinBtn: 'ルームに参加',
-        peerEmptyTitle: 'ルームに参加して始めましょう',
-        peerEmptyText: '「ルームに参加」をクリックし、「Start camera」を押すと、ここにプレビューが表示されます。他の参加者の映像を見るには、別のタブや端末で同じルームに参加し、そちらで共有を開始してください。',
+        peerEmptyTitle: '最初の配信を始めましょう',
+        peerEmptyText: '「ルームに参加」を選び、「Start camera」または「Share screen」で共有します。一人で試すときは、共有を始める前に別のタブで同じルームに参加すると、そちらで配信を確認できます。',
+        secondTabLink: '同じルームを新しいタブで開く',
       },
       'zh-CN': {
         joinBtn: '加入房间',
-        peerEmptyTitle: '加入房间以开始',
-        peerEmptyText: '点击“加入房间”，然后点击“Start camera”，即可在这里看到预览。要查看远端媒体流，请在另一个标签页或设备上加入同一房间并开始共享。',
+        peerEmptyTitle: '分享你的第一路媒体流',
+        peerEmptyText: '点击“加入房间”，然后选择“Start camera”或“Share screen”。独自试用时，请在共享前打开新标签页并加入同一房间，即可在新标签页观看媒体流。',
+        secondTabLink: '在新标签页打开同一房间',
       },
     };
     document.documentElement.lang = lang;
     for (const [id, copy] of Object.entries(roomEntryCopy[lang] ?? {})) {
       document.getElementById(id).textContent = copy;
     }
+
+    const roomIdInput = document.getElementById('roomId');
+    const signalingUrlInput = document.getElementById('signalingUrl');
+    const secondTabLink = document.getElementById('secondTabLink');
+    const defaultRoomId = roomIdInput.defaultValue;
+    const roomSettings = new URLSearchParams(location.hash.slice(1));
+    roomIdInput.value = roomSettings.get('room') || defaultRoomId;
+    signalingUrlInput.value = roomSettings.get('signaling') ?? '';
+
+    function setSecondTabLink(roomId, signalingUrl) {
+      const url = new URL(location.href);
+      const settings = new URLSearchParams({ room: roomId });
+      if (signalingUrl) settings.set('signaling', signalingUrl);
+      url.hash = settings.toString();
+      secondTabLink.href = url.href;
+    }
+
+    function syncSecondTabLink() {
+      setSecondTabLink(roomIdInput.value.trim() || defaultRoomId, signalingUrlInput.value.trim());
+    }
+
+    roomIdInput.addEventListener('input', syncSecondTabLink);
+    signalingUrlInput.addEventListener('input', syncSecondTabLink);
+    syncSecondTabLink();
 
     if (location.protocol === 'file:') {
       const alert = document.getElementById('mediaContextError');
@@ -617,8 +650,6 @@
       () => location.reload(),
     );
 
-    const roomIdInput = document.getElementById('roomId');
-    const signalingUrlInput = document.getElementById('signalingUrl');
     const joinBtn = document.getElementById('joinBtn');
     const leaveBtn = document.getElementById('leaveBtn');
     const startCamBtn = document.getElementById('startCamBtn');
@@ -638,6 +669,7 @@
     const statusPillEl = document.getElementById('statusPill');
     const videoGrid = document.getElementById('videoGrid');
     const peerEmptyState = document.getElementById('peerEmptyState');
+    const peerEmptyStatus = document.getElementById('peerEmptyStatus');
     const peerEmptyTitle = document.getElementById('peerEmptyTitle');
     const peerEmptyText = document.getElementById('peerEmptyText');
     const EMPTY_BEFORE_JOIN = {
@@ -646,15 +678,11 @@
     };
     const EMPTY_START_MEDIA = {
       title: 'Ready to share',
-      text: 'Click Start camera to see your preview here. You can also start your mic or share your screen.',
-    };
-    const EMPTY_NO_PEERS = {
-      title: 'Waiting for others',
-      text: 'To see a remote stream, open this demo in another tab or on another device, join with the same Room ID and Signaling URL settings, and start sharing there.',
+      text: 'Trying it solo? Open the second tab and choose Join room there. Then choose Start camera or Share screen here to watch the stream arrive in the other tab.',
     };
     const EMPTY_NO_STREAMS = {
       title: 'Peer connected, no media yet',
-      text: 'Remote camera, microphone and screen-share streams appear here once the other peer starts sharing.',
+      text: 'Choose Start camera or Share screen to send a stream to the other participant.',
     };
     const logEl = document.getElementById('log');
     const screenViewer = document.getElementById('screenViewer');
@@ -708,19 +736,14 @@
     }
 
     function updateEmptyState() {
-      const hasRemoteTiles = localState.remoteCards.size > 0;
-      peerEmptyState.hidden = hasRemoteTiles;
-      if (hasRemoteTiles) return;
+      peerEmptyState.hidden = localState.localCards.size > 0 || localState.remoteCards.size > 0;
+      if (peerEmptyState.hidden) return;
       let copy = EMPTY_BEFORE_JOIN;
       if (localState.joined) {
-        if (localState.connectedPeers.size > 0) {
-          copy = EMPTY_NO_STREAMS;
-        } else {
-          copy = localState.localCards.size > 0 ? EMPTY_NO_PEERS : EMPTY_START_MEDIA;
-        }
+        copy = localState.connectedPeers.size > 0 ? EMPTY_NO_STREAMS : EMPTY_START_MEDIA;
       }
       if (peerEmptyTitle.textContent !== copy.title) {
-        peerEmptyState.lang = copy === EMPTY_BEFORE_JOIN ? document.documentElement.lang : 'en';
+        peerEmptyStatus.lang = copy === EMPTY_BEFORE_JOIN ? document.documentElement.lang : 'en';
         peerEmptyTitle.textContent = copy.title;
         peerEmptyText.textContent = copy.text;
       }
@@ -761,6 +784,8 @@
     function setButtons() {
       const { joined, tracks } = localState;
       joinBtn.disabled = joined;
+      roomIdInput.disabled = joined;
+      signalingUrlInput.disabled = joined;
       leaveBtn.disabled = !joined;
       startCamBtn.disabled = !joined || !!tracks.video;
       startMicBtn.disabled = !joined || !!tracks.audio;
@@ -1185,7 +1210,7 @@
     async function joinRoom() {
       const nodeId = randomId();
       const signalingUrl = signalingUrlInput.value.trim();
-      const roomId = roomIdInput.value.trim() || 'media-demo-room';
+      const roomId = roomIdInput.value.trim() || defaultRoomId;
 
       // Blank field: use the default Nostr signaling config. Only fall back
       // to legacy WebSocket signaling if the user explicitly enters a URL.
@@ -1272,6 +1297,7 @@
       }
       localState.node = node;
       localState.joined = true;
+      setSecondTabLink(roomId, signalingUrl);
       updateEmptyState();
       nodeIdEl.textContent = nodeId;
       setStatus(`joined room: ${roomId}`, true);
@@ -1301,6 +1327,7 @@
       localState.connectedPeers.clear();
       localState.node = null;
       localState.joined = false;
+      syncSecondTabLink();
       updateEmptyState();
       nodeIdEl.textContent = 'not initialized';
       setStatus('idle', false);

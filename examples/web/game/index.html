@@ -23,6 +23,7 @@
   <button id="copy" disabled>Copy link</button>
   <button id="leave" disabled>Leave room</button>
   <button id="rejoin" hidden>Rejoin room</button>
+  <p id="solo-hint" hidden>No one else here yet? <a id="solo" target="_blank" rel="noopener">Open a second player in a new tab</a>, then move a piece in either tab to watch it sync.</p>
   <p id="status" role="status">Joining room…</p>
   <div id="board" tabindex="0" role="region" aria-label="Game board"></div>
   <p><a href="../p2p-multiplayer.html">P2P multiplayer game with MistLib</a></p>
@@ -40,6 +41,7 @@ function render() {
   $('status').textContent = peers.size
     ? `Connected peers: ${peers.size}`
     : 'Waiting for another player. Share the room link to invite one.';
+  $('solo-hint').hidden = !joined || leaving || peers.size > 0;
   board.replaceChildren();
   for (const [point, label] of [[position, 'You'], ...Array.from(peers.values(), p => [p, 'Peer'])]) {
     if (!point) continue;
@@ -82,6 +84,7 @@ async function join() {
     : new URL(url);
   share.hash = code;
   $('invite').value = share.href;
+  $('solo').href = url.href;
   $('rejoin').onclick = () => location.reload();
   $('copy').disabled = false;
   $('copy').onclick = async () => {
@@ -122,6 +125,7 @@ $('leave').onclick = async () => {
     joined = false;
     peers.clear();
     board.replaceChildren();
+    $('solo-hint').hidden = true;
     $('status').textContent = 'You left the room.';
     $('rejoin').hidden = false;
   } catch (error) {

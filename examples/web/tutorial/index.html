@@ -42,7 +42,8 @@ try {
     catch { $('invite').focus(); $('copy').textContent = 'Copy the link manually / リンクを手動でコピー'; }
   };
   loadingEngine = true;
-  const { MistNode, EVENT_PEER_CONNECTED, EVENT_PEER_DISCONNECTED, EVENT_RAW, DELIVERY_RELIABLE } = await import('mistlib-web');
+  const { MistNode, EVENT_PEER_CONNECTED, EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST,
+    EVENT_RAW, DELIVERY_RELIABLE } = await import('mistlib-web');
   const room = 'text-chat';
   const peers = new Map();
   const updateProgress = () => {
@@ -72,6 +73,7 @@ try {
       $('events').textContent += 'PEER_CONNECTED\n';
     }
     if (type === EVENT_PEER_DISCONNECTED) { peers.delete(peer); $('events').textContent += 'PEER_DISCONNECTED\n'; }
+    if (type === EVENT_ALL_CONNECTIONS_LOST) peers.clear();
     if (type === EVENT_RAW) {
       $('events').textContent += 'RAW ' + new TextDecoder().decode(new Uint8Array(bytes)) + '\n';
       const exchange = peers.get(peer);

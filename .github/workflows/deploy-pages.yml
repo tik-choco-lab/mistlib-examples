@@ -1,5 +1,13 @@
 name: Deploy browser demos to Pages
 
+# Publishes examples/web/ at the same paths, for example
+# https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/
+#
+# Pages must use "GitHub Actions" as its source (Settings > Pages > Source).
+# If Pages is not enabled yet, the deploy job tries to enable it. That needs
+# a token with administration access to the repository, stored as the
+# PAGES_ENABLEMENT_TOKEN secret; the default token cannot enable Pages.
+
 on:
   push:
     branches: [main]
@@ -17,13 +25,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the demo site
+        run: node --test scripts/build-pages.test.mjs
       - name: Assemble demo site
-        run: |
-          mkdir -p _site/examples _site/wrappers/web
-          cp -R examples/web _site/examples/
-          cp llms.txt _site/
-          cp wrappers/web/{index.js,options.js,package.json} _site/wrappers/web/
-          sed '/<head>/a\  <base href="./examples/web/">' examples/web/demos.html > _site/index.html
+        run: bash scripts/build-pages.sh _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -38,5 +46,26 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Enable Pages with GitHub Actions as the source
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+          token: ${{ secrets.PAGES_ENABLEMENT_TOKEN || github.token }}
       - uses: actions/deploy-pages@v4
         id: deployment
+      - name: Check the published demo URLs
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          failed=0
+          for page in "" examples/web/demos.html examples/web/game/ examples/web/p2p-multiplayer.html examples/web/tutorial/; do
+            url="${SITE%/}/$page"
+            if curl -fsS -o /dev/null --retry 10 --retry-delay 15 --retry-all-errors "$url"; then
+              echo "200 $url"
+            else
+              echo "::error::Not served: $url"
+              failed=1
+            fi
+          done
+          exit "$failed"

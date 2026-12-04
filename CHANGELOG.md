@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The browser demos site checks its published pages on every deploy. The
+  shared board game, the P2P multiplayer guide, and the demo list are served at
+  the same paths as in the repository, and a deploy now fails visibly if any of
+  them is not reachable.
+
 - Each shared board room link now opens its own private room. Opening the board
   without a link starts a new room, and only people with that link join it.
   Existing room links keep working.

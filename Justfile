@@ -32,6 +32,10 @@ serve port="8000":
     @echo "http://localhost:{{port}}/examples/web/optimization_demo.html"
     {{py}} -m http.server {{port}}
 
+# GitHub Pages と同じ構成のサイトを _site に組み立てる。
+pages out="_site":
+    bash scripts/build-pages.sh {{quote(out)}}
+
 # --- Python サンプル ---
 
 # Python サンプルの依存関係をインストールする。
@@ -71,7 +75,7 @@ check:
     {{py}} -m unittest discover -s examples/python
     for f in wrappers/web/*.js; do node --check "$f"; done
     node scripts/check-engine-api.mjs --source
-    node --test scripts/publish-web.test.mjs
+    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs
     bash scripts/sync-mistlib.test.sh
     @echo "OK"
 

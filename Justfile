@@ -75,7 +75,7 @@ check:
     {{py}} -m unittest discover -s examples/python
     for f in wrappers/web/*.js; do node --check "$f"; done
     node scripts/check-engine-api.mjs --source
-    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs
+    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs
     bash scripts/sync-mistlib.test.sh
     @echo "OK"
 

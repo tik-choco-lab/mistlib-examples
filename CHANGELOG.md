@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The demo list offers "Return to your last room" under the shared board game
+  after you join a room, so you can get back to the same room with your friends
+  in one click. The room is remembered only in this browser's local storage; the
+  link stays hidden when nothing is saved. Available in English, Japanese, and
+  Simplified Chinese.
+
 - The browser demos site checks its published pages on every deploy. The
   shared board game, the P2P multiplayer guide, and the demo list are served at
   the same paths as in the repository, and a deploy now fails visibly if any of

@@ -167,6 +167,8 @@ async function join() {
   stage = 'join';
   await node.joinRoomAsync(room);
   joined = true;
+  // Let the demo chooser offer a one-click way back to this room.
+  import('../shared/last-room.js').then(m => m.saveLastRoom(code)).catch(() => {});
   $('leave').disabled = false;
   render();
 }

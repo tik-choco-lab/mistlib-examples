@@ -21,6 +21,7 @@
       <li>
         <a href="game/">多人棋盘游戏</a>
         <p>分享房间链接，邀请好友在同一张棋盘上一起玩。轻触棋盘，或将焦点移到棋盘后按方向键，即可移动橙色棋子。独自一人时，可在新标签页中打开第二个玩家，查看同步效果。</p>
+        <p id="last-room" hidden><a href="game/">返回上次的房间</a></p>
       </li>
       <li>
         <a href="index.html">3D 元宇宙</a>
@@ -38,5 +39,9 @@
     <p><a href="p2p-multiplayer.html">使用 MistLib 构建 P2P 多人游戏</a> · <a href="../../llms.txt">文档索引</a></p>
     <p>演示需要联网才能加载依赖并连接对等节点。</p>
   </main>
+  <script type="module">
+    import { showLastRoomLink } from './shared/last-room.js';
+    showLastRoomLink(document.getElementById('last-room'));
+  </script>
 </body>
 </html>

@@ -21,6 +21,7 @@
       <li>
         <a href="game/">対戦ボードゲーム</a>
         <p>ルームのリンクを友だちに共有して、同じ盤面で遊べます。盤面をタップするか、盤面にフォーカスして矢印キーでオレンジ色の駒を動かします。一人のときは、新しいタブで2人目のプレイヤーを開くと同期の様子を確認できます。</p>
+        <p id="last-room" hidden><a href="game/">前回のルームに戻る</a></p>
       </li>
       <li>
         <a href="index.html">3D メタバース</a>
@@ -38,5 +39,9 @@
     <p><a href="p2p-multiplayer.html">MistLib で作る P2P マルチプレイヤーゲーム</a> · <a href="../../llms.txt">ドキュメント一覧</a></p>
     <p>依存ライブラリの読み込みとピア間の接続にはインターネット接続が必要です。</p>
   </main>
+  <script type="module">
+    import { showLastRoomLink } from './shared/last-room.js';
+    showLastRoomLink(document.getElementById('last-room'));
+  </script>
 </body>
 </html>

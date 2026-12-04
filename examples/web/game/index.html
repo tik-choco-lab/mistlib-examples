@@ -47,6 +47,7 @@ const strings = {
     waiting: 'Waiting for another player. Share the room link to invite one.',
     stillWaiting: 'Still waiting for another player. If your friend already opened the link, their network or yours may block direct connections. Try joining from the same Wi-Fi, turning off your VPN, or switching off a work or school network. Open a second player in a new tab to check that the board works.',
     you: 'You', piece: 'Y', copied: 'Link copied',
+    playerPosition: (label, x, y) => `${label} — ${x}% from the left, ${y}% from the top`,
     left: 'You left the room.', leaveFailed: 'Could not leave the room.',
     offline: 'You appear to be offline.',
     engineFailed: 'Could not load the networking engine.', joinFailed: 'Could not join the room.',
@@ -64,6 +65,7 @@ const strings = {
     waiting: '他のプレイヤーを待っています。ルームのリンクを共有して招待しましょう。',
     stillWaiting: '引き続き他のプレイヤーを待っています。友だちがすでにリンクを開いている場合、どちらかのネットワークが直接接続を遮断している可能性があります。同じWi-Fiから参加する、VPNをオフにする、職場や学校のネットワークから切り替えるなどをお試しください。新しいタブで2人目のプレイヤーを開くと、ボードの動作を確認できます。',
     you: 'あなた', piece: '自', copied: 'リンクをコピーしました',
+    playerPosition: (label, x, y) => `${label}：左から${x}%、上から${y}%`,
     left: 'ルームから退出しました。', leaveFailed: 'ルームから退出できませんでした。',
     offline: 'インターネットに接続されていないようです。',
     engineFailed: 'ネットワークエンジンを読み込めませんでした。', joinFailed: 'ルームに参加できませんでした。',
@@ -81,6 +83,7 @@ const strings = {
     waiting: '正在等待其他玩家。分享房间链接即可邀请好友。',
     stillWaiting: '仍在等待其他玩家。如果好友已打开链接，你或好友的网络可能阻止了直接连接。请尝试连接同一个 Wi-Fi、关闭 VPN，或切换到公司或学校以外的网络。你也可以在新标签页中打开第二个玩家，检查棋盘是否正常工作。',
     you: '你', piece: '你', copied: '链接已复制',
+    playerPosition: (label, x, y) => `${label}：距左侧 ${x}%，距顶部 ${y}%`,
     left: '你已离开房间。', leaveFailed: '无法离开房间。',
     offline: '你似乎尚未连接到互联网。',
     engineFailed: '无法加载网络引擎。', joinFailed: '无法加入房间。',
@@ -144,7 +147,9 @@ function render() {
     const color = slot === 0 ? '#a23810' : peerColors[(slot - 1) % peerColors.length];
     const entry = document.createElement('li');
     entry.className = 'player';
-    entry.textContent = label;
+    entry.textContent = point
+      ? strings.playerPosition(label, Math.round(point.x * 100), Math.round(point.y * 100))
+      : label;
     entry.style.backgroundColor = color;
     playerList.append(entry);
     if (!point) continue;

@@ -8,8 +8,11 @@
   <style>
     body { max-width: 32rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; color-scheme: light dark; }
     #board { position: relative; width: 100%; aspect-ratio: 1; box-sizing: border-box; border: 1px solid; cursor: crosshair; }
-    .piece { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; width: 1.5rem; height: 1.5rem; background: #0b56c2; color: white; text-align: center; pointer-events: none; }
-    .you { background: #a23810; }
+    .player { color: white; font-weight: 600; text-align: center; }
+    .piece { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; width: 1.75rem; line-height: 1.75rem; font-size: 0.875rem; pointer-events: none; }
+    #players { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; list-style: none; }
+    #players[hidden] { display: none; }
+    #players li { border-radius: 0.25rem; padding: 0 0.5rem; }
     input { width: 100%; box-sizing: border-box; }
     a:focus-visible { outline: 2px solid; outline-offset: 3px; }
   </style>
@@ -28,15 +31,18 @@
   <button id="rejoin" hidden>Rejoin room</button>
   <p id="solo-hint" hidden>No one else here yet? <a id="solo" target="_blank" rel="noopener">Open a second player in a new tab</a>, then move a piece in either tab to watch it sync.</p>
   <p id="status" role="status">Joining room…</p>
+  <ul id="players" role="list" aria-label="Players" hidden></ul>
   <div id="board" tabindex="0" role="region" aria-label="Game board"></div>
   <p><a href="../p2p-multiplayer.html">P2P multiplayer game with MistLib</a></p>
 </main>
 <script type="module">
 const $ = id => document.getElementById(id);
 const board = $('board');
+const playerList = $('players');
 // Each invite link gets its own room, named after the code in the link.
 let room;
 const peers = new Map();
+const peerColors = ['#0b56c2', '#216647', '#753b95'];
 const decoder = new TextDecoder();
 const position = { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.7 };
 let node, joined = false, leaving = false;
@@ -47,12 +53,22 @@ function render() {
     : 'Waiting for another player. Share the room link to invite one.';
   $('solo-hint').hidden = !joined || leaving || peers.size > 0;
   board.replaceChildren();
-  for (const [point, label] of [[position, 'You'], ...Array.from(peers.values(), p => [p, 'Peer'])]) {
+  playerList.replaceChildren();
+  playerList.hidden = false;
+  for (const { point, slot } of [{ point: position, slot: 0 }, ...peers.values()]) {
+    const label = slot === 0 ? 'You' : `P${slot + 1}`;
+    const color = slot === 0 ? '#a23810' : peerColors[(slot - 1) % peerColors.length];
+    const entry = document.createElement('li');
+    entry.className = 'player';
+    entry.textContent = label;
+    entry.style.backgroundColor = color;
+    playerList.append(entry);
     if (!point) continue;
     const piece = document.createElement('span');
-    piece.className = label === 'You' ? 'piece you' : 'piece';
-    piece.textContent = label === 'You' ? 'Y' : '•';
+    piece.className = 'piece player';
+    piece.textContent = slot === 0 ? 'Y' : label;
     piece.title = label;
+    piece.style.backgroundColor = color;
     piece.style.left = `${point.x * 100}%`;
     piece.style.top = `${point.y * 100}%`;
     board.append(piece);
@@ -74,7 +90,7 @@ function receivePosition(peer, bytes) {
   try { point = JSON.parse(decoder.decode(new Uint8Array(bytes))); }
   catch { return; }
   if (![point?.x, point?.y].every(value => Number.isFinite(value) && value >= 0.05 && value <= 0.95)) return;
-  peers.set(peer, point);
+  peers.get(peer).point = point;
 }
 
 let sendPosition;
@@ -106,7 +122,12 @@ async function join() {
     created.onEvent((type, peer, payload, roomId) => {
       if (leaving || roomId !== room) return;
       if (type === EVENT_PEER_CONNECTED) {
-        if (!peers.has(peer)) peers.set(peer, null);
+        if (!peers.has(peer)) {
+          const occupied = new Set(Array.from(peers.values(), player => player.slot));
+          let slot = 1;
+          while (occupied.has(slot)) slot++;
+          peers.set(peer, { slot, point: null });
+        }
         sendPosition(peer);
       }
       if (type === EVENT_RAW) receivePosition(peer, payload);
@@ -134,6 +155,8 @@ $('leave').onclick = async () => {
     joined = false;
     peers.clear();
     board.replaceChildren();
+    playerList.replaceChildren();
+    playerList.hidden = true;
     $('solo-hint').hidden = true;
     $('status').textContent = 'You left the room.';
     $('rejoin').hidden = false;

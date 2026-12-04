@@ -29,7 +29,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 使用默认配置运行演示时，可以跳过[安装](#安装)。
 
 1. 在仓库根目录运行 `python3 -m http.server 8000 --bind localhost`。
-2. 在浏览器中通过 `http://localhost:8000/examples/web/demos.html` 打开 [MistLib 演示首页](examples/web/demos.html)，即可选择演示并查看第一步操作。
+2. 在浏览器中通过 `http://localhost:8000/examples/web/demos.zh-CN.html` 打开 [MistLib 演示首页](examples/web/demos.zh-CN.html)，即可选择演示并查看第一步操作。
 
 **确认另一台设备收到你的操作**
 

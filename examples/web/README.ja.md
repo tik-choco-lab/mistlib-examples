@@ -19,7 +19,7 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
 ## ブラウザデモのクイックスタート
 
 リポジトリのルートで `python3 -m http.server 8000 --bind localhost` を実行します。
-ブラウザで [MistLib デモ一覧](demos.html)（`http://localhost:8000/examples/web/demos.html`）を開くと、デモを選んで最初の操作を確認できます。
+ブラウザで [MistLib デモ一覧](demos.ja.html)（`http://localhost:8000/examples/web/demos.ja.html`）を開くと、デモを選んで最初の操作を確認できます。
 
 ## 実行
 

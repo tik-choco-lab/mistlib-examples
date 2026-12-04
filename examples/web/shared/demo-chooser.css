@@ -1,0 +1,10 @@
+body {
+  max-width: 38rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color-scheme: light dark;
+}
+li + li { margin-top: 1rem; }
+li p { margin: 0.25rem 0 0; }
+a:focus-visible { outline: 2px solid; outline-offset: 3px; }

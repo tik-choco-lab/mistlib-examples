@@ -30,7 +30,7 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 既定の設定でデモを実行する場合は、[セットアップ](#セットアップ)を省略できます。
 
 1. リポジトリのルートで `python3 -m http.server 8000 --bind localhost` を実行します。
-2. ブラウザで [MistLib デモ一覧](examples/web/demos.html)（`http://localhost:8000/examples/web/demos.html`）を開くと、デモを選んで最初の操作を確認できます。
+2. ブラウザで [MistLib デモ一覧](examples/web/demos.ja.html)（`http://localhost:8000/examples/web/demos.ja.html`）を開くと、デモを選んで最初の操作を確認できます。
 
 **別の端末に操作が届くことを確認する**
 

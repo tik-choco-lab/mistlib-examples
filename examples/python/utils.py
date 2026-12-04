@@ -153,6 +153,7 @@ def demo_node_config():
 
     config = default_config()
     config["signaling"]["nostr"].update(
+        relayListUrl="https://data.tik-choco.com/server/relays.json",
         inviteSalt="mistlib-example-python",
         inviteCode="public-demo",
     )

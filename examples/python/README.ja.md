@@ -42,8 +42,9 @@ python examples/python/gui_client.py --id my-node --room demo-room
 | `--invite-salt SALT` | `MIST_INVITE_SALT` | ピア検出用の招待ソルトを設定します。 |
 | `--invite-code CODE` | `MIST_INVITE_CODE` | ピア検出用の招待コードを設定します。 |
 
-フラグ、環境変数、既定値の順で優先します。既定値はそれぞれ
-`ws://127.0.0.1:7777`、`mistlib-example-python`、`public-demo` です。
+Python デモは `nostr_auto` を使い、`ws://127.0.0.1:7777` に先に接続を試み、
+つながらなければ公開リレー一覧を使います。招待ソルトと招待コードの既定値は
+`mistlib-example-python` と `public-demo` です。CLI フラグは環境変数より優先されます。
 `MIST_RELAYS` が空の場合は、エンジンの既定の公開リレー一覧を使います。
 従来の `--signaling` は指定のシグナリングエンドポイントを使います。
 

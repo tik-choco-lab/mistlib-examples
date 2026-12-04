@@ -28,12 +28,17 @@ def resolve_signaling(argv=None):
         return args, None
 
     if args.remote_relays:
-        nostr["relays"] = []
+        relays = []
     elif args.relay:
-        nostr["relays"] = args.relay
+        relays = args.relay
     elif "MIST_RELAYS" in os.environ:
-        nostr["relays"] = [url for part in os.environ["MIST_RELAYS"].split(",")
-                           if (url := part.strip())]
+        relays = [url for part in os.environ["MIST_RELAYS"].split(",")
+                  if (url := part.strip())]
+    else:
+        relays = None
+    if relays is not None:
+        nostr["relays"] = relays
+        del nostr["relayListUrl"]
     nostr.update(inviteSalt=args.invite_salt, inviteCode=args.invite_code)
     return args, config
 
@@ -55,12 +60,15 @@ def print_signaling(args, config):
     signaling = config["signaling"]
     nostr = signaling["nostr"]
     relays = nostr["relays"]
+    relay_summary = ", ".join(relays) or "engine default list (fetched at startup)"
+    if nostr.get("relayListUrl"):
+        relay_summary += " (falls back to public relays)"
     code = nostr["inviteCode"]
     masked_code = f"{code[:2]}***" if len(code) > 2 else "***"
     print(f"[*] Signaling: {signaling['mode']}\n"
-          f"    Relays: {', '.join(relays) or 'engine default list (fetched at startup)'}\n"
+          f"    Relays: {relay_summary}\n"
           f"    Invite salt: {nostr['inviteSalt']} | Invite code: {masked_code}")
-    if relays and all(map(is_loopback_relay, relays)):
+    if relays and not nostr.get("relayListUrl") and all(map(is_loopback_relay, relays)):
         print("    Peers on other PCs need the same relay. Use --remote-relays to meet them through public relays.")
 
 

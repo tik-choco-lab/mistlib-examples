@@ -41,8 +41,9 @@ python examples/python/gui_client.py --id my-node --room demo-room
 | `--invite-salt SALT` | `MIST_INVITE_SALT` | 设置发现对等节点时使用的邀请盐值。 |
 | `--invite-code CODE` | `MIST_INVITE_CODE` | 设置发现对等节点时使用的邀请码。 |
 
-命令行选项优先于环境变量，其次使用默认值 `ws://127.0.0.1:7777`、
-`mistlib-example-python` 和 `public-demo`。将 `MIST_RELAYS` 设为空字符串
+Python 演示使用 `nostr_auto`，先尝试连接 `ws://127.0.0.1:7777`，连接失败时使用公共中继列表。
+默认邀请盐值和邀请码分别为 `mistlib-example-python` 和 `public-demo`。
+命令行选项优先于环境变量。将 `MIST_RELAYS` 设为空字符串
 会使用引擎的默认中继列表。旧版 `--signaling` 选项使用单独指定的信令端点。
 
 为每个对等节点指定不同的节点 ID，并使用相同的中继、房间、邀请盐值和邀请码。

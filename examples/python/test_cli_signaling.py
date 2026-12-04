@@ -11,8 +11,10 @@ class CliSignalingTests(unittest.TestCase):
     def test_flag_env_default_precedence(self):
         with patch.dict(os.environ, {}, clear=True):
             _, config = resolve_signaling([])
+            self.assertEqual(config["signaling"]["mode"], "nostr_auto")
             nostr = config["signaling"]["nostr"]
             self.assertEqual(nostr["relays"], ["ws://127.0.0.1:7777"])
+            self.assertEqual(nostr["relayListUrl"], "https://data.tik-choco.com/server/relays.json")
             self.assertEqual(nostr["inviteSalt"], "mistlib-example-python")
             self.assertEqual(nostr["inviteCode"], "public-demo")
 
@@ -24,6 +26,7 @@ class CliSignalingTests(unittest.TestCase):
             _, config = resolve_signaling([])
             nostr = config["signaling"]["nostr"]
             self.assertEqual(nostr["relays"], ["wss://one.example", "wss://two.example"])
+            self.assertNotIn("relayListUrl", nostr)
             self.assertEqual(nostr["inviteSalt"], "env-salt")
             self.assertEqual(nostr["inviteCode"], "env-code")
 
@@ -33,11 +36,24 @@ class CliSignalingTests(unittest.TestCase):
             ])
             nostr = config["signaling"]["nostr"]
             self.assertEqual(nostr["relays"], ["wss://three.example", "wss://four.example"])
+            self.assertNotIn("relayListUrl", nostr)
             self.assertEqual(nostr["inviteSalt"], "flag-salt")
             self.assertEqual(nostr["inviteCode"], "flag-code")
 
             _, config = resolve_signaling(["--remote-relays"])
-            self.assertEqual(config["signaling"]["nostr"]["relays"], [])
+            nostr = config["signaling"]["nostr"]
+            self.assertEqual(nostr["relays"], [])
+            self.assertNotIn("relayListUrl", nostr)
+
+    def test_startup_describes_default_fallback(self):
+        with patch.dict(os.environ, {}, clear=True):
+            args, config = resolve_signaling([])
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            print_signaling(args, config)
+        self.assertIn("ws://127.0.0.1:7777 (falls back to public relays)", output.getvalue())
+        self.assertNotIn("Use --remote-relays", output.getvalue())
 
     def test_startup_masks_invite_code_and_explains_loopback(self):
         with patch.dict(os.environ, {}, clear=True):

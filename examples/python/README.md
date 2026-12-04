@@ -41,10 +41,11 @@ The samples print the loaded engine version at startup. MistLib 0.8.0-beta.6 is 
 | `--invite-salt SALT` | `MIST_INVITE_SALT` | Set the discovery invite salt. |
 | `--invite-code CODE` | `MIST_INVITE_CODE` | Set the discovery invite code. |
 
-Flags take precedence over environment variables, followed by the defaults
-`ws://127.0.0.1:7777`, `mistlib-example-python`, and `public-demo`. An empty
-`MIST_RELAYS` selects the engine's default relay list. The legacy `--signaling`
-option uses its own signaling endpoint.
+The Python demos use `nostr_auto`, which tries `ws://127.0.0.1:7777` first
+and falls back to the public relay list. The default invite salt and code are
+`mistlib-example-python` and `public-demo`. CLI flags override environment
+variables. An empty `MIST_RELAYS` selects the engine's default relay list.
+The legacy `--signaling` option uses its own signaling endpoint.
 
 Use distinct node IDs and share the same relay, room, invite salt, and invite
 code across peers. For two PCs, use a relay URL reachable from both machines and

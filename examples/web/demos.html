@@ -16,8 +16,11 @@
       <a href="demos.zh-CN.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
     </nav>
     <h2>Start here · 30 seconds</h2>
-    <p><a href="game/?lang=en">Shared board game</a></p>
-    <p>Playing alone? Open the shared board, choose “Open a second player in a new tab,” then move a piece in either tab to see it move in both.</p>
+    <p id="board-preview-hint">Tap the board to move the piece, or focus the board and use the arrow keys.</p>
+    <div id="board-preview" role="group" tabindex="0" aria-label="Offline board preview" aria-describedby="board-preview-hint">
+      <span aria-hidden="true"></span>
+    </div>
+    <p><a href="game/?lang=en">Play on the live multiplayer board</a></p>
     <p id="last-room" hidden><a href="game/">Return to your last room</a></p>
     <p><a href="tutorial/">5-minute tutorial / 5 分チュートリアル</a> — Connect two browsers and exchange text messages.</p>
     <h2>Other demos</h2>
@@ -36,8 +39,9 @@
       </li>
     </ul>
     <p><a href="p2p-multiplayer.html">P2P multiplayer game with MistLib</a> · <a href="../../llms.txt">Documentation index</a></p>
-    <p>The demos need internet access to load their dependencies and connect peers.</p>
+    <p>The live demos need internet access to load their dependencies and connect peers.</p>
   </main>
+  <script type="module" src="./shared/board-preview.js"></script>
   <script type="module">
     import { showLastRoomLink } from './shared/last-room.js';
     showLastRoomLink(document.getElementById('last-room'));

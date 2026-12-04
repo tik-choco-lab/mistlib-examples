@@ -16,8 +16,11 @@
       <a href="demos.zh-CN.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
     </nav>
     <h2>まずはここから（30秒）</h2>
-    <p><a href="game/?lang=ja">対戦ボードゲーム</a></p>
-    <p>一人で試すなら、対戦ボードゲームを開き、「新しいタブで2人目のプレイヤーを開き」のリンクを選びます。どちらかのタブで駒を動かすと、両方のタブに動きが反映されます。</p>
+    <p id="board-preview-hint">盤面をタップするか、盤面にフォーカスして矢印キーを押すと、駒が動きます。</p>
+    <div id="board-preview" role="group" tabindex="0" aria-label="オフライン盤面プレビュー" aria-describedby="board-preview-hint">
+      <span aria-hidden="true"></span>
+    </div>
+    <p><a href="game/?lang=ja">オンラインで対戦する</a></p>
     <p id="last-room" hidden><a href="game/?lang=ja">前回のルームに戻る</a></p>
     <p><a href="tutorial/">5 分チュートリアル</a> — 2 つのブラウザを接続してテキストメッセージをやり取りします。</p>
     <h2>その他のデモ</h2>
@@ -36,8 +39,9 @@
       </li>
     </ul>
     <p><a href="p2p-multiplayer.html">MistLib で作る P2P マルチプレイヤーゲーム</a> · <a href="../../llms.txt">ドキュメント一覧</a></p>
-    <p>依存ライブラリの読み込みとピア間の接続にはインターネット接続が必要です。</p>
+    <p>オンラインデモでは、依存ライブラリの読み込みとピア間の接続にインターネット接続が必要です。</p>
   </main>
+  <script type="module" src="./shared/board-preview.js"></script>
   <script type="module">
     import { showLastRoomLink } from './shared/last-room.js';
     showLastRoomLink(document.getElementById('last-room'));

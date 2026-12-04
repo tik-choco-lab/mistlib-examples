@@ -16,8 +16,11 @@
       <span aria-current="page">简体中文</span>
     </nav>
     <h2>从这里开始（30 秒）</h2>
-    <p><a href="game/?lang=zh-CN">多人棋盘游戏</a></p>
-    <p>一个人也能试玩。打开多人棋盘游戏，选择“在新标签页中打开第二个玩家”，然后在任一标签页移动棋子，就能在两个标签页中看到棋子的移动。</p>
+    <p id="board-preview-hint">点按棋盘即可移动棋子，也可以将焦点移到棋盘后按方向键。</p>
+    <div id="board-preview" role="group" tabindex="0" aria-label="离线棋盘预览" aria-describedby="board-preview-hint">
+      <span aria-hidden="true"></span>
+    </div>
+    <p><a href="game/?lang=zh-CN">进入在线多人棋盘</a></p>
     <p id="last-room" hidden><a href="game/?lang=zh-CN">返回上次的房间</a></p>
     <p><a href="tutorial/">5 分钟教程（英语和日语）</a> — 连接两个浏览器并互发文本消息。</p>
     <h2>其他演示</h2>
@@ -36,8 +39,9 @@
       </li>
     </ul>
     <p><a href="p2p-multiplayer.html">使用 MistLib 构建 P2P 多人游戏</a> · <a href="../../llms.txt">文档索引</a></p>
-    <p>演示需要联网才能加载依赖并连接对等节点。</p>
+    <p>在线演示需要联网才能加载依赖并连接对等节点。</p>
   </main>
+  <script type="module" src="./shared/board-preview.js"></script>
   <script type="module">
     import { showLastRoomLink } from './shared/last-room.js';
     showLastRoomLink(document.getElementById('last-room'));

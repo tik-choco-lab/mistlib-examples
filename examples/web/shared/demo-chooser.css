@@ -8,3 +8,31 @@ body {
 li + li { margin-top: 1rem; }
 li p { margin: 0.25rem 0 0; }
 a:focus-visible { outline: 2px solid; outline-offset: 3px; }
+
+#board-preview {
+  position: relative;
+  width: 100%;
+  max-width: 14rem;
+  height: 8rem;
+  background: Canvas;
+  color: CanvasText;
+  outline: 1px solid GrayText;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+#board-preview:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+#board-preview span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  forced-color-adjust: none;
+}

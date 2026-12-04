@@ -429,11 +429,16 @@
 
     @media (max-width: 960px) {
       .page {
-        grid-template-columns: 1fr;
+        /* minmax(0, ...) keeps long unbroken text from widening the column past the screen. */
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .sidebar {
         position: static;
+      }
+
+      .log {
+        overflow-wrap: anywhere;
       }
     }
 

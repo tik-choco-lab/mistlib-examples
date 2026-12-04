@@ -250,7 +250,9 @@
         if (requireSecureContext()) await runDemo();
 
         async function runDemo() {
-        const { MistNode, getVersion } = await withEngineError(() => import('../../wrappers/web/index.js'));
+        // Reload instead of re-importing: a failed module import is cached and fails again in this page.
+        const retry = () => location.reload();
+        const { MistNode, getVersion } = await withEngineError(() => import('../../wrappers/web/index.js'), retry);
         const [THREE, { GLTFLoader }] = await Promise.all([
             import('three'),
             import('three/addons/loaders/GLTFLoader.js'),
@@ -567,7 +569,7 @@
                 await node.init();
                 console.info(`MistLib ${await getVersion()}`);
                 return node;
-            });
+            }, retry);
 
             // Override limits to make topology changes faster for demo purposes
             let config = nodeObj.getConfig();

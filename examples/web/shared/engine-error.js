@@ -23,19 +23,28 @@ export function requireSecureContext() {
     return false;
 }
 
-export async function withEngineError(start) {
+export function retryButton(onRetry) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Retry';
+    button.addEventListener('click', onRetry);
+    return button;
+}
+
+// Pass onRetry to add a Retry button to the error panel.
+export async function withEngineError(start, onRetry) {
     try {
         const result = await start();
         alert?.remove();
         alert = undefined;
         return result;
     } catch (error) {
-        showEngineError(error);
+        showEngineError(error, onRetry);
         throw error;
     }
 }
 
-function showEngineError(error) {
+function showEngineError(error, onRetry) {
     alert?.remove();
     const summary = document.createElement('strong');
     summary.textContent = 'The networking engine failed to load.';
@@ -49,7 +58,9 @@ function showEngineError(error) {
     const localPath = '../../mistlib-wasm/pkg/mistlib_wasm.js';
     localHint.textContent = `For a local build, run just fetch, then point the import map at ${localPath}.`;
 
-    alert = showDemoError(summary, detail, version, networkHint, localHint);
+    const content = [summary, detail, version, networkHint, localHint];
+    if (onRetry) content.push(retryButton(onRetry));
+    alert = showDemoError(...content);
 
     // The wrapper's peer dependency stays available even if the import map is broken.
     fetch(new URL('../../../wrappers/web/package.json', import.meta.url))

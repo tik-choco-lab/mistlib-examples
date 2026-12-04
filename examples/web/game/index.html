@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shared board · MistLib</title>
+  <link rel="stylesheet" href="../shared/demo-error.css">
   <style>
     body { max-width: 32rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; color-scheme: light dark; }
     #board { position: relative; width: 100%; aspect-ratio: 1; box-sizing: border-box; border: 1px solid; cursor: crosshair; }
@@ -93,24 +94,28 @@ async function join() {
     catch { $('invite').focus(); }
   };
   const { MistNode, DELIVERY_RELIABLE, EVENT_RAW, EVENT_PEER_CONNECTED,
-    EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST } = await import('mistlib-web');
-  node = new MistNode(crypto.randomUUID(), { signaling: { mode: 'nostr_auto', nostr: {
-    inviteSalt: 'mistlib-shared-board', inviteCode: code,
-  } } });
-  sendPosition = peer => node.sendMessage(peer, position, DELIVERY_RELIABLE, room);
-  node.onEvent((type, peer, payload, roomId) => {
-    if (leaving || roomId !== room) return;
-    if (type === EVENT_PEER_CONNECTED) {
-      if (!peers.has(peer)) peers.set(peer, null);
-      sendPosition(peer);
-    }
-    if (type === EVENT_RAW) receivePosition(peer, payload);
-    // Remove stale pieces. A reconnect sends a fresh snapshot.
-    if (type === EVENT_PEER_DISCONNECTED) peers.delete(peer);
-    if (type === EVENT_ALL_CONNECTIONS_LOST) peers.clear();
-    if (joined) render();
+    EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST } = await guardEngine(() => import('mistlib-web'));
+  node = await guardEngine(async () => {
+    const created = new MistNode(crypto.randomUUID(), { signaling: { mode: 'nostr_auto', nostr: {
+      inviteSalt: 'mistlib-shared-board', inviteCode: code,
+    } } });
+    created.onEvent((type, peer, payload, roomId) => {
+      if (leaving || roomId !== room) return;
+      if (type === EVENT_PEER_CONNECTED) {
+        if (!peers.has(peer)) peers.set(peer, null);
+        sendPosition(peer);
+      }
+      if (type === EVENT_RAW) receivePosition(peer, payload);
+      // Remove stale pieces. A reconnect sends a fresh snapshot.
+      if (type === EVENT_PEER_DISCONNECTED) peers.delete(peer);
+      if (type === EVENT_ALL_CONNECTIONS_LOST) peers.clear();
+      if (joined) render();
+    });
+    await created.init();
+    return created;
   });
-  await node.init();
+  sendPosition = peer => node.sendMessage(peer, position, DELIVERY_RELIABLE, room);
+  stage = 'join';
   await node.joinRoomAsync(room);
   joined = true;
   $('leave').disabled = false;
@@ -146,7 +151,42 @@ board.onkeydown = event => {
   move(position.x + step[0] * 0.05, position.y + step[1] * 0.05);
 };
 
-join().catch(error => { $('status').textContent = 'Could not join. Reload to try again. ' + error.message; });
+// Load the shared error panel, but keep the page usable if it cannot load.
+let errorUi = null;
+try { errorUi = await import('../shared/engine-error.js'); } catch {}
+let stage = 'engine';
+const retry = () => location.reload();
+const guardEngine = start => errorUi ? errorUi.withEngineError(start, retry) : start();
+
+function showJoinFailure(error) {
+  const offline = navigator.onLine === false ? ' You appear to be offline.' : '';
+  const message = error?.message ?? String(error);
+  $('status').textContent = stage === 'engine'
+    ? `Could not load the networking engine.${offline}`
+    : `Could not join the room.${offline}`;
+  if (!errorUi) {
+    $('status').textContent += ` ${message}`;
+    $('rejoin').hidden = false;
+    return;
+  }
+  // withEngineError already showed its panel for engine failures.
+  if (stage === 'engine') return;
+  const summary = document.createElement('strong');
+  summary.textContent = 'Could not join the room.';
+  const detail = document.createElement('div');
+  detail.textContent = message;
+  const hint = document.createElement('div');
+  hint.textContent = offline
+    ? 'Reconnect to the internet, then retry.'
+    : 'Check your network connection, then retry.';
+  errorUi.showDemoError(summary, detail, hint, errorUi.retryButton(retry));
+}
+
+if (errorUi && !errorUi.requireSecureContext()) {
+  $('status').textContent = 'Could not join the room. This page needs a secure context.';
+} else {
+  join().catch(showJoinFailure);
+}
 </script>
 </body>
 </html>

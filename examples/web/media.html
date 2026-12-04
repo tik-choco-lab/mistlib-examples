@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
@@ -457,7 +457,7 @@
       <div>
         <div class="eyebrow">MistLib WebRTC Media</div>
         <h1 class="title">Media demo</h1>
-        <p class="desc">`wrapper/web` の media API を使って、同じ room に参加したブラウザ同士でカメラ・マイク・画面共有を行うサンプルです。</p>
+        <p class="desc" lang="ja">`wrapper/web` の media API を使って、同じ room に参加したブラウザ同士でカメラ・マイク・画面共有を行うサンプルです。</p>
       </div>
 
       <div class="stack">
@@ -520,7 +520,7 @@
 
       <div class="pill" aria-hidden="true"><span class="dot" id="statusDot"></span><span id="statusPill">disconnected</span></div>
 
-      <div class="hint">
+      <div class="hint" lang="ja">
         別タブを2つ開いて同じ room に参加すると、remote track の受信を確認できます。
       </div>
     </aside>
@@ -532,7 +532,7 @@
           <h2>Media surfaces</h2>
         </div>
         <div class="video-grid" id="videoGrid">
-          <article class="video-card empty-state" id="peerEmptyState" lang="en" role="status" aria-live="polite">
+          <article class="video-card empty-state" id="peerEmptyState" role="status" aria-live="polite">
             <div class="card-message">
               <strong id="peerEmptyTitle">Join a room to get started</strong>
               <span id="peerEmptyText">Click Join room, then Start camera to see your preview here. To see a remote stream, join the same room from another tab or device and start sharing there.</span>
@@ -569,6 +569,27 @@
 
   <section id="mediaContextError" class="demo-error" lang="en" role="alert" aria-live="assertive" hidden></section>
   <script>
+    const params = new URL(location.href).searchParams;
+    const requestedLanguage = (params.get('lang') || navigator.language).toLowerCase();
+    const lang = /^ja(?:-|$)/.test(requestedLanguage) ? 'ja'
+      : /^zh(?:-|$)/.test(requestedLanguage) ? 'zh-CN' : 'en';
+    const roomEntryCopy = {
+      ja: {
+        joinBtn: 'ルームに参加',
+        peerEmptyTitle: 'ルームに参加して始めましょう',
+        peerEmptyText: '「ルームに参加」をクリックし、「Start camera」を押すと、ここにプレビューが表示されます。他の参加者の映像を見るには、別のタブや端末で同じルームに参加し、そちらで共有を開始してください。',
+      },
+      'zh-CN': {
+        joinBtn: '加入房间',
+        peerEmptyTitle: '加入房间以开始',
+        peerEmptyText: '点击“加入房间”，然后点击“Start camera”，即可在这里看到预览。要查看远端媒体流，请在另一个标签页或设备上加入同一房间并开始共享。',
+      },
+    };
+    document.documentElement.lang = lang;
+    for (const [id, copy] of Object.entries(roomEntryCopy[lang] ?? {})) {
+      document.getElementById(id).textContent = copy;
+    }
+
     if (location.protocol === 'file:') {
       const alert = document.getElementById('mediaContextError');
       alert.hidden = false;
@@ -696,6 +717,7 @@
         }
       }
       if (peerEmptyTitle.textContent !== copy.title) {
+        peerEmptyState.lang = copy === EMPTY_BEFORE_JOIN ? document.documentElement.lang : 'en';
         peerEmptyTitle.textContent = copy.title;
         peerEmptyText.textContent = copy.text;
       }

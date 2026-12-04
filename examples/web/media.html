@@ -768,6 +768,10 @@
       return Boolean(getTrack('screen'));
     }
 
+    function isScreenShareEnabled() {
+      return Boolean(getTrack('screen')?.enabled || getTrack('screenAudio')?.enabled);
+    }
+
     function classifyRemoteTrack(kind, track) {
       const label = (track?.label ?? '').toLowerCase();
       const isScreenVideo = kind === 'video' && /screen|window|display|monitor|obs|share/.test(label);
@@ -799,8 +803,7 @@
       toggleScreenBtn.disabled = !joined || !tracks.screen;
       toggleCamBtn.textContent = tracks.video?.enabled === false ? 'Enable video' : 'Disable video';
       toggleMicBtn.textContent = tracks.audio?.enabled === false ? 'Enable audio' : 'Disable audio';
-      const isScreenEnabled = tracks.screen?.enabled !== false || tracks.screenAudio?.enabled !== false;
-      toggleScreenBtn.textContent = isScreenEnabled ? 'Pause share' : 'Resume share';
+      toggleScreenBtn.textContent = tracks.screen && !isScreenShareEnabled() ? 'Resume share' : 'Pause share';
     }
 
     function isViewerOpen() {
@@ -1178,7 +1181,7 @@
         const screenTrack = getTrack('screen');
         const screenAudioTrack = getTrack('screenAudio');
         if ((!screenTrack && !screenAudioTrack) || !localState.node) return;
-        const next = !((screenTrack?.enabled ?? false) || (screenAudioTrack?.enabled ?? false));
+        const next = !isScreenShareEnabled();
         if (screenTrack) {
           localState.node.setLocalTrackEnabled(TRACK_SPECS.screen.trackId, next);
           screenTrack.enabled = next;

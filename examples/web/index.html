@@ -9,20 +9,30 @@
     <style>
         body {
             margin: 0;
-            overflow: hidden;
+            box-sizing: border-box;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 20px;
             font-family: 'Inter', sans-serif;
             background-color: #1a1a1a;
         }
 
+        body > canvas {
+            position: fixed;
+            inset: 0;
+        }
+
         #ui-overlay {
-            position: absolute;
-            top: 20px;
-            left: 20px;
+            position: relative;
             pointer-events: none;
             z-index: 10;
             display: flex;
             flex-direction: column;
             gap: 10px;
+            max-width: min(100%, 24rem);
         }
 
         #ui-overlay > a {
@@ -31,17 +41,20 @@
         }
 
         .glass-panel {
+            box-sizing: border-box;
+            max-width: 100%;
+            overflow-wrap: anywhere;
             background: rgba(20, 20, 30, 0.6);
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 12px;
             padding: 15px 20px;
             color: #ffffff;
-            font-size: 14px;
+            font-size: 0.875rem;
         }
 
         .status-header {
-            font-size: 11px;
+            font-size: 0.6875rem;
             text-transform: uppercase;
             letter-spacing: 1px;
             color: #888;
@@ -49,7 +62,7 @@
         }
 
         .status-value {
-            font-size: 16px;
+            font-size: 1rem;
             font-weight: 500;
         }
 
@@ -58,13 +71,22 @@
         }
 
         #controls-help {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
+            position: relative;
+            z-index: 10;
+            margin-top: auto;
+        }
+
+        .demo-error {
+            position: relative;
+            inset: auto;
+            max-height: none;
+            margin-inline: 0;
         }
 
         #forward-control {
             min-height: 44px;
+            max-width: calc(100% - 4px);
+            font-size: inherit;
             touch-action: none;
             user-select: none;
             color: inherit;

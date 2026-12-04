@@ -13,6 +13,8 @@
     #players { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; list-style: none; }
     #players[hidden] { display: none; }
     #players li { border-radius: 0.25rem; padding: 0 0.5rem; }
+    #qr-image[src] { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+    #qr-image:not([src]) { display: none; }
     input { width: 100%; box-sizing: border-box; }
     a:focus-visible { outline: 2px solid; outline-offset: 3px; }
   </style>
@@ -27,8 +29,13 @@
   <p data-text="instructions">Share the room link with up to three friends. Tap the board or focus it and use the arrow keys to move your own piece.</p>
   <label><span data-text="roomLink">Room link</span> <input id="invite" readonly></label>
   <button id="copy" data-text="copy" disabled>Copy link</button>
+  <button id="toggle-qr" data-text="showQr" aria-expanded="false" aria-controls="invite-qr" disabled>Show QR code</button>
   <button id="leave" data-text="leave" disabled>Leave room</button>
   <button id="rejoin" data-text="rejoin" hidden>Rejoin room</button>
+  <div id="invite-qr" hidden>
+    <img id="qr-image" alt="">
+    <span id="qr-error" role="status"></span>
+  </div>
   <p id="solo-hint" hidden><span data-text="soloBefore">No one else here yet? </span><a id="solo" data-text="soloLink" target="_blank" rel="noopener">Open a second player in a new tab</a><span data-text="soloAfter">, then move a piece in either tab to watch it sync.</span></p>
   <p id="status" data-text="joining" role="status">Joining room…</p>
   <ul id="players" role="list" aria-label="Players" hidden></ul>
@@ -46,6 +53,8 @@ const strings = {
     connected: count => `Connected peers: ${count}`,
     waiting: 'Waiting for another player. Share the room link to invite one.',
     stillWaiting: 'Still waiting for another player. If your friend already opened the link, their network or yours may block direct connections. Try joining from the same Wi-Fi, turning off your VPN, or switching off a work or school network. Open a second player in a new tab to check that the board works.',
+    showQr: 'Show QR code', hideQr: 'Hide QR code', qrAlt: 'Room invitation QR code',
+    qrError: 'Could not create a QR code. You can still copy the room link.',
     you: 'You', piece: 'Y', copied: 'Link copied',
     playerPosition: (label, x, y) => `${label} — ${x}% from the left, ${y}% from the top`,
     left: 'You left the room.', leaveFailed: 'Could not leave the room.',
@@ -58,6 +67,8 @@ const strings = {
     title: '共有ボード · MistLib', heading: '共有ボード', back: 'デモ一覧に戻る',
     instructions: 'ルームのリンクを最大3人の友だちに共有できます。ボードをタップするか、ボードにフォーカスして矢印キーを押すと、自分のコマを動かせます。',
     roomLink: 'ルームのリンク', copy: 'リンクをコピー', leave: 'ルームから退出', rejoin: 'ルームに再参加',
+    showQr: 'QRコードを表示', hideQr: 'QRコードを非表示', qrAlt: 'ルーム招待用QRコード',
+    qrError: 'QRコードを作成できませんでした。ルームのリンクはコピーできます。',
     soloBefore: 'まだ他のプレイヤーがいませんか？', soloLink: '新しいタブで2人目のプレイヤーを開き',
     soloAfter: '、どちらかのタブでコマを動かすと、同期を確認できます。',
     joining: 'ルームに参加中…', players: 'プレイヤー', board: 'ゲームボード', guide: 'MistLibで作るP2Pマルチプレイヤーゲーム',
@@ -76,6 +87,8 @@ const strings = {
     title: '共享棋盘 · MistLib', heading: '共享棋盘', back: '返回演示列表',
     instructions: '将房间链接分享给最多三位好友。点击棋盘，或将焦点移到棋盘后按方向键，即可移动自己的棋子。',
     roomLink: '房间链接', copy: '复制链接', leave: '离开房间', rejoin: '重新加入房间',
+    showQr: '显示二维码', hideQr: '隐藏二维码', qrAlt: '房间邀请二维码',
+    qrError: '无法生成二维码。你仍然可以复制房间链接。',
     soloBefore: '还没有其他玩家？', soloLink: '在新标签页中打开第二个玩家',
     soloAfter: '，然后在任一标签页中移动棋子，即可看到同步效果。',
     joining: '正在加入房间…', players: '玩家', board: '游戏棋盘', guide: '使用 MistLib 制作 P2P 多人游戏',
@@ -182,6 +195,33 @@ function receivePosition(peer, bytes) {
   peers.get(peer).point = point;
 }
 
+const qrToggle = $('toggle-qr');
+const qrPanel = $('invite-qr');
+const qrImage = $('qr-image');
+const qrError = $('qr-error');
+qrToggle.onclick = async () => {
+  const show = qrPanel.hidden;
+  qrPanel.hidden = !show;
+  qrToggle.setAttribute('aria-expanded', String(show));
+  qrToggle.textContent = show ? strings.hideQr : strings.showQr;
+  if (!show) return;
+
+  qrImage.removeAttribute('src');
+  qrImage.alt = '';
+  qrError.textContent = '';
+  try {
+    const { default: qrcode } = await import('./vendor/qrcode.mjs');
+    if (qrPanel.hidden) return;
+    const code = qrcode(0, 'M');
+    code.addData($('invite').value);
+    code.make();
+    qrImage.src = code.createDataURL(5);
+    qrImage.alt = strings.qrAlt;
+  } catch {
+    qrError.textContent = strings.qrError;
+  }
+};
+
 let sendPosition;
 async function join() {
   const url = new URL(location.href);
@@ -197,10 +237,11 @@ async function join() {
   $('invite').value = share.href;
   $('solo').href = url.href;
   $('rejoin').onclick = () => location.reload();
+  qrToggle.disabled = false;
   $('copy').disabled = false;
   $('copy').onclick = async () => {
     $('invite').select();
-    try { await navigator.clipboard.writeText(share.href); $('copy').textContent = strings.copied; }
+    try { await navigator.clipboard.writeText($('invite').value); $('copy').textContent = strings.copied; }
     catch { $('invite').focus(); }
   };
   const { MistNode, DELIVERY_RELIABLE, EVENT_RAW, EVENT_PEER_CONNECTED,

@@ -1096,7 +1096,7 @@
       const screenAudioTrack = stream.getAudioTracks()[0] ?? null;
 
       if (!screenTrack) {
-        throw new Error('No screen video track available');
+        throw new DOMException('No screen video track available', 'NotFoundError');
       }
 
       registerOrReplaceTrack('screen', screenTrack);
@@ -1374,28 +1374,57 @@
     });
     let captureAlert;
 
-    function captureErrorMessage(name, device) {
-      if (device === TRACK_SPECS.screen.label) {
+    const captureCopy = {
+      en: {
+        devices: { video: 'camera', audio: 'microphone' },
+        retry: 'Retry',
+        denied: (device, alternative) => `Access to your ${device} was blocked or the prompt was dismissed. Open this site’s permissions next to the address bar, allow the ${device}, then select Retry. You can also choose ${alternative} or Share screen.`,
+        missing: (device) => `No ${device} was found. Connect or enable one, then select Retry.`,
+        unreadable: (device) => `Your ${device} could not be opened. Close other apps using it and check the device connection, then select Retry.`,
+        failed: (device) => `Could not start your ${device}. Check your device and browser settings, then select Retry.`,
+        screenDenied: 'Screen sharing was cancelled or blocked. Select Retry and choose a screen, window, or tab. If access is blocked, allow screen recording in your system settings.',
+        screenMissing: 'No screen, window, or tab is available to share. Open a window or tab, then select Retry.',
+        screenFailed: 'Could not capture your screen. Check your browser and system screen recording settings, then select Retry.',
+      },
+      ja: {
+        devices: { video: 'カメラ', audio: 'マイク' },
+        retry: '再試行',
+        denied: (device, alternative) => `${device}へのアクセスがブロックされたか、許可の確認画面が閉じられました。アドレスバーの横にあるサイトの権限設定で${device}を許可し、「再試行」を選んでください。「${alternative}」や「Share screen」も利用できます。`,
+        missing: (device) => `${device}が見つかりません。接続または有効化してから、「再試行」を選んでください。`,
+        unreadable: (device) => `${device}を開けませんでした。使用中のほかのアプリを閉じ、接続を確認してから、「再試行」を選んでください。`,
+        failed: (device) => `${device}を起動できませんでした。デバイスとブラウザーの設定を確認し、「再試行」を選んでください。`,
+        screenDenied: '画面共有がキャンセルされたか、ブロックされました。「再試行」を選び、画面、ウィンドウ、またはタブを選択してください。ブロックされている場合は、システム設定で画面収録を許可してください。',
+        screenMissing: '共有できる画面、ウィンドウ、またはタブがありません。ウィンドウかタブを開き、「再試行」を選んでください。',
+        screenFailed: '画面を取得できませんでした。ブラウザーとシステムの画面収録設定を確認し、「再試行」を選んでください。',
+      },
+      'zh-CN': {
+        devices: { video: '摄像头', audio: '麦克风' },
+        retry: '重试',
+        denied: (device, alternative) => `${device}访问被阻止，或权限提示已关闭。请在地址栏旁打开此网站的权限设置，允许使用${device}，然后点击“重试”。你也可以选择“${alternative}”或“Share screen”。`,
+        missing: (device) => `未找到${device}。请连接或启用设备，然后点击“重试”。`,
+        unreadable: (device) => `无法打开${device}。请关闭正在使用它的其他应用，检查设备连接，然后点击“重试”。`,
+        failed: (device) => `无法启动${device}。请检查设备和浏览器设置，然后点击“重试”。`,
+        screenDenied: '屏幕共享已取消或被阻止。请点击“重试”，然后选择屏幕、窗口或标签页。如果访问被阻止，请在系统设置中允许屏幕录制。',
+        screenMissing: '没有可共享的屏幕、窗口或标签页。请打开一个窗口或标签页，然后点击“重试”。',
+        screenFailed: '无法捕获屏幕。请检查浏览器和系统的屏幕录制设置，然后点击“重试”。',
+      },
+    }[document.documentElement.lang];
+
+    function captureErrorMessage(name, kind) {
+      if (kind === 'screen') {
         switch (name) {
-          case 'NotAllowedError':
-            return 'Screen sharing was cancelled or blocked. Choose a screen, window or tab to share, and allow screen recording in your browser or system settings if asked.';
-          case 'NotFoundError':
-            return 'No screen, window or tab is available to share.';
-          case 'NotReadableError':
-            return 'Your screen could not be captured. Check your system screen recording settings and try again.';
-          default:
-            return 'Could not start screen sharing. Check your browser settings and try again.';
+          case 'NotAllowedError': return captureCopy.screenDenied;
+          case 'NotFoundError': return captureCopy.screenMissing;
+          default: return captureCopy.screenFailed;
         }
       }
+
+      const device = captureCopy.devices[kind];
       switch (name) {
-        case 'NotAllowedError':
-          return `Access to your ${device} was denied. Allow access for this site in your browser’s site permissions and check your system privacy settings if access is still blocked.`;
-        case 'NotFoundError':
-          return `No ${device} was found. Connect or enable one and try again.`;
-        case 'NotReadableError':
-          return `Your ${device} could not be opened. Close other apps using it, check the device connection, and try again.`;
-        default:
-          return `Could not start your ${device}. Check your device and browser settings and try again.`;
+        case 'NotAllowedError': return captureCopy.denied(device, kind === 'video' ? startMicBtn.textContent : startCamBtn.textContent);
+        case 'NotFoundError': return captureCopy.missing(device);
+        case 'NotReadableError': return captureCopy.unreadable(device);
+        default: return captureCopy.failed(device);
       }
     }
 
@@ -1410,19 +1439,12 @@
         if (localState.node !== node) return;
         log(`${kind} start failed: ${error?.message ?? error}`);
         captureAlert?.remove();
-        const message = captureErrorMessage(error?.name, TRACK_SPECS[kind].label);
-        if (kind === 'screen') {
-          captureAlert = showDemoError(message);
-          return;
-        }
-
         const detail = document.createElement('div');
-        detail.textContent = message;
-        const retry = document.createElement('button');
-        retry.type = 'button';
-        retry.textContent = 'Retry';
-        retry.addEventListener('click', () => startCapture(kind, start));
+        detail.textContent = captureErrorMessage(error?.name, kind);
+        const retry = retryButton(() => startCapture(kind, start));
+        retry.textContent = captureCopy.retry;
         captureAlert = showDemoError(detail, retry);
+        captureAlert.lang = document.documentElement.lang;
       }
     }
 

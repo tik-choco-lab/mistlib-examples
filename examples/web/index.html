@@ -136,16 +136,52 @@
     </div>
 
     <script type="module">
-        import { requireSecureContext, withEngineError } from './shared/engine-error.js';
+        import { requireSecureContext, retryButton, showDemoError, withEngineError } from './shared/engine-error.js';
+
+        // A failed module import stays failed for this page, so retry by reloading.
+        const retry = () => location.reload();
+
+        function markFailed() {
+            document.getElementById('ui-status').innerText = 'Failed to load';
+            document.getElementById('network-startup').hidden = true;
+        }
+
+        function showLoadError(message, error) {
+            const summary = document.createElement('strong');
+            summary.textContent = message;
+            const detail = document.createElement('div');
+            detail.textContent = error?.message ?? String(error);
+            const hint = document.createElement('div');
+            hint.textContent = 'Check your network connection or the CDN, then try again.';
+            const back = document.createElement('a');
+            back.href = 'demos.html';
+            back.textContent = 'Back to all demos';
+            back.style.marginLeft = '1rem';
+            showDemoError(summary, detail, hint, retryButton(retry), back);
+        }
 
         if (requireSecureContext()) await runDemo();
 
         async function runDemo() {
-        const { MistNode, getVersion, EVENT_PEER_CONNECTED, EVENT_NODE_POSITION_UPDATED, EVENT_ALL_CONNECTIONS_LOST, EVENT_ROOM_JOINED, EVENT_ROOM_JOIN_FAILED, EVENT_ROOM_LEFT } = await withEngineError(() => import('../../wrappers/web/index.js'));
-        const [THREE, { GLTFLoader }] = await Promise.all([
-            import('three'),
-            import('three/addons/loaders/GLTFLoader.js'),
-        ]);
+        const { MistNode, getVersion, EVENT_PEER_CONNECTED, EVENT_NODE_POSITION_UPDATED, EVENT_ALL_CONNECTIONS_LOST, EVENT_ROOM_JOINED, EVENT_ROOM_JOIN_FAILED, EVENT_ROOM_LEFT } = await withEngineError(() => import('../../wrappers/web/index.js'), retry).catch(error => { markFailed(); throw error; });
+        let THREE, GLTFLoader;
+        try {
+            [THREE, { GLTFLoader }] = await Promise.all([
+                import('three'),
+                import('three/addons/loaders/GLTFLoader.js'),
+            ]);
+        } catch (error) {
+            markFailed();
+            showLoadError('The 3D graphics library failed to load.', error);
+            throw error;
+        }
+
+        let modelErrorShown = false;
+        function showModelError(error) {
+            if (modelErrorShown) return;
+            modelErrorShown = true;
+            showLoadError('The 3D avatar model failed to load. You can still move around, but avatars are invisible.', error);
+        }
 
         // --- Utils: SmoothDamp & Transform ---
         function smoothDamp(current, target, state, smoothTime, dt) {
@@ -198,7 +234,7 @@
                     this.actions.idle = this.mixer.clipAction(gltf.animations[0]);
                     this.actions.walk = this.mixer.clipAction(gltf.animations[1]);
                     this.actions.idle.play();
-                });
+                }, undefined, showModelError);
             }
 
             update(dt, x, z, force = false) {
@@ -270,7 +306,7 @@
             await node.init();
             console.info(`MistLib ${await getVersion()}`);
             return node;
-        });
+        }, retry).catch(error => { markFailed(); throw error; });
         document.getElementById('ui-status').innerText = 'Joining...';
 
         // --- Scene & Camera ---

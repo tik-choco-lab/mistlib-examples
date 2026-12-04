@@ -27,7 +27,7 @@ const brokenStorage = {
 };
 
 function fakeChooserEntry() {
-  const link = { href: 'game/' };
+  const link = { href: 'game/', getAttribute() { return this.href; } };
   return { hidden: true, link, querySelector: selector => (selector === 'a' ? link : null) };
 }
 
@@ -66,6 +66,10 @@ test('the chooser shows the link to the saved room, and hides it after storage i
   assert.equal(entry.hidden, false);
   assert.equal(entry.link.href, 'game/#abc-123');
 
+  entry.link.href = 'game/?lang=ja#old-room';
+  assert.equal(showLastRoomLink(entry, storage), true);
+  assert.equal(entry.link.href, 'game/?lang=ja#abc-123');
+
   storage.clear();
   const fresh = fakeChooserEntry();
   assert.equal(showLastRoomLink(fresh, storage), false);
@@ -73,13 +77,13 @@ test('the chooser shows the link to the saved room, and hides it after storage i
 });
 
 test('each chooser has a hidden, translated return link wired to the saved room', () => {
-  for (const [file, text] of [
-    ['demos.html', 'Return to your last room'],
-    ['demos.ja.html', '前回のルームに戻る'],
-    ['demos.zh-CN.html', '返回上次的房间'],
+  for (const [file, href, text] of [
+    ['demos.html', 'game/', 'Return to your last room'],
+    ['demos.ja.html', 'game/?lang=ja', '前回のルームに戻る'],
+    ['demos.zh-CN.html', 'game/?lang=zh-CN', '返回上次的房间'],
   ]) {
     const html = fs.readFileSync(path.join(web, file), 'utf8');
-    assert.ok(html.includes(`<p id="last-room" hidden><a href="game/">${text}</a></p>`), file);
+    assert.ok(html.includes(`<p id="last-room" hidden><a href="${href}">${text}</a></p>`), file);
     assert.match(html, /import \{ showLastRoomLink \} from '\.\/shared\/last-room\.js';/, file);
     assert.match(html, /showLastRoomLink\(document\.getElementById\('last-room'\)\)/, file);
   }

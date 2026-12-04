@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shared board · MistLib</title>
+  <title data-text="title">Shared board · MistLib</title>
   <link rel="stylesheet" href="../shared/demo-error.css">
   <style>
     body { max-width: 32rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; color-scheme: light dark; }
@@ -22,21 +22,83 @@
 </head>
 <body>
 <main>
-  <p><a href="../demos.html">Back to all demos</a></p>
-  <h1>Shared board</h1>
-  <p>Share the room link with up to three friends. Tap the board or focus it and use the arrow keys to move your orange piece.</p>
-  <label>Room link <input id="invite" readonly></label>
-  <button id="copy" disabled>Copy link</button>
-  <button id="leave" disabled>Leave room</button>
-  <button id="rejoin" hidden>Rejoin room</button>
-  <p id="solo-hint" hidden>No one else here yet? <a id="solo" target="_blank" rel="noopener">Open a second player in a new tab</a>, then move a piece in either tab to watch it sync.</p>
-  <p id="status" role="status">Joining room…</p>
+  <p><a id="back" data-text="back" href="../demos.html">Back to all demos</a></p>
+  <h1 data-text="heading">Shared board</h1>
+  <p data-text="instructions">Share the room link with up to three friends. Tap the board or focus it and use the arrow keys to move your orange piece.</p>
+  <label><span data-text="roomLink">Room link</span> <input id="invite" readonly></label>
+  <button id="copy" data-text="copy" disabled>Copy link</button>
+  <button id="leave" data-text="leave" disabled>Leave room</button>
+  <button id="rejoin" data-text="rejoin" hidden>Rejoin room</button>
+  <p id="solo-hint" hidden><span data-text="soloBefore">No one else here yet? </span><a id="solo" data-text="soloLink" target="_blank" rel="noopener">Open a second player in a new tab</a><span data-text="soloAfter">, then move a piece in either tab to watch it sync.</span></p>
+  <p id="status" data-text="joining" role="status">Joining room…</p>
   <ul id="players" role="list" aria-label="Players" hidden></ul>
   <div id="board" tabindex="0" role="region" aria-label="Game board"></div>
-  <p><a href="../p2p-multiplayer.html">P2P multiplayer game with MistLib</a></p>
+  <p><a data-text="guide" href="../p2p-multiplayer.html">P2P multiplayer game with MistLib</a></p>
 </main>
 <script type="module">
 const $ = id => document.getElementById(id);
+const params = new URL(location.href).searchParams;
+const requestedLanguage = (params.get('lang') || navigator.language).toLowerCase();
+const lang = /^ja(?:-|$)/.test(requestedLanguage) ? 'ja'
+  : /^zh(?:-|$)/.test(requestedLanguage) ? 'zh-CN' : 'en';
+const strings = {
+  en: {
+    connected: count => `Connected peers: ${count}`,
+    waiting: 'Waiting for another player. Share the room link to invite one.',
+    stillWaiting: 'Still waiting for another player. If your friend already opened the link, their network or yours may block direct connections. Try joining from the same Wi-Fi, turning off your VPN, or switching off a work or school network. Open a second player in a new tab to check that the board works.',
+    you: 'You', piece: 'Y', copied: 'Link copied',
+    left: 'You left the room.', leaveFailed: 'Could not leave the room.',
+    offline: 'You appear to be offline.',
+    engineFailed: 'Could not load the networking engine.', joinFailed: 'Could not join the room.',
+    reconnect: 'Reconnect to the internet, then retry.', checkNetwork: 'Check your network connection, then retry.',
+    secure: 'Could not join the room. This page needs a secure context.',
+  },
+  ja: {
+    title: '共有ボード · MistLib', heading: '共有ボード', back: 'デモ一覧に戻る',
+    instructions: 'ルームのリンクを最大3人の友だちに共有できます。ボードをタップするか、ボードにフォーカスして矢印キーを押すと、オレンジ色のコマを動かせます。',
+    roomLink: 'ルームのリンク', copy: 'リンクをコピー', leave: 'ルームから退出', rejoin: 'ルームに再参加',
+    soloBefore: 'まだ他のプレイヤーがいませんか？', soloLink: '新しいタブで2人目のプレイヤーを開き',
+    soloAfter: '、どちらかのタブでコマを動かすと、同期を確認できます。',
+    joining: 'ルームに参加中…', players: 'プレイヤー', board: 'ゲームボード', guide: 'MistLibで作るP2Pマルチプレイヤーゲーム',
+    connected: count => `接続中の相手: ${count}人`,
+    waiting: '他のプレイヤーを待っています。ルームのリンクを共有して招待しましょう。',
+    stillWaiting: '引き続き他のプレイヤーを待っています。友だちがすでにリンクを開いている場合、どちらかのネットワークが直接接続を遮断している可能性があります。同じWi-Fiから参加する、VPNをオフにする、職場や学校のネットワークから切り替えるなどをお試しください。新しいタブで2人目のプレイヤーを開くと、ボードの動作を確認できます。',
+    you: 'あなた', piece: '自', copied: 'リンクをコピーしました',
+    left: 'ルームから退出しました。', leaveFailed: 'ルームから退出できませんでした。',
+    offline: 'インターネットに接続されていないようです。',
+    engineFailed: 'ネットワークエンジンを読み込めませんでした。', joinFailed: 'ルームに参加できませんでした。',
+    reconnect: 'インターネットに再接続してから、もう一度お試しください。', checkNetwork: 'ネットワーク接続を確認してから、もう一度お試しください。',
+    secure: 'ルームに参加できませんでした。このページをHTTPSまたはlocalhostで開いてください。', retry: '再試行',
+  },
+  'zh-CN': {
+    title: '共享棋盘 · MistLib', heading: '共享棋盘', back: '返回演示列表',
+    instructions: '将房间链接分享给最多三位好友。点击棋盘，或将焦点移到棋盘后按方向键，即可移动你的橙色棋子。',
+    roomLink: '房间链接', copy: '复制链接', leave: '离开房间', rejoin: '重新加入房间',
+    soloBefore: '还没有其他玩家？', soloLink: '在新标签页中打开第二个玩家',
+    soloAfter: '，然后在任一标签页中移动棋子，即可看到同步效果。',
+    joining: '正在加入房间…', players: '玩家', board: '游戏棋盘', guide: '使用 MistLib 制作 P2P 多人游戏',
+    connected: count => `已连接 ${count} 位玩家`,
+    waiting: '正在等待其他玩家。分享房间链接即可邀请好友。',
+    stillWaiting: '仍在等待其他玩家。如果好友已打开链接，你或好友的网络可能阻止了直接连接。请尝试连接同一个 Wi-Fi、关闭 VPN，或切换到公司或学校以外的网络。你也可以在新标签页中打开第二个玩家，检查棋盘是否正常工作。',
+    you: '你', piece: '你', copied: '链接已复制',
+    left: '你已离开房间。', leaveFailed: '无法离开房间。',
+    offline: '你似乎尚未连接到互联网。',
+    engineFailed: '无法加载网络引擎。', joinFailed: '无法加入房间。',
+    reconnect: '请重新连接互联网后重试。', checkNetwork: '请检查网络连接后重试。',
+    secure: '无法加入房间。请通过 HTTPS 或 localhost 打开此页面。', retry: '重试',
+  },
+}[lang];
+
+document.documentElement.lang = lang;
+if (lang !== 'en') {
+  for (const element of document.querySelectorAll('[data-text]')) {
+    element.textContent = strings[element.dataset.text];
+  }
+  $('back').href = `../demos.${lang}.html`;
+  $('players').setAttribute('aria-label', strings.players);
+  $('board').setAttribute('aria-label', strings.board);
+}
+
 const board = $('board');
 const playerList = $('players');
 // Each invite link gets its own room, named after the code in the link.
@@ -46,7 +108,7 @@ const peerColors = ['#0b56c2', '#216647', '#753b95'];
 const decoder = new TextDecoder();
 const position = { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.7 };
 let node, joined = false, leaving = false;
-const waitHintSeconds = Number(new URL(location.href).searchParams.get('waitHint'));
+const waitHintSeconds = Number(params.get('waitHint'));
 const waitHintDelay = waitHintSeconds > 0 && waitHintSeconds < 30 ? waitHintSeconds * 1000 : 30_000;
 let waitHintTimer, waitHintElapsed = false;
 
@@ -67,10 +129,8 @@ function renderStatus() {
     }, waitHintDelay);
   }
   $('status').textContent = peers.size
-    ? `Connected peers: ${peers.size}`
-    : waitHintElapsed
-      ? 'Still waiting for another player. If your friend already opened the link, their network or yours may block direct connections. Try joining from the same Wi-Fi, turning off your VPN, or switching off a work or school network. Open a second player in a new tab to check that the board works.'
-      : 'Waiting for another player. Share the room link to invite one.';
+    ? strings.connected(peers.size)
+    : waitHintElapsed ? strings.stillWaiting : strings.waiting;
 }
 
 function render() {
@@ -80,7 +140,7 @@ function render() {
   playerList.replaceChildren();
   playerList.hidden = false;
   for (const { point, slot } of [{ point: position, slot: 0 }, ...peers.values()]) {
-    const label = slot === 0 ? 'You' : `P${slot + 1}`;
+    const label = slot === 0 ? strings.you : `P${slot + 1}`;
     const color = slot === 0 ? '#a23810' : peerColors[(slot - 1) % peerColors.length];
     const entry = document.createElement('li');
     entry.className = 'player';
@@ -90,7 +150,7 @@ function render() {
     if (!point) continue;
     const piece = document.createElement('span');
     piece.className = 'piece player';
-    piece.textContent = slot === 0 ? 'Y' : label;
+    piece.textContent = slot === 0 ? strings.piece : label;
     piece.title = label;
     piece.style.backgroundColor = color;
     piece.style.left = `${point.x * 100}%`;
@@ -127,6 +187,7 @@ async function join() {
   const share = url.protocol === 'file:'
     ? new URL('https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/')
     : new URL(url);
+  if (url.protocol === 'file:' && params.has('lang')) share.searchParams.set('lang', params.get('lang'));
   share.hash = code;
   $('invite').value = share.href;
   $('solo').href = url.href;
@@ -134,7 +195,7 @@ async function join() {
   $('copy').disabled = false;
   $('copy').onclick = async () => {
     $('invite').select();
-    try { await navigator.clipboard.writeText(share.href); $('copy').textContent = 'Link copied'; }
+    try { await navigator.clipboard.writeText(share.href); $('copy').textContent = strings.copied; }
     catch { $('invite').focus(); }
   };
   const { MistNode, DELIVERY_RELIABLE, EVENT_RAW, EVENT_PEER_CONNECTED,
@@ -185,12 +246,12 @@ $('leave').onclick = async () => {
     playerList.replaceChildren();
     playerList.hidden = true;
     $('solo-hint').hidden = true;
-    $('status').textContent = 'You left the room.';
+    $('status').textContent = strings.left;
     $('rejoin').hidden = false;
   } catch (error) {
     leaving = false;
     $('leave').disabled = false;
-    $('status').textContent = 'Could not leave the room. ' + error.message;
+    $('status').textContent = `${strings.leaveFailed} ${error.message}`;
   }
 };
 
@@ -210,34 +271,34 @@ let errorUi = null;
 try { errorUi = await import('../shared/engine-error.js'); } catch {}
 let stage = 'engine';
 const retry = () => location.reload();
-const guardEngine = start => errorUi ? errorUi.withEngineError(start, retry) : start();
+const guardEngine = start => errorUi && lang === 'en' ? errorUi.withEngineError(start, retry) : start();
 
 function showJoinFailure(error) {
-  const offline = navigator.onLine === false ? ' You appear to be offline.' : '';
+  const offline = navigator.onLine === false;
   const message = error?.message ?? String(error);
-  $('status').textContent = stage === 'engine'
-    ? `Could not load the networking engine.${offline}`
-    : `Could not join the room.${offline}`;
+  const failure = stage === 'engine' ? strings.engineFailed : strings.joinFailed;
+  $('status').textContent = offline ? `${failure} ${strings.offline}` : failure;
   if (!errorUi) {
     $('status').textContent += ` ${message}`;
     $('rejoin').hidden = false;
     return;
   }
-  // withEngineError already showed its panel for engine failures.
-  if (stage === 'engine') return;
+  // The English engine guard already showed its diagnostic panel.
+  if (stage === 'engine' && lang === 'en') return;
   const summary = document.createElement('strong');
-  summary.textContent = 'Could not join the room.';
+  summary.textContent = failure;
   const detail = document.createElement('div');
   detail.textContent = message;
   const hint = document.createElement('div');
-  hint.textContent = offline
-    ? 'Reconnect to the internet, then retry.'
-    : 'Check your network connection, then retry.';
-  errorUi.showDemoError(summary, detail, hint, errorUi.retryButton(retry));
+  hint.textContent = offline ? strings.reconnect : strings.checkNetwork;
+  const button = errorUi.retryButton(retry);
+  if (strings.retry) button.textContent = strings.retry;
+  errorUi.showDemoError(summary, detail, hint, button).lang = lang;
 }
 
-if (errorUi && !errorUi.requireSecureContext()) {
-  $('status').textContent = 'Could not join the room. This page needs a secure context.';
+const secureContext = lang === 'en' && errorUi ? errorUi.requireSecureContext() : window.isSecureContext;
+if (!secureContext) {
+  $('status').textContent = strings.secure;
 } else {
   join().catch(showJoinFailure);
 }

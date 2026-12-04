@@ -23,7 +23,7 @@ export function showLastRoomLink(element, storage) {
   const code = lastRoomCode(storage);
   const link = element?.querySelector('a');
   if (!code || !link) return false;
-  link.href = `game/#${code}`;
+  link.href = `${link.getAttribute('href').split('#')[0]}#${code}`;
   element.hidden = false;
   return true;
 }

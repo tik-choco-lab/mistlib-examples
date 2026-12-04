@@ -1,12 +1,16 @@
 let alert;
 
+export function renderDemoError(element, ...content) {
+    element.classList.add('demo-error');
+    element.replaceChildren(...content);
+}
+
 export function showDemoError(...content) {
     const overlay = document.createElement('section');
     overlay.lang = 'en';
-    overlay.className = 'demo-error';
     overlay.setAttribute('role', 'alert');
     document.body.append(overlay);
-    overlay.append(...content);
+    renderDemoError(overlay, ...content);
     return overlay;
 }
 

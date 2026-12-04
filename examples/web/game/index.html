@@ -15,6 +15,7 @@
     #players li { border-radius: 0.25rem; padding: 0 0.5rem; }
     #qr-image[src] { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
     #qr-image:not([src]) { display: none; }
+    #status.demo-error { position: static; }
     input { width: 100%; box-sizing: border-box; }
     a:focus-visible { outline: 2px solid; outline-offset: 3px; }
   </style>
@@ -60,8 +61,7 @@ const strings = {
     left: 'You left the room.', leaveFailed: 'Could not leave the room.',
     offline: 'You appear to be offline.',
     engineFailed: 'Could not load the networking engine.', joinFailed: 'Could not join the room.',
-    reconnect: 'Reconnect to the internet, then retry.', checkNetwork: 'Check your network connection, then retry.',
-    secure: 'Could not join the room. This page needs a secure context.',
+    secure: 'Could not join the room. Open this page over HTTPS or on localhost.', retry: 'Retry',
   },
   ja: {
     title: '共有ボード · MistLib', heading: '共有ボード', back: 'デモ一覧に戻る',
@@ -80,7 +80,6 @@ const strings = {
     left: 'ルームから退出しました。', leaveFailed: 'ルームから退出できませんでした。',
     offline: 'インターネットに接続されていないようです。',
     engineFailed: 'ネットワークエンジンを読み込めませんでした。', joinFailed: 'ルームに参加できませんでした。',
-    reconnect: 'インターネットに再接続してから、もう一度お試しください。', checkNetwork: 'ネットワーク接続を確認してから、もう一度お試しください。',
     secure: 'ルームに参加できませんでした。このページをHTTPSまたはlocalhostで開いてください。', retry: '再試行',
   },
   'zh-CN': {
@@ -100,7 +99,6 @@ const strings = {
     left: '你已离开房间。', leaveFailed: '无法离开房间。',
     offline: '你似乎尚未连接到互联网。',
     engineFailed: '无法加载网络引擎。', joinFailed: '无法加入房间。',
-    reconnect: '请重新连接互联网后重试。', checkNetwork: '请检查网络连接后重试。',
     secure: '无法加入房间。请通过 HTTPS 或 localhost 打开此页面。', retry: '重试',
   },
 }[lang];
@@ -117,6 +115,8 @@ if (lang !== 'en') {
 
 const board = $('board');
 const playerList = $('players');
+const rejoin = $('rejoin');
+rejoin.onclick = () => location.reload();
 // Each invite link gets its own room, named after the code in the link.
 let room;
 const peers = new Map();
@@ -124,6 +124,7 @@ const peerColors = ['#0b56c2', '#216647', '#753b95'];
 const decoder = new TextDecoder();
 const position = { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.7 };
 let node, joined = false, leaving = false;
+let joiningRoom = false;
 const waitHintSeconds = Number(params.get('waitHint'));
 const waitHintDelay = waitHintSeconds > 0 && waitHintSeconds < 30 ? waitHintSeconds * 1000 : 30_000;
 let waitHintTimer, waitHintElapsed = false;
@@ -242,7 +243,6 @@ async function join() {
   share.hash = code;
   setInviteLink(share.href);
   $('solo').href = url.href;
-  $('rejoin').onclick = () => location.reload();
   qrToggle.disabled = false;
   $('copy').disabled = false;
   $('copy').onclick = async () => {
@@ -251,33 +251,30 @@ async function join() {
     catch { $('invite').focus(); }
   };
   const { MistNode, DELIVERY_RELIABLE, EVENT_RAW, EVENT_PEER_CONNECTED,
-    EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST } = await guardEngine(() => import('mistlib-web'));
-  node = await guardEngine(async () => {
-    const created = new MistNode(crypto.randomUUID(), { signaling: { mode: 'nostr_auto', nostr: {
-      inviteSalt: 'mistlib-shared-board', inviteCode: code,
-    } } });
-    created.onEvent((type, peer, payload, roomId) => {
-      if (leaving || roomId !== room) return;
-      if (type === EVENT_PEER_CONNECTED) {
-        if (!peers.has(peer)) {
-          const occupied = new Set(Array.from(peers.values(), player => player.slot));
-          let slot = 1;
-          while (occupied.has(slot)) slot++;
-          peers.set(peer, { slot, point: null });
-        }
-        sendPosition(peer);
+    EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST } = await import('mistlib-web');
+  node = new MistNode(crypto.randomUUID(), { signaling: { mode: 'nostr_auto', nostr: {
+    inviteSalt: 'mistlib-shared-board', inviteCode: code,
+  } } });
+  node.onEvent((type, peer, payload, roomId) => {
+    if (leaving || roomId !== room) return;
+    if (type === EVENT_PEER_CONNECTED) {
+      if (!peers.has(peer)) {
+        const occupied = new Set(Array.from(peers.values(), player => player.slot));
+        let slot = 1;
+        while (occupied.has(slot)) slot++;
+        peers.set(peer, { slot, point: null });
       }
-      if (type === EVENT_RAW) receivePosition(peer, payload);
-      // Remove stale pieces. A reconnect sends a fresh snapshot.
-      if (type === EVENT_PEER_DISCONNECTED) peers.delete(peer);
-      if (type === EVENT_ALL_CONNECTIONS_LOST) peers.clear();
-      if (joined) render();
-    });
-    await created.init();
-    return created;
+      sendPosition(peer);
+    }
+    if (type === EVENT_RAW) receivePosition(peer, payload);
+    // Remove stale pieces. A reconnect sends a fresh snapshot.
+    if (type === EVENT_PEER_DISCONNECTED) peers.delete(peer);
+    if (type === EVENT_ALL_CONNECTIONS_LOST) peers.clear();
+    if (joined) render();
   });
+  await node.init();
   sendPosition = peer => node.sendMessage(peer, position, DELIVERY_RELIABLE, room);
-  stage = 'join';
+  joiningRoom = true;
   await node.joinRoomAsync(room);
   joined = true;
   // Let the demo chooser offer a one-click way back to this room.
@@ -299,7 +296,7 @@ $('leave').onclick = async () => {
     playerList.hidden = true;
     $('solo-hint').hidden = true;
     $('status').textContent = strings.left;
-    $('rejoin').hidden = false;
+    rejoin.hidden = false;
   } catch (error) {
     leaving = false;
     $('leave').disabled = false;
@@ -318,39 +315,27 @@ board.onkeydown = event => {
   move(position.x + step[0] * 0.05, position.y + step[1] * 0.05);
 };
 
-// Load the shared error panel, but keep the page usable if it cannot load.
-let errorUi = null;
-try { errorUi = await import('../shared/engine-error.js'); } catch {}
-let stage = 'engine';
-const retry = () => location.reload();
-const guardEngine = start => errorUi && lang === 'en' ? errorUi.withEngineError(start, retry) : start();
+let renderDemoError;
+try { ({ renderDemoError } = await import('../shared/engine-error.js')); } catch {}
 
-function showJoinFailure(error) {
-  const offline = navigator.onLine === false;
-  const message = error?.message ?? String(error);
-  const failure = stage === 'engine' ? strings.engineFailed : strings.joinFailed;
-  $('status').textContent = offline ? `${failure} ${strings.offline}` : failure;
-  if (!errorUi) {
-    $('status').textContent += ` ${message}`;
-    $('rejoin').hidden = false;
-    return;
-  }
-  // The English engine guard already showed its diagnostic panel.
-  if (stage === 'engine' && lang === 'en') return;
-  const summary = document.createElement('strong');
-  summary.textContent = failure;
-  const detail = document.createElement('div');
-  detail.textContent = message;
-  const hint = document.createElement('div');
-  hint.textContent = offline ? strings.reconnect : strings.checkNetwork;
-  const button = errorUi.retryButton(retry);
-  if (strings.retry) button.textContent = strings.retry;
-  errorUi.showDemoError(summary, detail, hint, button).lang = lang;
+function showStatusError(message) {
+  const status = $('status');
+  if (renderDemoError) renderDemoError(status, message);
+  else status.textContent = message;
 }
 
-const secureContext = lang === 'en' && errorUi ? errorUi.requireSecureContext() : window.isSecureContext;
-if (!secureContext) {
-  $('status').textContent = strings.secure;
+function showJoinFailure(error) {
+  console.error(error);
+  const offline = navigator.onLine === false;
+  const failure = joiningRoom ? strings.joinFailed : strings.engineFailed;
+  showStatusError(offline ? `${failure} ${strings.offline}` : failure);
+  rejoin.dataset.text = 'retry';
+  rejoin.textContent = strings.retry;
+  rejoin.hidden = false;
+}
+
+if (!window.isSecureContext) {
+  showStatusError(strings.secure);
 } else {
   join().catch(showJoinFailure);
 }

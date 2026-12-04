@@ -351,7 +351,7 @@
         // --- Pointer Lock & Camera Logic ---
         const forwardControl = document.getElementById('forward-control');
         document.addEventListener('click', e => {
-            if (e.target !== forwardControl && !e.target.closest('a')) document.body.requestPointerLock?.();
+            if (e.target !== forwardControl && !e.target.closest('a, .demo-error')) document.body.requestPointerLock?.();
         });
 
         const focusHint = document.getElementById('focus-hint');
@@ -386,6 +386,21 @@
         }
 
         const peers = {}; // id -> Avatar
+        const lobbyRoomId = 'metaverse-lobby';
+        let joinAlert;
+        function joinLobby() {
+            document.getElementById('ui-status').innerText = 'Joining...';
+            node.joinRoom(lobbyRoomId);
+        }
+        // Retry joins again in place; a reload would also reinitialize the engine.
+        function showJoinError() {
+            joinAlert?.remove();
+            const summary = document.createElement('strong');
+            summary.textContent = 'Could not join the room.';
+            const retryJoin = retryButton(joinLobby);
+            joinAlert = showDemoError(summary, retryJoin);
+            retryJoin.focus();
+        }
         node.onEvent((type, fromId, payload) => {
             if (type === EVENT_NODE_POSITION_UPDATED && fromId !== myId) {
                 const position = JSON.parse(new TextDecoder().decode(payload));
@@ -396,6 +411,7 @@
                 document.getElementById('ui-status').innerText = 'All connections lost';
             } else if (type === EVENT_ROOM_JOINED) {
                 document.getElementById('ui-status').innerText = 'Room ready';
+                joinAlert?.remove();
                 roomReady = true;
                 networkStartup.hidden = true;
                 updateZeroPeerHelp();
@@ -405,6 +421,7 @@
                 networkStartup.hidden = true;
                 updateZeroPeerHelp();
                 console.error(new TextDecoder().decode(payload));
+                showJoinError();
             } else if (type === EVENT_ROOM_LEFT) {
                 document.getElementById('ui-status').innerText = 'Left room';
                 roomReady = false;
@@ -412,7 +429,7 @@
                 updateZeroPeerHelp();
             }
         });
-        node.joinRoom("metaverse-lobby");
+        joinLobby();
         const keys = { w: 0, a: 0, s: 0, d: 0 };
         window.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k in keys) keys[k] = 1; });
         window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k in keys) keys[k] = 0; });

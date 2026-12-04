@@ -46,11 +46,35 @@ const peerColors = ['#0b56c2', '#216647', '#753b95'];
 const decoder = new TextDecoder();
 const position = { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.7 };
 let node, joined = false, leaving = false;
+const waitHintSeconds = Number(new URL(location.href).searchParams.get('waitHint'));
+const waitHintDelay = waitHintSeconds > 0 && waitHintSeconds < 30 ? waitHintSeconds * 1000 : 30_000;
+let waitHintTimer, waitHintElapsed = false;
 
-function render() {
+function resetWaitHint() {
+  clearTimeout(waitHintTimer);
+  waitHintTimer = undefined;
+  waitHintElapsed = false;
+}
+
+function renderStatus() {
+  if (!joined || leaving) return;
+  if (peers.size) {
+    resetWaitHint();
+  } else if (waitHintTimer === undefined) {
+    waitHintTimer = setTimeout(() => {
+      waitHintElapsed = true;
+      renderStatus();
+    }, waitHintDelay);
+  }
   $('status').textContent = peers.size
     ? `Connected peers: ${peers.size}`
-    : 'Waiting for another player. Share the room link to invite one.';
+    : waitHintElapsed
+      ? 'Still waiting for another player. If your friend already opened the link, their network or yours may block direct connections. Try joining from the same Wi-Fi, turning off your VPN, or switching off a work or school network. Open a second player in a new tab to check that the board works.'
+      : 'Waiting for another player. Share the room link to invite one.';
+}
+
+function render() {
+  renderStatus();
   $('solo-hint').hidden = !joined || leaving || peers.size > 0;
   board.replaceChildren();
   playerList.replaceChildren();
@@ -153,6 +177,7 @@ $('leave').onclick = async () => {
   try {
     await node.leaveRoomAsync(room);
     joined = false;
+    resetWaitHint();
     peers.clear();
     board.replaceChildren();
     playerList.replaceChildren();

@@ -63,7 +63,7 @@ test('published demo URLs answer with HTTP 200', async () => {
 test('the site root shows the demo chooser with links into examples/web/', () => {
   const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
   assert.match(html, /<head>\n {2}<base href="\.\/examples\/web\/">/);
-  assert.match(html, /href="game\/"/);
+  assert.match(html, /href="game\/\?lang=en"/);
 });
 
 test('the site is served as-is, without Jekyll', () => {

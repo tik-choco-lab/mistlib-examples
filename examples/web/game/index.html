@@ -11,6 +11,7 @@
     .piece { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; width: 1.5rem; height: 1.5rem; background: #0b56c2; color: white; text-align: center; pointer-events: none; }
     .you { background: #a23810; }
     input { width: 100%; box-sizing: border-box; }
+    a:focus-visible { outline: 2px solid; outline-offset: 3px; }
   </style>
   <script type="importmap">
     {"imports":{"@tik-choco/mistlib":"https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.6/mistlib_wasm.js","mistlib-web":"https://cdn.jsdelivr.net/gh/tik-choco-lab/mistlib-examples@49054690fffbf01d4f3b85e390832979ccad5e3f/wrappers/web/index.js"}}
@@ -18,6 +19,7 @@
 </head>
 <body>
 <main>
+  <p><a href="../demos.html">Back to all demos</a></p>
   <h1>Shared board</h1>
   <p>Share the room link with up to three friends. Tap the board or focus it and use the arrow keys to move your orange piece.</p>
   <label>Room link <input id="invite" readonly></label>

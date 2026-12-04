@@ -34,7 +34,8 @@
 <script type="module">
 const $ = id => document.getElementById(id);
 const board = $('board');
-const room = 'shared-board-v1';
+// Each invite link gets its own room, named after the code in the link.
+let room;
 const peers = new Map();
 const decoder = new TextDecoder();
 const position = { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.7 };
@@ -81,6 +82,7 @@ async function join() {
   const url = new URL(location.href);
   const code = url.hash.slice(1) || crypto.randomUUID();
   url.hash = code;
+  room = `shared-board-${code}`;
   history.replaceState(null, '', url);
   const share = url.protocol === 'file:'
     ? new URL('https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/')

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Each shared board room link now opens its own private room. Opening the board
+  without a link starts a new room, and only people with that link join it.
+  Existing room links keep working.
+
 - Browser demos now show a visible networking engine startup error with recovery steps.
 
 - The media demo keeps its "waiting for another peer" placeholder visible until

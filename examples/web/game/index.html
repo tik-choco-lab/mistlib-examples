@@ -27,7 +27,7 @@
   <p><a id="back" data-text="back" href="../demos.html">Back to all demos</a></p>
   <h1 data-text="heading">Shared board</h1>
   <p data-text="instructions">Share the room link with up to three friends. Tap the board or focus it and use the arrow keys to move your own piece.</p>
-  <label><span data-text="roomLink">Room link</span> <input id="invite" readonly></label>
+  <label><span data-text="roomLink">Room link</span> <input id="invite" readonly tabindex="-1"></label>
   <button id="copy" data-text="copy" disabled>Copy link</button>
   <button id="toggle-qr" data-text="showQr" aria-expanded="false" aria-controls="invite-qr" disabled>Show QR code</button>
   <button id="leave" data-text="leave" disabled>Leave room</button>
@@ -222,6 +222,12 @@ qrToggle.onclick = async () => {
   }
 };
 
+function setInviteLink(value) {
+  const invite = $('invite');
+  invite.value = value;
+  invite.tabIndex = value ? 0 : -1;
+}
+
 let sendPosition;
 async function join() {
   const url = new URL(location.href);
@@ -234,7 +240,7 @@ async function join() {
     : new URL(url);
   if (url.protocol === 'file:' && params.has('lang')) share.searchParams.set('lang', params.get('lang'));
   share.hash = code;
-  $('invite').value = share.href;
+  setInviteLink(share.href);
   $('solo').href = url.href;
   $('rejoin').onclick = () => location.reload();
   qrToggle.disabled = false;

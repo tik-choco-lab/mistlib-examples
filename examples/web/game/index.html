@@ -20,7 +20,7 @@
     a:focus-visible { outline: 2px solid; outline-offset: 3px; }
   </style>
   <script type="importmap">
-    {"imports":{"@tik-choco/mistlib":"https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.6/mistlib_wasm.js","mistlib-web":"https://cdn.jsdelivr.net/gh/tik-choco-lab/mistlib-examples@49054690fffbf01d4f3b85e390832979ccad5e3f/wrappers/web/index.js"}}
+    {"imports":{"@tik-choco/mistlib":"https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.6/mistlib_wasm.js"}}
   </script>
 </head>
 <body>
@@ -251,7 +251,7 @@ async function join() {
     catch { $('invite').focus(); }
   };
   const { MistNode, DELIVERY_RELIABLE, EVENT_RAW, EVENT_PEER_CONNECTED,
-    EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST } = await import('mistlib-web');
+    EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST } = await import('../../../wrappers/web/index.js');
   node = new MistNode(crypto.randomUUID(), { signaling: { mode: 'nostr_auto', nostr: {
     inviteSalt: 'mistlib-shared-board', inviteCode: code,
   } } });

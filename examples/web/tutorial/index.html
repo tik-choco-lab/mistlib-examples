@@ -22,7 +22,7 @@
   <p lang="ja">HTTPS または localhost でチュートリアルを開いてください。エンジンを読み込めない場合は、ブラウザーから CDN に接続できるか確認してください。再試行するときは、両方のタブで同じルームリンクを使ってください。</p>
 </section>
 <script type="importmap">
-{"imports":{"@tik-choco/mistlib":"https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.6/mistlib_wasm.js","mistlib-web":"https://cdn.jsdelivr.net/gh/tik-choco-lab/mistlib-examples@49054690fffbf01d4f3b85e390832979ccad5e3f/wrappers/web/index.js"}}
+{"imports":{"@tik-choco/mistlib":"https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.6/mistlib_wasm.js"}}
 </script>
 <script type="module">
 import { retryButton, showDemoError } from '../shared/engine-error.js';
@@ -43,7 +43,7 @@ try {
   };
   loadingEngine = true;
   const { MistNode, EVENT_PEER_CONNECTED, EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST,
-    EVENT_RAW, DELIVERY_RELIABLE } = await import('mistlib-web');
+    EVENT_RAW, DELIVERY_RELIABLE } = await import('../../../wrappers/web/index.js');
   const room = 'text-chat';
   const peers = new Map();
   const updateProgress = () => {

@@ -4,6 +4,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -12,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const prefix = '/mistlib-examples/';
-let tmp, site, server, origin;
+let tmp, site;
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.txt': 'text/plain' };
 
@@ -32,21 +33,21 @@ function serve(dir) {
   });
 }
 
-before(async () => {
+before(() => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-'));
   site = path.join(tmp, 'site');
-  execFileSync('bash', [path.join(root, 'scripts/build-pages.sh'), site], { stdio: 'pipe' });
-  server = serve(site);
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  origin = `http://127.0.0.1:${server.address().port}`;
+  execFileSync('bash', [path.join(root, 'scripts/build-pages.sh'), site], { stdio: 'inherit' });
 });
 
 after(() => {
-  server?.close();
   if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-test('published demo URLs answer with HTTP 200', async () => {
+test('published demo URLs answer with HTTP 200', async (t) => {
+  const server = serve(site);
+  t.after(() => server.close());
+  await once(server.listen(0, '127.0.0.1'), 'listening');
+  const origin = `http://127.0.0.1:${server.address().port}`;
   for (const page of [
     '',
     'examples/web/demos.html',
@@ -81,15 +82,18 @@ test('every relative link and script on the site resolves to a published file', 
   for (const file of htmlFiles(site)) {
     const html = fs.readFileSync(file, 'utf8');
     const base = html.match(/<base href="([^"]+)"/)?.[1];
-    const from = base ? path.resolve(path.dirname(file), base) : path.dirname(file);
+    const documentDir = path.dirname(file);
+    const from = base ? path.resolve(documentDir, base) : documentDir;
     const refs = [
-      ...html.matchAll(/\b(?:href|src)="([^"]+)"/g),
-      ...html.matchAll(/\bimport\(\s*'(\.{1,2}\/[^']+)'\s*\)/g),
-    ].map(match => match[1]);
-    for (const ref of refs) {
+      ...Array.from(html.matchAll(/(<base )?\b(?:href|src)="([^"]+)"/g),
+        ([, baseTag, ref]) => [ref, baseTag ? documentDir : from]),
+      ...Array.from(html.matchAll(/\bimport\(\s*'(\.{1,2}\/[^']+)'\s*\)/g),
+        ([, ref]) => [ref, from]),
+    ];
+    for (const [ref, relativeTo] of refs) {
       if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref) || ref.includes('${')) continue;
       const refPath = ref.split(/[?#]/)[0];
-      let target = path.resolve(from, refPath);
+      let target = path.resolve(relativeTo, refPath);
       if (refPath === '' || refPath.endsWith('/')) target = path.join(target, 'index.html');
       if (!target.startsWith(site) || !fs.existsSync(target)) {
         missing.push(`${path.relative(site, file)} -> ${ref}`);

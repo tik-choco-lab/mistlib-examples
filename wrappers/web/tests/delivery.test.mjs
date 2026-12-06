@@ -125,6 +125,31 @@ test('leaveAllRooms releases the engine for another node', async () => {
     other.leaveAllRooms();
 });
 
+test('init passes nostr_auto and the relay settings through to WASM', async () => {
+    const relays = ['wss://relay.example.com', 'ws://127.0.0.1:7777'];
+    const relayListUrl = 'https://example.com/relays.json';
+    const nostrNode = new wrapper.MistNode('local-first', {
+        config: JSON.stringify({
+            signaling: {
+                mode: 'nostr_auto',
+                nostr: { relays, relayListUrl, inviteSalt: 'app', inviteCode: 'example-invite' },
+            },
+        }),
+    });
+    calls.length = 0;
+    await nostrNode.init();
+    try {
+        const initCall = calls.find(([method]) => method === 'init_with_config');
+        assert.ok(initCall);
+        const { signaling } = JSON.parse(initCall[2]);
+        assert.equal(signaling.mode, 'nostr_auto');
+        assert.deepEqual(signaling.nostr.relays, relays);
+        assert.equal(signaling.nostr.relayListUrl, relayListUrl);
+    } finally {
+        nostrNode.leaveAllRooms();
+    }
+});
+
 test('metadata reads the loaded engine without claiming a node', async () => {
     calls.length = 0;
     assert.equal(await wrapper.getVersion(), '0.8.0-beta.6');

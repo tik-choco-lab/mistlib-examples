@@ -8,6 +8,7 @@ mistlib のクライアントラッパー (Python / Web / Unity) と、その利
 English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
 [公開ブラウザデモ](https://tik-choco-lab.github.io/mistlib-examples/)で 3D、メディア、接続最適化を試せます。[5 分チュートリアル](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)では、2 つのタブまたは端末を接続してテキストを送受信します。
+Unity アプリと別の端末のブラウザをつなぐ手順は、[Unity とブラウザでメッセージをやり取りする](#unity-とブラウザでメッセージをやり取りする)を参照してください。
 
 [共有ボードゲーム](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/)では、ルームリンクで友達を招待し、同じ盤面で駒を動かせます。
 
@@ -45,6 +46,47 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 1 台目で**コピー**を使って**ルームリンク**を共有し、`#` 以降も含めて 2 台目で開きます。上の手順と同様に送信と返信を試します。
 
 ほかのデモは [MistLib デモ一覧](examples/web/demos.ja.html)から開けます。
+
+### Unity とブラウザでメッセージをやり取りする
+
+Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を使い、ブラウザはエンジンの公開リレー一覧を使います。
+そのため、両側で同じリレーを使わないと相手を発見できません。次のとおり、エンジンのバージョン、リレー、
+招待ソルト、招待コード、ルームを両側でそろえます。
+
+| 設定 | ブラウザ（テキストチュートリアル） | Unity |
+| --- | --- | --- |
+| エンジン | `0.8.0-beta.6`（CDN） | `0.8.0-beta.6`（`just fetch 0.8.0-beta.6`） |
+| リレー | エンジンの公開リレー一覧 | `"relays": []`（同じ一覧） |
+| 招待ソルト | `mistlib-text-tutorial` | `mistlib-text-tutorial` |
+| 招待コード | ルームリンクの `#` 以降 | 同じ値 |
+| ルーム | `text-chat` | `text-chat` |
+
+1. **ブラウザ:** 1 台目の端末で[テキストチュートリアル](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)を開き、
+   **コピー**を押します。コピーしたリンクの `#` 以降が招待コードです。
+2. **Unity（Unity 6 以降、別の端末）:** このリポジトリのコピーで `just fetch 0.8.0-beta.6` を実行します。
+   **Package Manager** で **Install package from disk** を選び、`wrappers/unity/MistLib/package.json` を選択します。
+3. 空の GameObject に **Mist Engine** コンポーネントを追加します。**Room Id** を `text-chat` にし、
+   **Config Json** に次の内容を貼り付けて、`PASTE-CODE-HERE` を招待コードに置き換えます。
+
+   ```json
+   {"signaling":{"mode":"nostr_auto","nostr":{"relays":[],"discoveryKind":25049,"messageKind":25050,"ttlSeconds":600,"maxClockSkewSeconds":300,"inviteSalt":"mistlib-text-tutorial","inviteCode":"PASTE-CODE-HERE"}}}
+   ```
+
+4. 同じ GameObject に [英語版 README](README.md#exchange-messages-between-unity-and-a-browser) の
+   `TutorialChat` スクリプトを追加します。接続した相手をログに出し、届いたメッセージに返信します。
+5. 再生します。Console に `MistLib 0.8.0-beta.6 initialized`、`Joined room: text-chat` が表示され、
+   ブラウザを発見すると `Connected to <ピア ID>` が表示されます。ブラウザには「接続しました！」と表示されます。
+6. ブラウザからメッセージを送信します。Unity が `Received: …` をログに出して返信し、ブラウザに
+   「メッセージが往復しました！送信と受信ができました。」と表示されます。
+
+途中で止まった場合は、止まった段階を確認します。
+
+- **エンジンまたはルーム:** Console に `the engine rejected the signaling configuration` または
+  `Room join failed` が出る場合は、**Config Json** が正しい JSON か、招待コードが空でないかを確認します。
+- **リレー:** Unity ではローカルのリレーではなく `"relays": []` を使います。どちらかの端末でローカルの Nostr リレーが
+  動いている場合は止めてください。`nostr_auto` は接続できたローカルのリレーだけを使い、公開リレーに接続しません。
+- **ピア発見:** 30 秒たっても接続しない場合は、招待ソルト、招待コード、ルームが完全に一致しているか、
+  両側でエンジン `0.8.0-beta.6` を読み込んでいるかを確認します。社内ネットワークやモバイル回線では TURN リレーが必要になることがあります。
 
 ### 3D デモで別の端末に操作が届くことを確認する
 

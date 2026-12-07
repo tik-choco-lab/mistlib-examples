@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The README has a quickstart for connecting a Unity app to the browser text
+  tutorial on another device. It lists the engine version, relays, invite salt,
+  invite code and room to set on both sides, includes a Unity script that logs
+  the connected peer and replies to messages, and explains how to tell whether
+  a failed attempt stopped at the engine or room, relay, or discovery stage.
+  Available in English, Japanese, and Simplified Chinese.
+
 - The demo list offers "Return to your last room" under the shared board game
   after you join a room, so you can get back to the same room with your friends
   in one click. The room is remembered only in this browser's local storage; the

@@ -8,6 +8,8 @@ repository. This repository contains only the client code and the samples.
 日本語版: [README.ja.md](README.ja.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
 [Open the browser demos](https://tik-choco-lab.github.io/mistlib-examples/) to try the 3D, media, and connection optimization demos. Follow the [5-minute tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/) to connect two tabs or devices and exchange text messages.
+To connect a Unity app to a browser on another device, see
+[Exchange messages between Unity and a browser](#exchange-messages-between-unity-and-a-browser).
 
 Try the [shared board game](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/) and invite friends with a room link to move pieces on the same board.
 
@@ -48,6 +50,84 @@ not provide a secure context. Use **Copy** on the first device to share the
 send and reply as above.
 
 See the [MistLib demo list](examples/web/demos.html) for more demos.
+
+### Exchange messages between Unity and a browser
+
+Unity and Python default to a local relay on `ws://127.0.0.1:7777`, while the browser
+uses the engine's public relay list, so the two sides do not meet unless both use the
+same relays. Give both sides the same engine version, relays, invite salt, invite code
+and room as below.
+
+| Setting | Browser (text tutorial) | Unity |
+| --- | --- | --- |
+| Engine | `0.8.0-beta.6` (CDN) | `0.8.0-beta.6` (`just fetch 0.8.0-beta.6`) |
+| Relays | engine's public relay list | `"relays": []` (the same list) |
+| Invite salt | `mistlib-text-tutorial` | `mistlib-text-tutorial` |
+| Invite code | the part of the room link after `#` | the same value |
+| Room | `text-chat` | `text-chat` |
+
+1. **Browser:** open the [text tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)
+   on one device and select **Copy**. The invite code is the text after `#` in the copied link.
+2. **Unity (Unity 6 or later, on another device):** from a copy of this repository, run
+   `just fetch 0.8.0-beta.6`. In **Package Manager**, choose **Install package from disk**
+   and select `wrappers/unity/MistLib/package.json`.
+3. Add an empty GameObject with the **Mist Engine** component. Set **Room Id** to
+   `text-chat` and paste this into **Config Json**, replacing `PASTE-CODE-HERE` with the invite code:
+
+   ```json
+   {"signaling":{"mode":"nostr_auto","nostr":{"relays":[],"discoveryKind":25049,"messageKind":25050,"ttlSeconds":600,"maxClockSkewSeconds":300,"inviteSalt":"mistlib-text-tutorial","inviteCode":"PASTE-CODE-HERE"}}}
+   ```
+
+4. Add this script to the same GameObject. It logs the connected peer and replies to each message:
+
+   ```csharp
+   using System.Text;
+   using MistLib;
+   using UnityEngine;
+
+   public class TutorialChat : MonoBehaviour
+   {
+       private const string Room = "text-chat";
+
+       private void Start() => MistEngine.I.OnRoomEvent += OnRoomEvent;
+
+       private void OnDestroy()
+       {
+           if (MistEngine.I != null) MistEngine.I.OnRoomEvent -= OnRoomEvent;
+       }
+
+       private void OnRoomEvent(uint type, string from, byte[] data, string room)
+       {
+           switch ((MistLibMessageType)type)
+           {
+               case MistLibMessageType.PeerConnected:
+                   Debug.Log($"Connected to {from}");
+                   break;
+               case MistLibMessageType.Raw:
+                   var text = Encoding.UTF8.GetString(data);
+                   Debug.Log($"Received: {text}");
+                   MistEngine.I.SendMessage(from, Encoding.UTF8.GetBytes($"Unity got: {text}"),
+                       MistEngine.DeliveryMethod.ReliableOrdered, Room);
+                   break;
+           }
+       }
+   }
+   ```
+
+5. Enter Play mode. The Console shows `MistLib 0.8.0-beta.6 initialized`, `Joined room: text-chat`
+   and, once the browser is found, `Connected to <peer-id>`. The browser shows `Connected!`.
+6. Send a message from the browser. Unity logs `Received: …` and replies, and the browser shows
+   `Round trip complete! You sent and received a message.`
+
+If it stops partway, check the step where it stopped:
+
+- **Engine or room:** the Console shows `the engine rejected the signaling configuration` or
+  `Room join failed`. Check that **Config Json** is valid JSON and that the invite code is not empty.
+- **Relays:** Unity must use `"relays": []`, not the local relay. If either device runs a local
+  Nostr relay, stop it; `nostr_auto` uses only a reachable local relay and then skips public relays.
+- **Discovery:** if no peer connects within 30 seconds, check that the invite salt, invite code
+  and room match exactly and that both sides load engine `0.8.0-beta.6`. Corporate or mobile
+  networks may need a TURN relay.
 
 ### See another device receive your moves in the 3D demo
 

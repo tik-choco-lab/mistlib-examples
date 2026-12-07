@@ -9,6 +9,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 如果译文与英文原文有出入，以 README.md 为准。
 
 打开[公开浏览器演示](https://tik-choco-lab.github.io/mistlib-examples/)，即可体验 3D、媒体和连接优化演示。跟随[五分钟教程](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)，连接两个标签页或设备并收发文本消息。
+要让 Unity 应用与另一台设备上的浏览器互联，请参阅[在 Unity 和浏览器之间收发消息](#在-unity-和浏览器之间收发消息)。
 
 打开[共享棋盘游戏](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/)，通过房间链接邀请朋友，在同一棋盘上移动棋子。
 
@@ -44,6 +45,46 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 保留 `#` 后面的部分，然后按上述步骤发送和回复消息。
 
 更多演示见 [MistLib 演示首页](examples/web/demos.zh-CN.html)。
+
+### 在 Unity 和浏览器之间收发消息
+
+Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器使用引擎的公共中继列表，
+因此两端必须使用相同的中继才能发现对方。请按下表让两端使用相同的引擎版本、中继、邀请盐值、邀请码和房间。
+
+| 设置 | 浏览器（文本教程） | Unity |
+| --- | --- | --- |
+| 引擎 | `0.8.0-beta.6`（CDN） | `0.8.0-beta.6`（`just fetch 0.8.0-beta.6`） |
+| 中继 | 引擎的公共中继列表 | `"relays": []`（同一列表） |
+| 邀请盐值 | `mistlib-text-tutorial` | `mistlib-text-tutorial` |
+| 邀请码 | 房间链接中 `#` 后面的部分 | 相同的值 |
+| 房间 | `text-chat` | `text-chat` |
+
+1. **浏览器：** 在一台设备上打开[文本教程](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)，
+   点击 **Copy**（复制）。复制的链接中 `#` 后面的文字就是邀请码。
+2. **Unity（Unity 6 或更高版本，另一台设备）：** 在本仓库的副本中运行 `just fetch 0.8.0-beta.6`。
+   在 **Package Manager** 中选择 **Install package from disk**，然后选择 `wrappers/unity/MistLib/package.json`。
+3. 为一个空 GameObject 添加 **Mist Engine** 组件。将 **Room Id** 设为 `text-chat`，
+   把以下内容粘贴到 **Config Json**，并将 `PASTE-CODE-HERE` 替换为邀请码：
+
+   ```json
+   {"signaling":{"mode":"nostr_auto","nostr":{"relays":[],"discoveryKind":25049,"messageKind":25050,"ttlSeconds":600,"maxClockSkewSeconds":300,"inviteSalt":"mistlib-text-tutorial","inviteCode":"PASTE-CODE-HERE"}}}
+   ```
+
+4. 在同一个 GameObject 上添加[英文 README](README.md#exchange-messages-between-unity-and-a-browser) 中的
+   `TutorialChat` 脚本。它会记录已连接的对等节点，并回复收到的每条消息。
+5. 进入 Play 模式。Console 会显示 `MistLib 0.8.0-beta.6 initialized` 和 `Joined room: text-chat`，
+   发现浏览器后显示 `Connected to <peer-id>`。浏览器显示 `Connected!`。
+6. 从浏览器发送一条消息。Unity 记录 `Received: …` 并回复，浏览器显示
+   `Round trip complete! You sent and received a message.`
+
+如果中途停止，请确认停在哪个阶段：
+
+- **引擎或房间：** Console 显示 `the engine rejected the signaling configuration` 或 `Room join failed` 时，
+  请确认 **Config Json** 是有效的 JSON，且邀请码不为空。
+- **中继：** Unity 必须使用 `"relays": []`，而不是本地中继。如果任一设备运行着本地 Nostr 中继，请将其停止；
+  `nostr_auto` 连上本地中继后只使用它，不会连接公共中继。
+- **发现：** 如果 30 秒内没有对等节点连接，请确认邀请盐值、邀请码和房间完全一致，且两端都加载引擎 `0.8.0-beta.6`。
+  公司网络或移动网络可能需要 TURN 中继。
 
 ### 在 3D 演示中确认另一台设备收到你的操作
 

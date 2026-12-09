@@ -22,6 +22,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 | 直接调用引擎或查阅 API | [mistlib README](https://github.com/tik-choco-lab/mistlib/blob/main/README.zh.md) |
 
 要用本仓库的副本运行同样的演示，请参阅[开发者本地运行指南](#开发者本地运行指南)。
+只有加载相同引擎版本的节点才能互相连接。可以一起使用的软件包版本和已验证的范围见 [COMPATIBILITY.md](COMPATIBILITY.md)（英文）。
 如果你之前使用 MistNet：MistNet 是早期仅支持 Unity 的库。MistLib 是它的后继，支持浏览器、原生应用和 Unity，新项目请从这里开始。
 
 ## 目录结构
@@ -158,7 +159,8 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构�
 | `just gui` / `just cli` / `just bot` | 运行 Python 示例 |
 | `just log-server` | 启动 gRPC 日志收集服务器 |
 | `just proto` | 根据 `log.proto` 重新生成 Python 存根 |
-| `just check` | 检查 Python / JavaScript 语法和引擎 API 一致性，并运行发布脚本的测试 |
+| `just check` | 检查 Python / JavaScript 语法和引擎 API 一致性，并运行封装的单元测试和发布脚本的测试 |
+| `just play-mode-check` | 用原生引擎重现 Unity 反复进入 Play Mode 的调用顺序并进行检查（需要联网） |
 | `just publish status\|beta\|stable [--push]` | 查看或准备 Web 封装的发布 |
 | `just clean` | 删除下载的构建产物 |
 

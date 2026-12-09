@@ -22,6 +22,8 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 | エンジンを直接呼ぶ、API を読む | [mistlib の README](https://github.com/tik-choco-lab/mistlib/blob/main/README.ja.md) |
 
 同じデモをこのリポジトリのコピーで動かすには、[開発者向けのローカル起動](#開発者向けのローカル起動)を参照してください。
+ピアどうしは同じエンジンバージョンを読み込んだときだけ接続します。組み合わせて使えるパッケージのバージョンと確認済みの範囲は
+[COMPATIBILITY.md](COMPATIBILITY.md)（英語）にまとめています。
 MistNet から来た方へ: MistNet は Unity 専用の旧ライブラリです。MistLib はブラウザ、ネイティブアプリ、Unity に対応した後継なので、
 新しいプロジェクトはこちらから始めてください。
 
@@ -179,7 +181,8 @@ web のデモは各ページの import map 経由で CDN からエンジンを�
 | `just gui` / `just cli` / `just bot` | Python サンプルを起動 |
 | `just log-server` | gRPC ログ収集サーバーを起動 |
 | `just proto` | `log.proto` から Python スタブを再生成 |
-| `just check` | Python / JavaScript の構文、エンジン API の整合性、リリーススクリプトのテスト |
+| `just check` | Python / JavaScript の構文、エンジン API の整合性、ラッパーの単体テスト、リリーススクリプトのテスト |
+| `just play-mode-check` | Unity の Play Mode の繰り返しをネイティブエンジンで再現して確かめる（インターネット接続が必要） |
 | `just publish status\|beta\|stable [--push]` | Web ラッパーのリリース状況の確認・準備 |
 | `just clean` | 取得した成果物を削除 |
 

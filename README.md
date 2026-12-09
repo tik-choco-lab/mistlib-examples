@@ -23,6 +23,8 @@ The engine itself (the Rust core and its native / WebAssembly builds) lives in
 
 To run the same demos from a copy of this repository, see
 [Run the demos locally](#for-developers-run-the-demos-locally).
+Peers connect only when they load the same engine version. [COMPATIBILITY.md](COMPATIBILITY.md)
+lists which package versions work together and what has been verified.
 Coming from MistNet? MistNet is the earlier Unity-only library. MistLib is its successor
 for browsers, native apps and Unity, so start new projects here.
 
@@ -219,7 +221,8 @@ We use [just](https://github.com/casey/just). Run `just` to list the recipes.
 | `just gui` / `just cli` / `just bot` | Run the Python samples |
 | `just log-server` | Start the gRPC log collection server |
 | `just proto` | Regenerate the Python stubs from `log.proto` |
-| `just check` | Check Python / JavaScript syntax, engine API consistency and release-script tests |
+| `just check` | Check Python / JavaScript syntax, engine API consistency, wrapper unit tests and release-script tests |
+| `just play-mode-check` | Replay repeated Unity Play Mode sessions against the native engine (needs internet access) |
 | `just publish status\|beta\|stable [--push]` | Inspect or prepare a Web wrapper release |
 | `just clean` | Remove the fetched artifacts |
 

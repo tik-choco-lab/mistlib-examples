@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- New [COMPATIBILITY.md](COMPATIBILITY.md) lists which engine, npm, Unity and Python
+  package versions connect to each other and to the browser demos, the mistakes that most
+  often stop a first connection (for example `npm i @tik-choco/mistlib-web` without a
+  version installs the 0.7.1 line), and what has and has not been verified.
+
+- Unity wrapper: repeated Play Mode sessions in one Editor are safer. When Play Mode
+  ends while a room join is still starting, `MistEngine` now waits up to 5 seconds for
+  the engine's late answer instead of letting it reach unloaded scripts; static state
+  is reset at the start of each session, so skipping the domain reload works; and a
+  failed initialization no longer tries to join a room. `IsInitialized` reports whether
+  the engine accepted the configuration. The Unity wrapper README explains the remaining
+  Play Mode limits. Not yet tested in a Unity Editor.
+
+- `just play-mode-check` replays the native call order of repeated Play Mode sessions
+  and reports whether each session reconnects and whether callbacks arrive after
+  leaving. `just check` now also runs the Python and Web wrapper unit tests.
+
 - The README has a quickstart for connecting a Unity app to the browser text
   tutorial on another device. It lists the engine version, relays, invite salt,
   invite code and room to set on both sides, includes a Unity script that logs

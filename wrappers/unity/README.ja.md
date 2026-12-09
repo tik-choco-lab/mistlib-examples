@@ -39,6 +39,24 @@ MistEngine.I.SendMessage("peer-id", data, MistEngine.DeliveryMethod.ReliableUnor
 JSON 設定は `storageTransfer` を含めてそのままエンジンに渡されます。
 省略した場合、MistLib 0.8.0-beta.6 は CP50 の既定値を補います。
 
+## Play Mode の繰り返し
+
+Unity Editor はネイティブエンジンを Editor の終了まで読み込んだままにします。エンジン 0.8.0-beta.6
+には終了処理やコールバック登録解除の関数がないため、Play Mode のたびに同じエンジンをもう一度初期化します。
+この呼び出し順をネイティブエンジンで再現した確認（リポジトリのルートで `just play-mode-check`）では、
+2 回目以降のセッションも新しいノード ID で参加して再接続できました。Unity Editor 上ではまだ確かめていません。
+[COMPATIBILITY.md](../../COMPATIBILITY.md)（英語）を参照してください。
+
+- Play Mode を終えると、`MistEngine` はすべてのルームから退出します。参加処理の途中だった場合、エンジンは
+  退出のおよそ 1 秒後にその結果を返すため、`MistEngine` は最大 5 秒それを待ちます。待たないと、ドメインの
+  再読み込みで破棄されたスクリプトに結果が届くおそれがあります。
+- 静的な状態はセッションの開始時に初期化されるので、**Enter Play Mode Settings** でドメインの再読み込みを
+  省く設定でも使えます。
+- Play Mode 中にスクリプトを再コンパイルしないでください。ルームに参加したままコールバックが破棄されます。
+  **Preferences > General > Script Changes While Playing** を **Recompile After Finished Playing** または **Stop Playing And Recompile** にしてください。
+- 初期化に失敗した場合（設定 JSON が不正なときなど）、`MistEngine` は理由をログに出し、ルームに参加せず、
+  `IsInitialized` は `false` のままです。
+
 ## ルームからの退出
 
 ```csharp

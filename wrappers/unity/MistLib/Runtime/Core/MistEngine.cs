@@ -49,6 +49,12 @@ namespace MistLib
         private static MistFFI.EventCallbackV2 _staticEventCallback;
         private static MistFFI.LogCallback _staticLogCallback;
         private static readonly ConcurrentQueue<(uint type, string from, byte[] data, string roomId)> _eventQueue = new();
+        // Rooms whose join the engine has not answered yet. A join that is still starting
+        // when the rooms are left answers RoomJoinFailed ("join cancelled by leave") about a
+        // second later, after leave_all_rooms has returned. OnDestroy waits for that answer
+        // so the engine does not call into a managed domain that a reload has unloaded.
+        private static readonly ConcurrentDictionary<string, byte> _pendingJoins = new();
+        private const int PendingJoinWaitMilliseconds = 5000;
 
         [SerializeField] private string _roomId = "lobby";
         [SerializeField] private string _customNodeId = "";
@@ -59,6 +65,25 @@ namespace MistLib
         public event Action<uint, string, byte[]> OnEvent;
         public event Action<uint, string, byte[], string> OnRoomEvent;
 
+        /// <summary>True once the native engine accepted this component's configuration.</summary>
+        public bool IsInitialized { get; private set; }
+
+        // With "Enter Play Mode Options" (domain reload disabled), static fields keep
+        // their values between Play Mode sessions. Reset them so a new session does not
+        // see the previous session's instance or replay its queued events.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            I = null;
+            DrainEventQueue();
+            _pendingJoins.Clear();
+        }
+
+        private static void DrainEventQueue()
+        {
+            while (_eventQueue.TryDequeue(out _)) { }
+        }
+
         private void Awake()
         {
             if (I != null)
@@ -68,6 +93,10 @@ namespace MistLib
             }
             I = this;
             DontDestroyOnLoad(gameObject);
+
+            // Events the engine reported after the previous session left its rooms
+            // (for example "join cancelled by leave") belong to that session.
+            DrainEventQueue();
 
             _staticEventCallback = OnEventFromRust;
             _staticLogCallback = OnLogFromRust;
@@ -100,19 +129,49 @@ namespace MistLib
             
             MistFFI.register_event_callback_v2(_staticEventCallback);
             MistFFI.register_log_callback(_staticLogCallback);
+            IsInitialized = true;
         }
 
         private void Start()
         {
+            if (I != this) return;
+            if (!IsInitialized)
+            {
+                // Awake already logged why; joining now would only add a misleading
+                // "init() has not been called yet" room failure.
+                MistLogger.Error($"MistLib was not initialized, so room '{_roomId}' was not joined. Fix the error above and enter Play Mode again.");
+                return;
+            }
             JoinRoom(_roomId);
             MistLogger.Log($"MistLib {GetVersion()} initialized; joining room: {_roomId}");
+        }
+
+        private static void WaitForPendingJoins()
+        {
+            var deadline = DateTime.UtcNow.AddMilliseconds(PendingJoinWaitMilliseconds);
+            while (!_pendingJoins.IsEmpty && DateTime.UtcNow < deadline)
+            {
+                System.Threading.Thread.Sleep(20);
+            }
+            if (!_pendingJoins.IsEmpty)
+            {
+                MistLogger.Warning(
+                    $"MistLib: the engine had not answered the join of {string.Join(", ", _pendingJoins.Keys)} " +
+                    $"{PendingJoinWaitMilliseconds / 1000} s after leaving. If the Editor crashes on the next " +
+                    "Play Mode session or script reload, restart the Editor.");
+                _pendingJoins.Clear();
+            }
         }
 
         private void OnDestroy()
         {
             if (I == this)
             {
-                LeaveAllRooms();
+                if (IsInitialized)
+                {
+                    LeaveAllRooms();
+                    WaitForPendingJoins();
+                }
                 I = null;
             }
         }
@@ -177,6 +236,7 @@ namespace MistLib
             // Callable multiple times with different room ids; re-joining the
             // same room is an idempotent re-announce.
             var bytes = Encoding.UTF8.GetBytes(roomId);
+            _pendingJoins[roomId] = 0;
             PinAndCall(bytes, (ptr, len) => MistFFI.join_room(ptr, len));
         }
 
@@ -406,6 +466,11 @@ namespace MistLib
 
                 var dataBuffer = new byte[(int)dataLen];
                 if (dataBuffer.Length > 0) Marshal.Copy(data, dataBuffer, 0, dataBuffer.Length);
+
+                if (eventType == (uint)MistLibMessageType.RoomJoined || eventType == (uint)MistLibMessageType.RoomJoinFailed)
+                {
+                    _pendingJoins.TryRemove(roomId, out _);
+                }
 
                 _eventQueue.Enqueue((eventType, fromId, dataBuffer, roomId));
             }

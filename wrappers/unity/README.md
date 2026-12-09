@@ -38,6 +38,27 @@ MistEngine.I.SendMessage("peer-id", data, MistEngine.DeliveryMethod.ReliableUnor
 JSON configuration passes through to the engine, including `storageTransfer`.
 MistLib 0.8.0-beta.6 supplies CP50 defaults when it is omitted.
 
+## Play Mode sessions
+
+The Unity Editor keeps the native engine loaded until the Editor quits, and engine
+0.8.0-beta.6 has no shutdown or callback-unregistration function. Each Play Mode session
+therefore initializes the same engine again. Replaying that call order against the native
+engine (`just play-mode-check` at the repository root) showed that a later session joins and
+reconnects with a new node id. This has not been tested in a Unity Editor yet; see
+[COMPATIBILITY.md](../../COMPATIBILITY.md).
+
+- When Play Mode ends, `MistEngine` leaves every room. If a join was still starting, the
+  engine answers it about a second after leaving, so `MistEngine` waits up to 5 seconds for
+  that answer. Otherwise the answer could reach the scripts that a domain reload has just
+  unloaded.
+- Static state is reset at the start of each session, so the wrapper also works with
+  **Enter Play Mode Settings** set to skip the domain reload.
+- Do not let scripts recompile while in Play Mode: the reload would unload the callbacks
+  while rooms are still joined. Set **Preferences > General > Script Changes While Playing**
+  to **Recompile After Finished Playing** or **Stop Playing And Recompile**.
+- If initialization fails (for example the config JSON is invalid), `MistEngine` logs why,
+  does not join a room, and `IsInitialized` stays `false`.
+
 ## Leaving rooms
 
 ```csharp

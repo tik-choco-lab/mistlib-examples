@@ -75,9 +75,15 @@ check:
     {{py}} -m unittest discover -s examples/python
     for f in wrappers/web/*.js; do node --check "$f"; done
     node scripts/check-engine-api.mjs --source
-    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs
+    {{py}} -m unittest discover -s wrappers/python/tests
+    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs wrappers/web/tests/*.mjs
     bash scripts/sync-mistlib.test.sh
     @echo "OK"
+
+# Unity Editor で Play Mode を繰り返したときと同じ順序でネイティブエンジンを呼び、再参加と再接続を確かめる。
+# 公開 Nostr リレーを使うためインターネット接続が必要 (先に just fetch)。例: just play-mode-check --sessions 5
+play-mode-check *args:
+    {{py}} -I scripts/play-mode-reentry.py {{args}}
 
 # Web ラッパーの beta / stable リリース (npm 公開は CI + 2FA 承認)。例: just publish beta --push
 publish *args:

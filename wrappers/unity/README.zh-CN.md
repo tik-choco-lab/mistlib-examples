@@ -38,6 +38,19 @@ MistEngine.I.SendMessage("peer-id", data, MistEngine.DeliveryMethod.ReliableUnor
 JSON 配置（包括 `storageTransfer`）会原样传给引擎。
 省略时，MistLib 0.8.0-beta.6 会提供 CP50 默认值。
 
+## 反复进入 Play Mode
+
+Unity Editor 会一直加载原生引擎，直到 Editor 退出；而引擎 0.8.0-beta.6 没有关闭函数，也没有取消注册回调的函数。
+因此每次进入 Play Mode 都会再次初始化同一个引擎。在仓库根目录运行 `just play-mode-check`，用原生引擎重现了这一调用顺序：
+之后的会话可以使用新的节点 ID 加入房间并重新连接。尚未在 Unity Editor 中测试，详见 [COMPATIBILITY.md](../../COMPATIBILITY.md)（英文）。
+
+- 退出 Play Mode 时，`MistEngine` 会离开所有房间。如果加入仍在进行中，引擎会在离开约 1 秒后返回结果，
+  因此 `MistEngine` 最多等待 5 秒。否则结果可能送到刚被域重新加载卸载的脚本。
+- 每次会话开始时都会重置静态状态，所以在 **Enter Play Mode Settings** 中跳过域重新加载时也可以使用。
+- 不要在 Play Mode 中重新编译脚本：仍在房间中时，重新加载会卸载回调。请将
+  **Preferences > General > Script Changes While Playing** 设为 **Recompile After Finished Playing** 或 **Stop Playing And Recompile**。
+- 初始化失败时（例如配置 JSON 无效），`MistEngine` 会记录原因，不会加入房间，`IsInitialized` 保持为 `false`。
+
 ## 离开房间
 
 ```csharp

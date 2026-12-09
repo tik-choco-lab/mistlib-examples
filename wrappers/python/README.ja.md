@@ -3,7 +3,7 @@
 mistlib のダイナミックライブラリ (`.dll` / `.so` / `.dylib`) を Python から呼び出す ctypes ラッパーです。
 
 エンジン 0.8.0-beta.6 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) で公開予定です。
+と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) で公開されています。
 セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
 このラッパーはエンジン 0.8.0-beta.6 専用です。
 

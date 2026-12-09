@@ -7,7 +7,7 @@ Place the platform library in `MistLib/Runtime/Plugins/` (see the repository set
 Requires mistlib native **0.8.0-beta.6**. Run `just fetch 0.8.0-beta.6` at the repository
 root to install the Linux x86_64, Windows x86_64 and macOS aarch64 plugins.
 
-Engine 0.8.0-beta.6 will be available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
+Engine 0.8.0-beta.6 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
 and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6). See the
 [root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.6 exactly.
 

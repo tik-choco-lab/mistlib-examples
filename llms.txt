@@ -7,3 +7,10 @@
 - [P2P multiplayer game with MistLib](https://tik-choco-lab.github.io/mistlib-examples/examples/web/p2p-multiplayer.html): Install the Web wrapper, join by invite link, synchronize positions, and handle disconnects.
 - [Shared board demo](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/): Build-free multiplayer example. Open the room link in a second browser and move either piece.
 - [Five-minute tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/): Connect two browsers and exchange text messages.
+
+## Integrate
+
+- [Web wrapper](https://github.com/tik-choco-lab/mistlib-examples/blob/main/wrappers/web/README.md): `@tik-choco/mistlib-web`, installation, rooms, messages, and media.
+- [Unity and a browser](https://github.com/tik-choco-lab/mistlib-examples#exchange-messages-between-unity-and-a-browser): Unity package setup and a message round trip with the browser tutorial.
+- [Python examples](https://github.com/tik-choco-lab/mistlib-examples/blob/main/examples/python/README.md): CLI and GUI clients using the native library.
+- [mistlib engine](https://github.com/tik-choco-lab/mistlib#readme): Engine features, configuration, and the WebAssembly / native builds.

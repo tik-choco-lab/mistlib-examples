@@ -1,16 +1,29 @@
 # mistlib-examples
 
-mistlib のクライアントラッパー (Python / Web / Unity) と、その利用例です。
+**[MistLib](https://github.com/tik-choco-lab/mistlib)** を試すためのリポジトリです。MistLib は、ブラウザ、
+Unity、Python のアプリを P2P でつなぎ、メッセージ、共有ストレージ、メディアをやり取りします。
+ピアは公開 Nostr リレーで互いを見つけるため、シグナリングサーバーやゲームサーバーを運用する必要はありません。
 
-エンジン本体 (Rust コア、ネイティブ / WebAssembly ビルド) は別リポジトリで管理されており、
-このリポジトリには配布用のクライアントコードとサンプルのみが含まれます。
+このリポジトリには、クライアントラッパー (Web / Unity / Python) と実行できるサンプルがあります。
+エンジン本体 (Rust コア、ネイティブ / WebAssembly ビルド) は
+[mistlib](https://github.com/tik-choco-lab/mistlib) で管理しています。
 
 English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
-[公開ブラウザデモ](https://tik-choco-lab.github.io/mistlib-examples/)で 3D、メディア、接続最適化を試せます。[5 分チュートリアル](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)では、2 つのタブまたは端末を接続してテキストを送受信します。
-Unity アプリと別の端末のブラウザをつなぐ手順は、[Unity とブラウザでメッセージをやり取りする](#unity-とブラウザでメッセージをやり取りする)を参照してください。
+## はじめに
 
-[共有ボードゲーム](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/)では、ルームリンクで友達を招待し、同じ盤面で駒を動かせます。
+| やりたいこと | 始める場所 |
+| --- | --- |
+| インストールなしで 2 つのピアの通信を見る | [5 分チュートリアル](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/): 2 つのタブまたは端末でテキストを送受信します |
+| マルチプレイヤーのデモで遊ぶ | [共有ボードゲーム](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/): ルームリンクで友達を招待します。[ブラウザデモ一覧](https://tik-choco-lab.github.io/mistlib-examples/)には 3D、メディア、接続最適化もあります |
+| Web アプリやゲームに組み込む | [P2P マルチプレイヤーゲームの手引き](https://tik-choco-lab.github.io/mistlib-examples/examples/web/p2p-multiplayer.html)、次に [Web ラッパー](wrappers/web/README.ja.md) (`@tik-choco/mistlib-web`) |
+| Unity で使う | [Unity とブラウザでメッセージをやり取りする](#unity-とブラウザでメッセージをやり取りする) |
+| Python で使う | [Python のサンプル](examples/python/README.ja.md) |
+| エンジンを直接呼ぶ、API を読む | [mistlib の README](https://github.com/tik-choco-lab/mistlib/blob/main/README.ja.md) |
+
+同じデモをこのリポジトリのコピーで動かすには、[開発者向けのローカル起動](#開発者向けのローカル起動)を参照してください。
+MistNet から来た方へ: MistNet は Unity 専用の旧ライブラリです。MistLib はブラウザ、ネイティブアプリ、Unity に対応した後継なので、
+新しいプロジェクトはこちらから始めてください。
 
 ## 構成
 
@@ -319,10 +332,6 @@ Python の `EVENT_JOIN` / `EVENT_LEAVE` は `EVENT_PEER_CONNECTED` /
 自動更新も `scripts/engine-api.json` の指定バージョンだけを使います。
 変更履歴は [CHANGELOG.md](CHANGELOG.md) を参照してください。
 
-## ライセンス
-
-[Apache License 2.0](LICENSE)
-
 ## ルームからの退出
 
 Python は `node.leave_room(id)` / `node.leave_all_rooms()`、Web は
@@ -331,3 +340,7 @@ Python は `node.leave_room(id)` / `node.leave_all_rooms()`、Web は
 前者は指定ルームのみ、後者は全ルームを退出します。
 すべてのラッパーには mistlib 0.8.0-beta.6 が必要です。
 引数なしのルーム退出呼び出しは非推奨です。
+
+## ライセンス
+
+[Apache License 2.0](LICENSE)

@@ -1,17 +1,28 @@
 # mistlib-examples
 
-mistlib 的客户端封装（Python / Web / Unity）及使用示例。
+在这里试用 **[MistLib](https://github.com/tik-choco-lab/mistlib)**。MistLib 让浏览器、Unity 和 Python 应用以点对点方式互联，
+收发消息、共享存储和媒体。节点通过公共 Nostr 中继发现彼此，因此无需运行信令服务器或游戏服务器。
 
-引擎本体（Rust 核心及其原生和 WebAssembly 构建产物）位于另一个仓库。本仓库仅包含客户端代码和示例。
+本仓库包含客户端封装（Web / Unity / Python）和可运行的示例。引擎本体（Rust 核心及其原生和 WebAssembly 构建产物）位于
+[mistlib](https://github.com/tik-choco-lab/mistlib)。
 
 English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 如果译文与英文原文有出入，以 README.md 为准。
 
-打开[公开浏览器演示](https://tik-choco-lab.github.io/mistlib-examples/)，即可体验 3D、媒体和连接优化演示。跟随[五分钟教程](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)，连接两个标签页或设备并收发文本消息。
-要让 Unity 应用与另一台设备上的浏览器互联，请参阅[在 Unity 和浏览器之间收发消息](#在-unity-和浏览器之间收发消息)。
+## 从这里开始
 
-打开[共享棋盘游戏](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/)，通过房间链接邀请朋友，在同一棋盘上移动棋子。
+| 我想要… | 从这里开始 |
+| --- | --- |
+| 无需安装，看到两个节点互相通信 | [五分钟教程](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)：两个标签页或设备互相收发文本消息 |
+| 玩多人演示 | [共享棋盘游戏](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/)：通过房间链接邀请朋友。[全部浏览器演示](https://tik-choco-lab.github.io/mistlib-examples/)还包括 3D、媒体和连接优化 |
+| 集成到 Web 应用或游戏 | [P2P 多人游戏指南](https://tik-choco-lab.github.io/mistlib-examples/examples/web/p2p-multiplayer.html)，然后阅读 [Web 封装](wrappers/web/README.zh-CN.md)（`@tik-choco/mistlib-web`） |
+| 使用 Unity | [在 Unity 和浏览器之间收发消息](#在-unity-和浏览器之间收发消息) |
+| 使用 Python | [Python 示例](examples/python/README.zh-CN.md) |
+| 直接调用引擎或查阅 API | [mistlib README](https://github.com/tik-choco-lab/mistlib/blob/main/README.zh.md) |
+
+要用本仓库的副本运行同样的演示，请参阅[开发者本地运行指南](#开发者本地运行指南)。
+如果你之前使用 MistNet：MistNet 是早期仅支持 Unity 的库。MistLib 是它的后继，支持浏览器、原生应用和 Unity，新项目请从这里开始。
 
 ## 目录结构
 
@@ -273,12 +284,12 @@ Unity 保留公开枚举的类型名称，并将容易引起误解的成员名�
 
 有关封装版本的变更，请参阅 [CHANGELOG.md](CHANGELOG.md)。
 
-## 许可证
-
-[Apache License 2.0](LICENSE)
-
 ## 离开房间
 
 Python 使用 `node.leave_room(id)` / `node.leave_all_rooms()`，Web 使用 `node.leaveRoom(id)` / `node.leaveAllRooms()`，Unity 使用 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()`。
 每组中，第一个操作用于离开指定房间，第二个用于离开所有房间。
 所有封装都要求使用 mistlib 0.8.0-beta.6。不带参数的离开房间调用已弃用。
+
+## 许可证
+
+[Apache License 2.0](LICENSE)

@@ -1,17 +1,30 @@
 # mistlib-examples
 
-Client wrappers for mistlib (Python / Web / Unity) and usage examples.
+Try **[MistLib](https://github.com/tik-choco-lab/mistlib)** here. MistLib connects browsers,
+Unity and Python apps peer to peer for messaging, shared storage and media. Peers find each
+other through public Nostr relays, so there is no signaling or game server to run.
 
-The engine itself (the Rust core and its native / WebAssembly builds) lives in a separate
-repository. This repository contains only the client code and the samples.
+This repository holds the client wrappers (Web / Unity / Python) and runnable samples.
+The engine itself (the Rust core and its native / WebAssembly builds) lives in
+[mistlib](https://github.com/tik-choco-lab/mistlib).
 
 日本語版: [README.ja.md](README.ja.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
-[Open the browser demos](https://tik-choco-lab.github.io/mistlib-examples/) to try the 3D, media, and connection optimization demos. Follow the [5-minute tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/) to connect two tabs or devices and exchange text messages.
-To connect a Unity app to a browser on another device, see
-[Exchange messages between Unity and a browser](#exchange-messages-between-unity-and-a-browser).
+## Start here
 
-Try the [shared board game](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/) and invite friends with a room link to move pieces on the same board.
+| I want to… | Start with |
+| --- | --- |
+| See two peers talk, with nothing to install | [5-minute tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/): two tabs or devices exchange text messages |
+| Play a multiplayer demo | [Shared board game](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/): invite friends with a room link. [All browser demos](https://tik-choco-lab.github.io/mistlib-examples/) also cover 3D, media and connection optimization |
+| Add MistLib to a web app or game | [P2P multiplayer game guide](https://tik-choco-lab.github.io/mistlib-examples/examples/web/p2p-multiplayer.html), then the [Web wrapper](wrappers/web/README.md) (`@tik-choco/mistlib-web`) |
+| Use Unity | [Exchange messages between Unity and a browser](#exchange-messages-between-unity-and-a-browser) |
+| Use Python | [Python examples](examples/python/README.md) |
+| Call the engine directly or read its API | [mistlib README](https://github.com/tik-choco-lab/mistlib#readme) |
+
+To run the same demos from a copy of this repository, see
+[Run the demos locally](#for-developers-run-the-demos-locally).
+Coming from MistNet? MistNet is the earlier Unity-only library. MistLib is its successor
+for browsers, native apps and Unity, so start new projects here.
 
 ## Layout
 
@@ -370,10 +383,6 @@ exports and enums; run it after release. Automation only uses the version in
 
 See [CHANGELOG.md](CHANGELOG.md) for the wrapper version changes.
 
-## License
-
-[Apache License 2.0](LICENSE)
-
 ## Leaving rooms
 
 Use `node.leave_room(id)` / `node.leave_all_rooms()` in Python,
@@ -381,3 +390,7 @@ Use `node.leave_room(id)` / `node.leave_all_rooms()` in Python,
 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` in Unity.
 The first operation leaves one room; the second leaves all rooms.
 All wrappers require mistlib 0.8.0-beta.6. No-argument room-leave calls are deprecated.
+
+## License
+
+[Apache License 2.0](LICENSE)

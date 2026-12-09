@@ -2,7 +2,7 @@
 
 Samples using mistlib from Python.
 
-Engine 0.8.0-beta.6 will be available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
+Engine 0.8.0-beta.6 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
 and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6). See the
 [root README](../../README.md) for setup and the unified event table. These clients target engine 0.8.0-beta.6 exactly.
 

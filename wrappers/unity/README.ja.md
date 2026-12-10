@@ -70,6 +70,11 @@ MistEngine.I.LeaveAllRooms();     // Leave every room
 （このシグネチャは 0.8 で変更されます）。引数なしの旧 `LeaveRoom()` は
 `LeaveAllRooms()` に転送する `[Obsolete]` エイリアスです。
 
+エンジン 0.8.0-beta.6 では、**同じノード ID** でもう一度参加すると（同じセッションで `LeaveAllRooms()` の
+あとに `JoinRoom()` を呼ぶ場合や、**Custom Node Id** を固定して再起動する場合）、`PeerConnected` はすぐに
+届くものの、ルームに残っていた相手からの最初のメッセージが約 8 秒遅れます。**Custom Node Id** は空のままにし、
+セッションごとに新しい ID を使ってください。[Known issues](../../COMPATIBILITY.md#known-issues)（英語）を参照してください。
+
 ## イベント
 
 `OnEvent` / `OnRoomEvent` の `type` 引数を `MistLibMessageType` にキャストしてください。

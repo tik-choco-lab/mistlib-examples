@@ -64,6 +64,11 @@ MistEngine.I.LeaveAllRooms();     // Leave every room
 该符号的签名将在 0.8 中改变。旧的无参数 `LeaveRoom()` 是转发到
 `LeaveAllRooms()` 的 `[Obsolete]` 别名。
 
+使用引擎 0.8.0-beta.6 时，如果以**相同的节点 ID** 再次加入（在同一会话中先调用 `LeaveAllRooms()` 再调用
+`JoinRoom()`，或固定 **Custom Node Id** 后重新启动），`PeerConnected` 会立即到达，但仍留在房间中的节点发来的
+最初几条消息会延迟约 8 秒。请将 **Custom Node Id** 留空，让每次会话使用新的 ID。详见
+[Known issues](../../COMPATIBILITY.md#known-issues)（英文）。
+
 ## 事件
 
 请将 `OnEvent` / `OnRoomEvent` 的 `type` 参数转换为 `MistLibMessageType`。

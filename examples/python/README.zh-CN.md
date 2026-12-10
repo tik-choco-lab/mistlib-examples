@@ -64,7 +64,7 @@ just cli --remote-relays --room metaverse-lobby --invite-salt mistlib-example-me
 
 | 选项 | 用途 |
 | --- | --- |
-| `--id` | 节点 ID |
+| `--id` | 节点 ID（省略时随机生成）。使用引擎 0.8.0-beta.6 时，以相同 ID 重新启动后，仍留在房间中的节点发来的最初几条消息会延迟约 8 秒（见 [Known issues](../../COMPATIBILITY.md#known-issues)） |
 | `--room` | 要加入的房间 |
 | `--headless` | 无图形界面运行（用于机器人） |
 | `--min-speed`, `--max-speed` | 移动速度范围 |

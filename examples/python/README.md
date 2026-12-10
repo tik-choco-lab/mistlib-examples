@@ -65,7 +65,7 @@ just cli --remote-relays --room metaverse-lobby --invite-salt mistlib-example-me
 
 | Option | Description |
 | --- | --- |
-| `--id` | Node ID |
+| `--id` | Node ID (random when omitted). With engine 0.8.0-beta.6, restarting under the same ID delays the first messages from peers that stayed by about 8 s; see [Known issues](../../COMPATIBILITY.md#known-issues) |
 | `--room` | Room to join |
 | `--headless` | Run without a GUI (for bots) |
 | `--min-speed`, `--max-speed` | Movement speed range |

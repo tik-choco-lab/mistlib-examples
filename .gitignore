@@ -7,6 +7,7 @@ __pycache__/
 node_modules/
 dist/
 /_site/
+scripts/peer-eval/results/
 
 # mistlib-dev から取得した成果物 (scripts/sync-mistlib.sh)
 /.mistlib-dev/

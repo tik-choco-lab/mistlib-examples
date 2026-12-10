@@ -161,6 +161,7 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构�
 | `just proto` | 根据 `log.proto` 重新生成 Python 存根 |
 | `just check` | 检查 Python / JavaScript 语法和引擎 API 一致性，并运行封装的单元测试和发布脚本的测试 |
 | `just play-mode-check` | 用原生引擎重现 Unity 反复进入 Play Mode 的调用顺序并进行检查（需要联网） |
+| `just peer-eval` | 仅在本机内测量原生与浏览器节点之间的首次连接、消息往返和重新连接（[详情](scripts/peer-eval/README.md)，英文） |
 | `just publish status\|beta\|stable [--push]` | 查看或准备 Web 封装的发布 |
 | `just clean` | 删除下载的构建产物 |
 

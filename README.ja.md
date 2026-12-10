@@ -183,6 +183,7 @@ web のデモは各ページの import map 経由で CDN からエンジンを�
 | `just proto` | `log.proto` から Python スタブを再生成 |
 | `just check` | Python / JavaScript の構文、エンジン API の整合性、ラッパーの単体テスト、リリーススクリプトのテスト |
 | `just play-mode-check` | Unity の Play Mode の繰り返しをネイティブエンジンで再現して確かめる（インターネット接続が必要） |
+| `just peer-eval` | ネイティブとブラウザのピア間の初回接続・メッセージ往復・再接続を、この PC の中だけで測る（[詳細](scripts/peer-eval/README.md)、英語） |
 | `just publish status\|beta\|stable [--push]` | Web ラッパーのリリース状況の確認・準備 |
 | `just clean` | 取得した成果物を削除 |
 

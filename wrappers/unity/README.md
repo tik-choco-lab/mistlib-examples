@@ -72,6 +72,12 @@ binds `leave_all_rooms`. The wrapper never calls the native `leave_room` symbol,
 whose signature will change in 0.8. The old no-argument `LeaveRoom()` is an
 `[Obsolete]` alias forwarding to `LeaveAllRooms()`.
 
+With engine 0.8.0-beta.6, joining again under the **same node id** (`LeaveAllRooms()`
+then `JoinRoom()` in one session, or a fixed **Custom Node Id** across restarts) delays
+the first messages from peers that stayed in the room by about 8 seconds, although
+`PeerConnected` arrives at once. Leave **Custom Node Id** empty so that each session
+gets a new id. See [Known issues](../../COMPATIBILITY.md#known-issues).
+
 ## Events
 
 Cast the `type` argument of `OnEvent` / `OnRoomEvent` to `MistLibMessageType`.

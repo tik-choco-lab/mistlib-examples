@@ -1,0 +1,13 @@
+{
+  "name": "mistlib-peer-eval",
+  "private": true,
+  "type": "module",
+  "description": "Loopback-only first connection / messaging / reconnection evaluation of MistLib",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "playwright": "1.65.2",
+    "ws": "8.23.1"
+  }
+}

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- `just peer-eval` measures first connection, message round trips and reconnection
+  between native (Python wrapper) and browser (Web wrapper in Chromium) peers without
+  leaving the computer: a loopback Nostr relay and no STUN/TURN servers. It writes one
+  JSON line per trial and a Markdown summary with versions, success rates and timings.
+  [COMPATIBILITY.md](COMPATIBILITY.md) has the results for engine 0.8.0-beta.6.
+
+- Known issue documented: with engine 0.8.0-beta.6, a peer that joins again under the
+  same node id (leave and rejoin, or a restart with a fixed id) receives the first
+  messages from peers that stayed about 8 seconds late. The Unity and Python READMEs
+  explain how to avoid it by using a new node id.
+
 - New [COMPATIBILITY.md](COMPATIBILITY.md) lists which engine, npm, Unity and Python
   package versions connect to each other and to the browser demos, the mistakes that most
   often stop a first connection (for example `npm i @tik-choco/mistlib-web` without a

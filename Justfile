@@ -71,12 +71,12 @@ proto:
 
 # Python と JavaScript の構文・API チェックとリリーススクリプトのテスト。
 check:
-    {{py}} -m compileall -q examples/python wrappers/python
+    {{py}} -m compileall -q examples/python wrappers/python scripts/peer-eval/native_peer.py
     {{py}} -m unittest discover -s examples/python
     for f in wrappers/web/*.js; do node --check "$f"; done
     node scripts/check-engine-api.mjs --source
     {{py}} -m unittest discover -s wrappers/python/tests
-    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs wrappers/web/tests/*.mjs
+    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs wrappers/web/tests/*.mjs scripts/peer-eval/lib.test.mjs
     bash scripts/sync-mistlib.test.sh
     @echo "OK"
 
@@ -84,6 +84,12 @@ check:
 # 公開 Nostr リレーを使うためインターネット接続が必要 (先に just fetch)。例: just play-mode-check --sessions 5
 play-mode-check *args:
     {{py}} -I scripts/play-mode-reentry.py {{args}}
+
+# 初回接続・メッセージ往復・再接続をループバックだけで評価する (先に just fetch。Linux、Node 22、Playwright の Chromium が必要)。
+# 例: just peer-eval --pairs web-web --trials 3
+peer-eval *args:
+    test -d scripts/peer-eval/node_modules || npm ci --prefix scripts/peer-eval
+    node scripts/peer-eval/eval.mjs {{args}}
 
 # Web ラッパーの beta / stable リリース (npm 公開は CI + 2FA 承認)。例: just publish beta --push
 publish *args:

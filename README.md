@@ -223,6 +223,7 @@ We use [just](https://github.com/casey/just). Run `just` to list the recipes.
 | `just proto` | Regenerate the Python stubs from `log.proto` |
 | `just check` | Check Python / JavaScript syntax, engine API consistency, wrapper unit tests and release-script tests |
 | `just play-mode-check` | Replay repeated Unity Play Mode sessions against the native engine (needs internet access) |
+| `just peer-eval` | Measure first connection, message round trips and reconnection between native and browser peers on this computer only ([details](scripts/peer-eval/README.md)) |
 | `just publish status\|beta\|stable [--push]` | Inspect or prepare a Web wrapper release |
 | `just clean` | Remove the fetched artifacts |
 

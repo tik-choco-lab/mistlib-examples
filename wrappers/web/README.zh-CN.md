@@ -83,6 +83,10 @@ node.leaveAllRooms();     // Leave every room and release the engine
 
 `await node.leaveRoomAsync(id)` 会等待信令和传输资源清理完成。
 
+再次加入时，请用新的节点 ID（例如 `crypto.randomUUID()`）创建新的 `MistNode`。使用引擎 0.8.0-beta.6 时，
+如果用同一个节点或相同的 ID 再次加入，仍留在房间中的节点发来的最初几条消息会延迟约 8 秒
+（见 [Known issues](https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#known-issues)，英文）。
+
 ## 媒体轨道接收方与存储
 
 `node.setLocalTrackAudience(trackId, nodeIds)` 将已注册轨道的接收方限制为列表中的对等节点。

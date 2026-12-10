@@ -66,7 +66,7 @@ just cli --remote-relays --room metaverse-lobby --invite-salt mistlib-example-me
 
 | オプション | 内容 |
 | --- | --- |
-| `--id` | ノード ID |
+| `--id` | ノード ID（省略時はランダム）。エンジン 0.8.0-beta.6 では、同じ ID で再起動すると、残っていた相手からの最初のメッセージが約 8 秒遅れます（[Known issues](../../COMPATIBILITY.md#known-issues)） |
 | `--room` | 接続するルーム名 |
 | `--headless` | GUI なしで実行 (ボット用) |
 | `--min-speed`, `--max-speed` | 移動速度の範囲 |

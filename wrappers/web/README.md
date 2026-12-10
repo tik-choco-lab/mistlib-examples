@@ -89,6 +89,11 @@ warn; use `leaveAllRooms()` and `leaveRoom(id)` respectively.
 
 `await node.leaveRoomAsync(id)` waits for signaling and transport cleanup.
 
+To join again, create a new `MistNode` with a new node id (for example
+`crypto.randomUUID()`). With engine 0.8.0-beta.6, joining again on the same node, or
+with the same id, delays the first messages from peers that stayed by about 8 seconds
+([Known issues](https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#known-issues)).
+
 ## Media audience and storage
 
 `node.setLocalTrackAudience(trackId, nodeIds)` limits a registered track to the

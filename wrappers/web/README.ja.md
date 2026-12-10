@@ -90,6 +90,10 @@ node.leaveAllRooms();     // Leave every room and release the engine
 
 `await node.leaveRoomAsync(id)` はシグナリングとトランスポートの後処理が完了するまで待機します。
 
+もう一度参加するときは、新しいノード ID（`crypto.randomUUID()` など）で新しい `MistNode` を作ってください。
+エンジン 0.8.0-beta.6 では、同じノードまたは同じ ID で再参加すると、残っていた相手からの最初のメッセージが
+約 8 秒遅れます（[Known issues](https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#known-issues)、英語）。
+
 ## メディアトラックの配信先とストレージ
 
 `node.setLocalTrackAudience(trackId, nodeIds)` は、登録済みのトラックの配信先を指定したピアに限定します。

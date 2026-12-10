@@ -57,12 +57,82 @@ Checked on 2026-12-10 with engine 0.8.0-beta.6 on Linux x86_64.
 `just play-mode-check` calls the native library in the same order as repeated Play Mode
 sessions in one Unity Editor. It needs internet access for the public relays.
 
+## Loopback evaluation: first connection, messages and reconnection
+
+Measured on 2026-12-10 with `just peer-eval` ([how it works](scripts/peer-eval/README.md)).
+Both peers and a Nostr relay ran on one Linux computer (`127.0.0.1`) with STUN/TURN
+switched off, so no public relay or STUN server was contacted. A system-call trace of a
+shorter run found no data sent to any address outside the computer. These numbers describe the libraries on one
+computer, not real networks.
+
+| SDK | Version used |
+| --- | --- |
+| Native engine | `libmistlib.so` v0.8.0-beta.6 from `just fetch` (commit `fdf974c`, sha256 `e697373b…a7fd197`), called through the Python wrapper in this repository (Python 3.14.4) |
+| Web engine | `@tik-choco/mistlib` 0.8.0-beta.6 (commit `fdf974c`); `mistlib_wasm.js`, `mistlib_wasm_bg.wasm` and the worker snippets are identical to the files jsDelivr serves |
+| Web wrapper | `@tik-choco/mistlib-web` 0.3.1-beta.7; `index.js`, `options.js`, `index.d.ts` and `package.json` are identical to the npm release |
+| Browser | Chromium 159.0.8154.6 (Playwright 1.65.2, headless) |
+| Unity wrapper | Not run (no Unity Editor on the test computer) |
+
+Each pair ran 100 trials: 20 for each of the five scenarios. Every trial started new peers in a new room. "Web" is a
+Chromium page and "native" is a Python process; the first peer of the pair starts each message exchange.
+
+| Pair | First connection (both report `PeerConnected`, then a message round trip within 30 s) | Time to first round trip, median / p95 / max | Message RTT after connecting |
+| --- | --- | --- | --- |
+| native → native | 100 / 100 | 0.52 / 0.89 / 0.93 s | 0.2 ms median |
+| web → native | 100 / 100 | 0.75 / 1.15 / 1.23 s | 0.2 ms median |
+| native → web | 100 / 100 | 0.72 / 1.12 / 1.23 s | 0.2 ms median |
+| web → web | 100 / 100 | 0.76 / 1.15 / 1.25 s | 0.2 ms median |
+
+In all 400 trials, five more messages sent one at a time were each echoed back intact (RTT 0.2–0.3 ms median per pair). Reconnection,
+20 trials per pair and scenario (median / max over all four pairs, until a message round trip succeeds):
+
+| Scenario | Succeeded | Reconnect time | Notes |
+| --- | --- | --- | --- |
+| Leave, then join the same room again with a **new node id** in the same process or page | 80 / 80 | 0.02–0.30 s / 0.40 s | The remaining peer reports `PeerDisconnected` at once |
+| App restart (process killed or page closed) with a **new node id** | 80 / 80 | 0.36–0.59 s / 0.95 s | The remaining peer reports the old peer gone 7.5–13 s (median) after it stopped |
+| Relay down for 5 s while connected | 80 / 80 | — | Every message during the outage arrived (400 / 400). A new peer joined 3.0–3.4 s (max 4.1 s) after the relay returned |
+| Leave, then join again with the **same node id** | 80 / 80 | 8.0–8.3 s / 10.2 s | `PeerConnected` arrives within 0.3 s, but messages from the remaining peer are held for about 8 s. See [Known issues](#known-issues) |
+| App restart with the **same node id** | 80 / 80 | 8.3–10.1 s / 27.4 s | Same delay; in web → web, `PeerConnected` itself took up to 19.4 s |
+
+Every trial reconnected within the 30-second limit, but the two same-node-id cases are slow.
+
+## Known issues
+
+**Joining again under the same node id delays messages by about 8 seconds (engine
+0.8.0-beta.6).** A peer that leaves and joins again with the same node id, or restarts
+with a fixed node id, sees `PeerConnected` right away. However, the remaining peers keep
+numbering their messages to it from where they stopped, while the returning peer expects
+to start again from 1. It holds those messages until an 8-second gap timeout. This affects
+every SDK: Web `leaveAllRooms()` then `joinRoom()` on the same `MistNode`, Python
+`leave_all_rooms()` then `join_room()`, Unity `LeaveAllRooms()` then `JoinRoom()`, a fixed
+Unity **Custom Node Id**, and `just cli --id` with the same id after a restart.
+
+Use a new node id each time:
+
+- Web: after `leaveAllRooms()`, create a new `MistNode(crypto.randomUUID(), options)` and
+  call `init()` and `joinRoom()` on it. The demos in this repository already do this.
+- Python: after `leave_all_rooms()`, create a new `MistNode` with a new id.
+- Unity: leave **Custom Node Id** empty so that each Play Mode session and each app launch
+  gets a new id. `MistEngine` keeps its id for the whole session, so there is no tested
+  way yet to rejoin within one session without the delay.
+
+The engine's development branch resets the counters on rejoin. In a local build of
+mistlib `main` (commit `158e5aa`, not released), leaving and joining again with the same
+id reconnected in 0.02 s (median of 20). After a restart with the same id, however,
+`PeerConnected` took 11 s (median of 20), because the remaining peer kept the dead
+connection until it timed out. Keep using new node ids until a release fixes both cases.
+
 ## Not verified yet
 
 - The Unity wrapper inside a Unity Editor. Its C# changes were reviewed but not compiled
   here, and the Play Mode results above come from the native replay, not from Unity.
 - Unity players and the native engine on Windows and macOS.
-- A Unity or Python peer connecting to the browser tutorial.
-- The browser demos themselves. This check did not open a browser; it only confirmed that
-  the engine files they load are published.
+- A Unity or Python peer connecting to the browser tutorial through the public relays. On
+  the loopback relay, Python and browser peers connected in both directions.
+- The browser demo pages themselves. The loopback evaluation ran the Web wrapper in Chromium,
+  not the demo pages.
+- Firefox, Safari and other WebKit browsers, and phones.
+- Real networks: two devices on one LAN, devices behind different home routers, mobile
+  data or CGNAT, and blocked UDP. MistLib ships no TURN server, so connections through
+  strict NATs or firewalls may fail.
 - The mistlib-unity package (engine 0.7.1), and whether engine 0.7.1 and 0.7.3 peers connect to each other.

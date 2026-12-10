@@ -74,9 +74,9 @@ Checked on 2026-12-10 with engine 0.8.0-beta.6 on Linux x86_64.
 | Repeated Unity Play Mode sessions, replayed natively: the same loaded engine initialized again with a new node id joins and reconnects | Pass, 3 of 3 sessions | `just play-mode-check` |
 | Callbacks after leaving a connected room | None within 5 s after `leave_all_rooms()` returns | `just play-mode-check` |
 | Callbacks after leaving while a join is still starting | One late `RoomJoinFailed` ("join cancelled by leave"), about 1 s after `leave_all_rooms()` returns. The Unity wrapper now waits for it when Play Mode ends | `just play-mode-check` |
-
 | The browser side of the two Unity checks against a native stand-in for Unity, on a loopback relay: first exchange (1 session), then 5 repeated sessions in one process with a new browser peer per session | Pass, 4 of 4 runs | `just unity-check-selftest` |
 | Agent skill versions, links, Unity configuration and quoted log lines match COMPATIBILITY.md, the READMEs and the code | Pass | `just check` (`scripts/check-skills.mjs`) |
+| The published [5-minute tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/) (GitHub Pages, engine 0.8.0-beta.6 from jsDelivr): a second page opens the **Room link**, both pages reach `Connected!`, and a message and a reply give `Round trip complete!` through the public relays | Pass, 3 of 3 runs, round trip 1.8–3.1 s after the first page opened | Two headless Chromium pages (Playwright 1.65.2) on one Linux computer, not a repository recipe |
 
 `just play-mode-check` calls the native library in the same order as repeated Play Mode
 sessions in one Unity Editor. It needs internet access for the public relays.
@@ -168,8 +168,8 @@ tested here.
 - Unity players and the native engine on Windows and macOS.
 - A Unity or Python peer connecting to the browser tutorial through the public relays. On
   the loopback relay, Python and browser peers connected in both directions.
-- The browser demo pages themselves. The loopback evaluation ran the Web wrapper in Chromium,
-  not the demo pages.
+- The browser demo pages other than the 5-minute tutorial. The tutorial check above ran both
+  pages on one computer, so it says nothing about two devices or other browsers.
 - Firefox, Safari and other WebKit browsers, and phones.
 - Real networks: two devices on one LAN, devices behind different home routers, mobile
   data or CGNAT, and blocked UDP. MistLib ships no TURN server, so connections through

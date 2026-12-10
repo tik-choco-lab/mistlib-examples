@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- COMPATIBILITY.md records a check of the published 5-minute tutorial: two Chromium pages
+  on one computer connected through the public relays and completed the message round trip
+  in 3 of 3 runs. Other demo pages remain unverified.
+
 - New `just check-published` (`scripts/check-published.mjs`) compares the versions in
   COMPATIBILITY.md, the READMEs, `llms.txt` and the agent skill with npm and GitHub Releases:
   documented dist-tags, pinned install commands, the Web wrapper's "requires engine" claims and

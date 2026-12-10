@@ -228,6 +228,7 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构�
 | `just log-server` | 启动 gRPC 日志收集服务器 |
 | `just proto` | 根据 `log.proto` 重新生成 Python 存根 |
 | `just check` | 检查 Python / JavaScript 语法和引擎 API 一致性，运行封装的单元测试和发布脚本的测试，并检查智能体技能与指南是否一致 |
+| `just check-published` | 检查指南中的版本和 npm dist-tag 是否与 npm 及 GitHub Releases 一致（需要联网；CI 每天也会运行） |
 | `just play-mode-check` | 用原生引擎重现 Unity 反复进入 Play Mode 的调用顺序并进行检查（需要联网） |
 | `just peer-eval` | 仅在本机内测量原生与浏览器节点之间的首次连接、消息往返和重新连接（[详情](scripts/peer-eval/README.md)，英文） |
 | `just unity-project <dir>` / `just unity-browser-peer` | 创建全新的 Unity 项目，并运行两项 Unity 检查的浏览器一侧（[详情](scripts/unity-check/README.md)，英文） |
@@ -275,6 +276,7 @@ Beta 版使用 `beta` dist-tag，稳定版使用 `latest`。批准后，可用 `
 以及如何分两步检查 Unity 集成（[Unity 步骤](skills/mistlib-examples/references/unity.md)、[浏览器步骤](skills/mistlib-examples/references/web.md)）。
 其内容遵循 COMPATIBILITY.md 和本 README，两者不一致时 `just check` 会失败。
 请将 `skills/mistlib-examples` 目录复制到智能体读取的技能目录，例如 Claude Code 的 `.claude/skills/`。
+修改本仓库本身的智能体请阅读 [AGENTS.md](AGENTS.md)。
 
 ## 信令
 

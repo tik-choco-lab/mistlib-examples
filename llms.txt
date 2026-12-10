@@ -17,3 +17,7 @@
 - [Agent skill](https://github.com/tik-choco-lab/mistlib-examples/blob/main/skills/mistlib-examples/SKILL.md): Package choice, version pinning, which sample to start from, and separate Unity checks for the first browser exchange and repeated Play Mode sessions.
 - [Python examples](https://github.com/tik-choco-lab/mistlib-examples/blob/main/examples/python/README.md): CLI and GUI clients using the native library.
 - [mistlib engine](https://github.com/tik-choco-lab/mistlib#readme): Engine features, configuration, and the WebAssembly / native builds.
+
+## Optional
+
+- [AGENTS.md](https://github.com/tik-choco-lab/mistlib-examples/blob/main/AGENTS.md): For agents changing this repository: where versions come from, `just check` and `just check-published`, and documentation rules.

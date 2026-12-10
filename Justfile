@@ -76,9 +76,13 @@ check:
     for f in wrappers/web/*.js; do node --check "$f"; done
     node scripts/check-engine-api.mjs --source
     {{py}} -m unittest discover -s wrappers/python/tests
-    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs wrappers/web/tests/*.mjs scripts/peer-eval/lib.test.mjs scripts/unity-check/*.test.mjs scripts/check-skills.test.mjs
+    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs wrappers/web/tests/*.mjs scripts/peer-eval/lib.test.mjs scripts/unity-check/*.test.mjs scripts/check-skills.test.mjs scripts/check-published.test.mjs
     bash scripts/sync-mistlib.test.sh
     @echo "OK"
+
+# ドキュメントが示すバージョンと npm の dist-tag・GitHub リリースが一致するか確かめる (ネットワークが必要)。
+check-published:
+    node scripts/check-published.mjs
 
 # Unity Editor で Play Mode を繰り返したときと同じ順序でネイティブエンジンを呼び、再参加と再接続を確かめる。
 # 公開 Nostr リレーを使うためインターネット接続が必要 (先に just fetch)。例: just play-mode-check --sessions 5

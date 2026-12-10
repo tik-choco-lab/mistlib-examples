@@ -1,0 +1,54 @@
+# Fails when the documentation names versions that npm or GitHub Releases do not
+# have, or when a dist-tag the documentation describes has moved (for example a
+# new `latest` release of @tik-choco/mistlib-web). Runs daily because a publish
+# in another repository can make these files wrong without any change here.
+
+name: Check published versions
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main, develop]
+    paths:
+      - COMPATIBILITY.md
+      - "README*.md"
+      - llms.txt
+      - Justfile
+      - scripts/engine-api.json
+      - scripts/check-published.mjs
+      - scripts/check-skills.mjs
+      - "skills/**"
+      - "wrappers/web/**"
+      - .github/workflows/check-published.yml
+  pull_request:
+    paths:
+      - COMPATIBILITY.md
+      - "README*.md"
+      - llms.txt
+      - Justfile
+      - scripts/engine-api.json
+      - scripts/check-published.mjs
+      - scripts/check-skills.mjs
+      - "skills/**"
+      - "wrappers/web/**"
+      - .github/workflows/check-published.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Skills and guides agree with the repository
+        run: node scripts/check-skills.mjs
+      - name: Documented versions are published
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-published.mjs

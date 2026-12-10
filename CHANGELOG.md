@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- New `just check-published` (`scripts/check-published.mjs`) compares the versions in
+  COMPATIBILITY.md, the READMEs, `llms.txt` and the agent skill with npm and GitHub Releases:
+  documented dist-tags, pinned install commands, the Web wrapper's "requires engine" claims and
+  the engine release assets. The **Check published versions** workflow runs it with
+  `scripts/check-skills.mjs` daily and when those files change, so a release in another
+  repository that moves `latest` or `beta` shows up without a change here. New
+  [AGENTS.md](AGENTS.md) for coding agents that change this repository.
+
 - The 5-minute tutorial and the P2P multiplayer game guide are available in English,
   Japanese and Simplified Chinese (`?lang=` or the browser language), with a language
   switcher. The tutorial, shared board and guide now link to each other and to their

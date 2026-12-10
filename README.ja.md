@@ -253,6 +253,7 @@ web のデモは各ページの import map 経由で CDN からエンジンを�
 | `just log-server` | gRPC ログ収集サーバーを起動 |
 | `just proto` | `log.proto` から Python スタブを再生成 |
 | `just check` | Python / JavaScript の構文、エンジン API の整合性、ラッパーの単体テスト、リリーススクリプトのテスト、エージェントスキルとガイドの一致 |
+| `just check-published` | ガイドに書いたバージョンと npm の dist-tag が npm と GitHub リリースに一致するか確かめる（インターネット接続が必要。CI でも毎日実行） |
 | `just play-mode-check` | Unity の Play Mode の繰り返しをネイティブエンジンで再現して確かめる（インターネット接続が必要） |
 | `just peer-eval` | ネイティブとブラウザのピア間の初回接続・メッセージ往復・再接続を、この PC の中だけで測る（[詳細](scripts/peer-eval/README.md)、英語） |
 | `just unity-project <dir>` / `just unity-browser-peer` | まっさらな Unity プロジェクトを作り、Unity の 2 つの確認のブラウザ側を実行する（[詳細](scripts/unity-check/README.md)、英語） |
@@ -310,6 +311,7 @@ beta は `beta`、stable は `latest` dist-tag を使います。
 （[Unity の手順](skills/mistlib-examples/references/unity.md)、[ブラウザの手順](skills/mistlib-examples/references/web.md)）。
 内容は COMPATIBILITY.md とこの README に従っており、食い違うと `just check` が失敗します。
 `skills/mistlib-examples` ディレクトリを、エージェントが読むスキルのディレクトリ（Claude Code なら `.claude/skills/`）にコピーしてください。
+このリポジトリ自体を変更するエージェントは [AGENTS.md](AGENTS.md) を読んでください。
 
 ## シグナリング
 

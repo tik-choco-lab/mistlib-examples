@@ -260,6 +260,7 @@ We use [just](https://github.com/casey/just). Run `just` to list the recipes.
 | `just log-server` | Start the gRPC log collection server |
 | `just proto` | Regenerate the Python stubs from `log.proto` |
 | `just check` | Check Python / JavaScript syntax, engine API consistency, wrapper unit tests, release-script tests, and that the agent skills match the guides |
+| `just check-published` | Check that the versions and npm dist-tags in the guides match npm and GitHub Releases (needs internet access; also runs daily in CI) |
 | `just play-mode-check` | Replay repeated Unity Play Mode sessions against the native engine (needs internet access) |
 | `just peer-eval` | Measure first connection, message round trips and reconnection between native and browser peers on this computer only ([details](scripts/peer-eval/README.md)) |
 | `just unity-project <dir>` / `just unity-browser-peer` | Create a clean Unity project and run the browser side of the two Unity checks ([details](scripts/unity-check/README.md)) |
@@ -319,6 +320,7 @@ two separate steps ([Unity steps](skills/mistlib-examples/references/unity.md),
 [browser steps](skills/mistlib-examples/references/web.md)). It follows COMPATIBILITY.md and this
 README; `just check` fails when they disagree. Copy the `skills/mistlib-examples` directory into
 the skills directory your agent reads, such as `.claude/skills/` for Claude Code.
+Agents that change this repository itself should read [AGENTS.md](AGENTS.md).
 
 ## Signaling
 

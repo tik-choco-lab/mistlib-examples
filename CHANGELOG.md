@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The 5-minute tutorial and the P2P multiplayer game guide are available in English,
+  Japanese and Simplified Chinese (`?lang=` or the browser language), with a language
+  switcher. The tutorial, shared board and guide now link to each other and to their
+  sources and READMEs. The Japanese and Chinese READMEs include the Unity `TutorialChat`
+  script (`just check` fails if the three copies differ), and all three READMEs summarize
+  the verified scope.
+
 - New agent skill [`skills/mistlib-examples`](skills/mistlib-examples/SKILL.md) for AI
   coding agents: which Unity package and versions to use, which sample to start from, and
   how to check a Unity integration in two separate steps (first exchange with a browser,

@@ -43,7 +43,8 @@ Run the two checks in order and report them separately. Start check 2 only after
    **Recompile After Finished Playing** or **Stop Playing And Recompile**.
 7. Enter Play Mode and, after `Connected!` in the browser, send a message from the browser.
 
-Pass when all of these appear, in this order:
+Pass when all of these appear, in this order (the browser texts are from the English page; add
+`?lang=en` before the `#` if the browser shows another language):
 
 | Where | Expected |
 | --- | --- |

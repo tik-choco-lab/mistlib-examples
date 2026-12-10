@@ -26,6 +26,15 @@ To run the same demos from a copy of this repository, see
 [Run the demos locally](#for-developers-run-the-demos-locally).
 Peers connect only when they load the same engine version. [COMPATIBILITY.md](COMPATIBILITY.md)
 lists which package versions work together and what has been verified.
+
+What has been verified: on one Linux computer (loopback relay, no STUN/TURN), the released engine 0.8.0-beta.6
+and Web wrapper 0.3.1-beta.7 made the first connection and a message round trip in 400 of 400 trials across native
+and browser (Chromium) pairs, with the first round trip in 0.52–0.76 s (median;
+[loopback evaluation](COMPATIBILITY.md#loopback-evaluation-first-connection-messages-and-reconnection)). Joining
+again with a new node id reconnected in under a second; joining again with the same node id delays messages by
+about 8 s ([Known issues](COMPATIBILITY.md#known-issues)). Two devices, real networks, the Unity Editor, Windows
+and macOS, Firefox/Safari and phones [have not been evaluated yet](COMPATIBILITY.md#not-verified-yet).
+
 Coming from MistNet? MistNet is the earlier Unity-only library. MistLib is its successor
 for browsers, native apps and Unity, so start new projects here.
 

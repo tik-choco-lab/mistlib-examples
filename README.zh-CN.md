@@ -24,6 +24,14 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 要用本仓库的副本运行同样的演示，请参阅[开发者本地运行指南](#开发者本地运行指南)。
 只有加载相同引擎版本的节点才能互相连接。可以一起使用的软件包版本和已验证的范围见 [COMPATIBILITY.md](COMPATIBILITY.md)（英文）。
+
+已验证的范围：在一台 Linux 电脑上（环回中继，无 STUN/TURN），已发布的引擎 0.8.0-beta.6 和 Web 封装 0.3.1-beta.7
+在原生与浏览器（Chromium）的各种组合中，400 次试验全部完成了首次连接和消息往返，首次往返时间（中位数）为 0.52–0.76 秒
+（[环回评估](COMPATIBILITY.md#loopback-evaluation-first-connection-messages-and-reconnection)，英文）。
+用新的节点 ID 重新加入可在 1 秒内重新连接；用相同的节点 ID 重新加入则会使消息延迟约 8 秒
+（[Known issues](COMPATIBILITY.md#known-issues)，英文）。两台设备、真实网络、Unity Editor、Windows 和 macOS、
+Firefox/Safari 以及手机[尚未评估](COMPATIBILITY.md#not-verified-yet)（英文）。
+
 如果你之前使用 MistNet：MistNet 是早期仅支持 Unity 的库。MistLib 是它的后继，支持浏览器、原生应用和 Unity，新项目请从这里开始。
 
 ## 目录结构
@@ -46,15 +54,15 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 1. 在仓库根目录运行 `python3 -m http.server 8000 --bind localhost`。
 2. 在第一个标签页中打开[文本消息教程](examples/web/tutorial/)（`http://localhost:8000/examples/web/tutorial/`）。
-   点击 **Room link**（房间链接），在第二个标签页中打开同一房间。
-3. 两个标签页都显示 `Connected!` 后，在第一个标签页的 **Message**（消息）栏中输入文字，再点击 **Send**（发送）。
-   第二个标签页收到消息后，在该标签页输入回复并点击 **Send**。
-4. 两个标签页各自发送并收到一条消息后，都会显示 `Round trip complete! You sent and received a message.`，表示消息已完成往返。
+   点击**房间链接**（Room link），在第二个标签页中打开同一房间。
+3. 两个标签页都显示“已连接！”（Connected!）后，在第一个标签页的**消息**（Message）栏中输入文字，再点击**发送**（Send）。
+   第二个标签页收到消息后，在该标签页输入回复并点击**发送**。
+4. 两个标签页各自发送并收到一条消息后，都会显示“消息往返完成！发送和接收都成功了。”（Round trip complete! You sent and received a message.）。
 
 ### 在两台设备上收发消息
 
 教程需要安全上下文。请在每台设备上用各自的仓库副本启动服务器，并使用该设备自己的 `localhost`。
-局域网地址上的普通 HTTP 连接无法提供安全上下文。在第一台设备上用 **Copy**（复制）分享 **Room link**，再在第二台设备上打开，
+局域网地址上的普通 HTTP 连接无法提供安全上下文。在第一台设备上用**复制**（Copy）分享**房间链接**（Room link），再在第二台设备上打开，
 保留 `#` 后面的部分，然后按上述步骤发送和回复消息。
 
 更多演示见 [MistLib 演示首页](examples/web/demos.zh-CN.html)。
@@ -85,7 +93,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器�
 | 房间 | `text-chat` | `text-chat` |
 
 1. **浏览器：** 在一台设备上打开[文本教程](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)，
-   点击 **Copy**（复制）。复制的链接中 `#` 后面的文字就是邀请码。
+   点击**复制**（Copy）。复制的链接中 `#` 后面的文字就是邀请码。
 2. **Unity（Unity 6 或更高版本，另一台设备）：** 在本仓库的副本中运行 `just fetch 0.8.0-beta.6`。
    在 **Package Manager** 中选择 **Install package from disk**，然后选择 `wrappers/unity/MistLib/package.json`。
 3. 为一个空 GameObject 添加 **Mist Engine** 组件。将 **Room Id** 设为 `text-chat`，
@@ -95,12 +103,46 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器�
    {"signaling":{"mode":"nostr_auto","nostr":{"relays":[],"discoveryKind":25049,"messageKind":25050,"ttlSeconds":600,"maxClockSkewSeconds":300,"inviteSalt":"mistlib-text-tutorial","inviteCode":"PASTE-CODE-HERE"}}}
    ```
 
-4. 在同一个 GameObject 上添加[英文 README](README.md#exchange-messages-between-unity-and-a-browser) 中的
-   `TutorialChat` 脚本。它会记录已连接的对等节点，并回复收到的每条消息。
+4. 在同一个 GameObject 上添加以下脚本。它会记录已连接的对等节点，并回复收到的每条消息：
+
+   ```csharp
+   using System.Text;
+   using MistLib;
+   using UnityEngine;
+
+   public class TutorialChat : MonoBehaviour
+   {
+       private const string Room = "text-chat";
+
+       private void Start() => MistEngine.I.OnRoomEvent += OnRoomEvent;
+
+       private void OnDestroy()
+       {
+           if (MistEngine.I != null) MistEngine.I.OnRoomEvent -= OnRoomEvent;
+       }
+
+       private void OnRoomEvent(uint type, string from, byte[] data, string room)
+       {
+           switch ((MistLibMessageType)type)
+           {
+               case MistLibMessageType.PeerConnected:
+                   Debug.Log($"Connected to {from}");
+                   break;
+               case MistLibMessageType.Raw:
+                   var text = Encoding.UTF8.GetString(data);
+                   Debug.Log($"Received: {text}");
+                   MistEngine.I.SendMessage(from, Encoding.UTF8.GetBytes($"Unity got: {text}"),
+                       MistEngine.DeliveryMethod.ReliableOrdered, Room);
+                   break;
+           }
+       }
+   }
+   ```
+
 5. 进入 Play 模式。Console 会显示 `MistLib 0.8.0-beta.6 initialized` 和 `Joined room: text-chat`，
-   发现浏览器后显示 `Connected to <peer-id>`。浏览器显示 `Connected!`。
+   发现浏览器后显示 `Connected to <peer-id>`。浏览器显示“已连接！”（Connected!）。
 6. 从浏览器发送一条消息。Unity 记录 `Received: …` 并回复，浏览器显示
-   `Round trip complete! You sent and received a message.`
+   “消息往返完成！发送和接收都成功了。”（Round trip complete! You sent and received a message.）
 
 如果中途停止，请确认停在哪个阶段：
 

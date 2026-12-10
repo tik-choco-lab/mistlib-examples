@@ -58,6 +58,19 @@ export const versions = text => new Set(text.match(/\b\d+\.\d+\.\d+(?:-beta\.\d+
 const tutorialConfig = markdown => codeBlocks(markdown, 'json').filter(b => b.includes('mistlib-text-tutorial'));
 const npmInstall = text => text.match(/npm i @tik-choco\/mistlib@\S+ @tik-choco\/mistlib-web@[^\s`]+/g) ?? [];
 
+/** Each README must carry the same single TutorialChat script. `docs` maps file name to text. */
+export function tutorialChatProblems(docs) {
+    const problems = [];
+    let first;
+    for (const [file, text] of Object.entries(docs)) {
+        const blocks = codeBlocks(text, 'csharp').filter(b => b.includes('class TutorialChat'));
+        if (blocks.length !== 1) { problems.push(`${file}: expected one csharp TutorialChat block`); continue; }
+        first ??= { file, block: blocks[0] };
+        if (blocks[0] !== first.block) problems.push(`${file}: TutorialChat differs from ${first.file}`);
+    }
+    return problems;
+}
+
 // Strings the Unity steps promise; each must exist in the code that produces it.
 const UNITY_OUTPUT = [
     ['initialized; joining room: ', 'wrappers/unity/MistLib/Runtime/Core/MistEngine.cs'],
@@ -136,6 +149,7 @@ export function check() {
     for (const readme of READMES) {
         if (tutorialConfig(read(readme)).length !== 1) problems.push(`${readme}: expected one Unity Config Json block`);
     }
+    problems.push(...tutorialChatProblems(Object.fromEntries(READMES.map(f => [f, read(f)]))));
     for (const [text, file] of UNITY_OUTPUT) {
         if (!read(file).includes(text)) problems.push(`${file}: no longer contains ${JSON.stringify(text)}, which the Unity steps quote`);
     }

@@ -41,7 +41,8 @@
   <p id="status" data-text="joining" role="status">Joining room…</p>
   <ul id="players" role="list" aria-label="Players" hidden></ul>
   <div id="board" tabindex="0" role="region" aria-label="Game board"></div>
-  <p><a data-text="guide" href="../p2p-multiplayer.html">P2P multiplayer game with MistLib</a></p>
+  <p><a id="guide" data-text="guide" href="../p2p-multiplayer.html">P2P multiplayer game with MistLib</a></p>
+  <p><a data-text="source" href="https://github.com/tik-choco-lab/mistlib-examples/tree/main/examples/web/game">View source on GitHub</a></p>
 </main>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -71,7 +72,7 @@ const strings = {
     qrError: 'QRコードを作成できませんでした。ルームのリンクはコピーできます。',
     soloBefore: 'まだ他のプレイヤーがいませんか？', soloLink: '新しいタブで2人目のプレイヤーを開き',
     soloAfter: '、どちらかのタブでコマを動かすと、同期を確認できます。',
-    joining: 'ルームに参加中…', players: 'プレイヤー', board: 'ゲームボード', guide: 'MistLibで作るP2Pマルチプレイヤーゲーム',
+    joining: 'ルームに参加中…', players: 'プレイヤー', board: 'ゲームボード', guide: 'MistLibで作るP2Pマルチプレイヤーゲーム', source: 'GitHubでソースを見る',
     connected: count => `接続中の相手: ${count}人`,
     waiting: '他のプレイヤーを待っています。ルームのリンクを共有して招待しましょう。',
     stillWaiting: '引き続き他のプレイヤーを待っています。友だちがすでにリンクを開いている場合、どちらかのネットワークが直接接続を遮断している可能性があります。同じWi-Fiから参加する、VPNをオフにする、職場や学校のネットワークから切り替えるなどをお試しください。新しいタブで2人目のプレイヤーを開くと、ボードの動作を確認できます。',
@@ -90,7 +91,7 @@ const strings = {
     qrError: '无法生成二维码。你仍然可以复制房间链接。',
     soloBefore: '还没有其他玩家？', soloLink: '在新标签页中打开第二个玩家',
     soloAfter: '，然后在任一标签页中移动棋子，即可看到同步效果。',
-    joining: '正在加入房间…', players: '玩家', board: '游戏棋盘', guide: '使用 MistLib 制作 P2P 多人游戏',
+    joining: '正在加入房间…', players: '玩家', board: '游戏棋盘', guide: '使用 MistLib 制作 P2P 多人游戏', source: '在 GitHub 上查看源代码',
     connected: count => `已连接 ${count} 位玩家`,
     waiting: '正在等待其他玩家。分享房间链接即可邀请好友。',
     stillWaiting: '仍在等待其他玩家。如果好友已打开链接，你或好友的网络可能阻止了直接连接。请尝试连接同一个 Wi-Fi、关闭 VPN，或切换到公司或学校以外的网络。你也可以在新标签页中打开第二个玩家，检查棋盘是否正常工作。',
@@ -104,6 +105,7 @@ const strings = {
 }[lang];
 
 document.documentElement.lang = lang;
+$('guide').href = `../p2p-multiplayer.html?lang=${lang}`;
 if (lang !== 'en') {
   for (const element of document.querySelectorAll('[data-text]')) {
     element.textContent = strings[element.dataset.text];

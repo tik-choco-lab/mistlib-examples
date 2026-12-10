@@ -11,15 +11,16 @@
 </head>
 <body>
 <main>
-  <h1>P2P multiplayer game with MistLib</h1>
-  <p>MistLib provides WebRTC peer connections for browser games. Try the <a href="game/">shared board</a> with a second browser, or view its page source for a complete build-free example.</p>
+  <nav aria-label="Language"><a data-lang="en" lang="en" href="?lang=en">English</a> · <a data-lang="ja" lang="ja" href="?lang=ja">日本語</a> · <a data-lang="zh-CN" lang="zh-CN" href="?lang=zh-CN">中文</a></nav>
+  <h1 data-text="heading">P2P multiplayer game with MistLib</h1>
+  <p data-text="intro">MistLib provides WebRTC peer connections for browser games. Try the <a data-link="game" href="game/">shared board</a> with a second browser, or view its <a href="https://github.com/tik-choco-lab/mistlib-examples/tree/main/examples/web/game">source on GitHub</a> for a complete build-free example.</p>
 
-  <h2>Install</h2>
-  <p>For an npm project, install the Web wrapper with its matching WASM engine. Serve your app over HTTPS or localhost. The shared board loads both dependencies from a CDN.</p>
+  <h2 data-text="install">Install</h2>
+  <p data-text="installText">For an npm project, install the Web wrapper with its matching WASM engine. Serve your app over HTTPS or localhost. The shared board loads both dependencies from a CDN.</p>
   <pre><code>npm i @tik-choco/mistlib@0.8.0-beta.6 @tik-choco/mistlib-web@0.3.1-beta.7</code></pre>
 
-  <h2>Join and synchronize</h2>
-  <p>Open the app and share its URL including the fragment. Each browser gets a fresh node ID. Use the same room name, invite salt and invite code on every peer. Nostr handles discovery and WebRTC carries game state.</p>
+  <h2 data-text="join">Join and synchronize</h2>
+  <p data-text="joinText">Open the app and share its URL including the fragment. Each browser gets a fresh node ID. Use the same room name, invite salt and invite code on every peer. Nostr handles discovery and WebRTC carries game state.</p>
   <pre><code>import {
   MistNode, DELIVERY_RELIABLE, EVENT_RAW,
   EVENT_PEER_CONNECTED, EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST,
@@ -71,14 +72,91 @@ async function leave() {
   await node.leaveRoomAsync(room);
   peers.clear();
 }</code></pre>
-  <p>Send a full position when a peer connects so late joiners see the current board. Send only your own position when you move. Use the sender ID as the key for remote state and remove its piece when the connection drops.</p>
+  <p data-text="syncText">Send a full position when a peer connects so late joiners see the current board. Send only your own position when you move. Use the sender ID as the key for remote state and remove its piece when the connection drops.</p>
 
-  <h2>Limits</h2>
+  <h2 data-text="limits">Limits</h2>
   <ul>
-    <li>The board is designed for two to four players. Each player sends an update to every connected peer. Keep reliable updates small and limit how often you send them.</li>
-    <li>Players control their own state. Competitive games need authoritative rules, identity checks, and validation beyond checking coordinate ranges.</li>
-    <li>The invite link grants access to whoever has it. Connections depend on signaling availability and whether WebRTC can connect across the players’ networks.</li>
+    <li data-text="limitPlayers">The board is designed for two to four players. Each player sends an update to every connected peer. Keep reliable updates small and limit how often you send them.</li>
+    <li data-text="limitTrust">Players control their own state. Competitive games need authoritative rules, identity checks, and validation beyond checking coordinate ranges.</li>
+    <li data-text="limitAccess">The invite link grants access to whoever has it. Connections depend on signaling availability and whether WebRTC can connect across the players’ networks.</li>
+    <li data-text="limitRejoin">To join again, create a new <code>MistNode</code> with a new id. With engine 0.8.0-beta.6, joining again with the same id delays the first messages by about 8 seconds (<a href="https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#known-issues">Known issues</a>).</li>
+    <li data-text="limitMeasured">Connections have been measured only on one computer (loopback). Two devices, real networks and strict NATs have not been evaluated yet, and MistLib ships no TURN server.</li>
+  </ul>
+
+  <h2 data-text="more">More</h2>
+  <ul>
+    <li><a data-link="tutorial" data-text="tutorial" href="tutorial/">5-minute tutorial</a></li>
+    <li><a data-link="game" data-text="board" href="game/">Shared board game</a></li>
+    <li><a data-text="source" href="https://github.com/tik-choco-lab/mistlib-examples/tree/main/examples/web/game">Game source on GitHub</a></li>
+    <li><a data-link="wrapper" data-text="wrapper" href="https://github.com/tik-choco-lab/mistlib-examples/blob/main/wrappers/web/README.md">Web wrapper README</a></li>
+    <li><a data-link="engine" data-text="engine" href="https://github.com/tik-choco-lab/mistlib#readme">mistlib engine API (README)</a></li>
+    <li><a data-text="verified" href="https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#loopback-evaluation-first-connection-messages-and-reconnection">Verified scope: loopback evaluation of connections, messages and reconnection</a></li>
   </ul>
 </main>
+<script type="module">
+const requestedLanguage = (new URL(location.href).searchParams.get('lang') || navigator.language).toLowerCase();
+const lang = /^ja(?:-|$)/.test(requestedLanguage) ? 'ja'
+  : /^zh(?:-|$)/.test(requestedLanguage) ? 'zh-CN' : 'en';
+const gameSource = 'https://github.com/tik-choco-lab/mistlib-examples/tree/main/examples/web/game';
+const knownIssues = 'https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#known-issues';
+// English is the static HTML above. These strings are fixed page content, so markup is allowed.
+const strings = {
+  ja: {
+    heading: 'MistLib で作る P2P マルチプレイヤーゲーム',
+    intro: `MistLib は、ブラウザゲーム向けに WebRTC のピア接続を提供します。<a data-link="game" href="game/">共有ボード</a>を 2 つ目のブラウザで試すか、<a href="${gameSource}">GitHub のソース</a>でビルド不要の完全なサンプルを確認してください。`,
+    install: 'インストール',
+    installText: 'npm プロジェクトでは、Web ラッパーと対応する WASM エンジンをインストールします。アプリは HTTPS または localhost で配信してください。共有ボードは両方の依存関係を CDN から読み込みます。',
+    join: '参加と同期',
+    joinText: 'アプリを開き、<code>#</code> 以降も含めた URL を共有します。各ブラウザは新しいノード ID を使います。すべてのピアで同じルーム名、招待ソルト、招待コードを使ってください。相手の発見は Nostr が、ゲーム状態の転送は WebRTC が受け持ちます。',
+    syncText: 'ピアが接続したら現在の位置をまるごと送り、後から参加した人にも現在の盤面が見えるようにします。移動したときは自分の位置だけを送ります。送信元 ID を相手の状態のキーにし、接続が切れたらそのコマを削除します。',
+    limits: '制限',
+    limitPlayers: 'このボードは 2～4 人向けです。各プレイヤーは接続中のすべてのピアに更新を送ります。信頼性のある配送で送る更新は小さくし、送信頻度を抑えてください。',
+    limitTrust: '各プレイヤーが自分の状態を管理します。対戦ゲームには、権威を持つルール、本人確認、座標範囲の確認以上の検証が必要です。',
+    limitAccess: '招待リンクを持っている人は誰でも参加できます。接続できるかは、シグナリングが利用できるか、プレイヤーどうしのネットワーク間で WebRTC が接続できるかに左右されます。',
+    limitRejoin: `もう一度参加するときは、新しい ID で新しい <code>MistNode</code> を作成してください。エンジン 0.8.0-beta.6 では、同じ ID で参加し直すと最初のメッセージが約 8 秒遅れます（<a href="${knownIssues}">Known issues</a>、英語）。`,
+    limitMeasured: '接続の計測は 1 台の PC の中（ループバック）でしか行っていません。2 台の端末、実際のネットワーク、厳しい NAT はまだ評価していません。また、MistLib は TURN サーバーを提供していません。',
+    more: '関連リンク', tutorial: '5 分チュートリアル', board: '共有ボードゲーム', source: 'ゲームのソース（GitHub）',
+    wrapper: 'Web ラッパーの README', engine: 'mistlib エンジンの API（README）',
+    verified: '確認済みの範囲: 接続・メッセージ・再接続のループバック評価（英語）',
+  },
+  'zh-CN': {
+    heading: '使用 MistLib 制作 P2P 多人游戏',
+    intro: `MistLib 为浏览器游戏提供 WebRTC 点对点连接。请用第二个浏览器试玩<a data-link="game" href="game/">共享棋盘</a>，或在 <a href="${gameSource}">GitHub 上查看它的源代码</a>，这是一个无需构建的完整示例。`,
+    install: '安装',
+    installText: '在 npm 项目中，请安装 Web 封装及与之匹配的 WASM 引擎。请通过 HTTPS 或 localhost 提供应用。共享棋盘从 CDN 加载这两个依赖。',
+    join: '加入与同步',
+    joinText: '打开应用，分享包括 <code>#</code> 后面部分在内的完整网址。每个浏览器都使用新的节点 ID。所有节点须使用相同的房间名、邀请盐值和邀请码。Nostr 负责发现节点，WebRTC 负责传输游戏状态。',
+    syncText: '节点连接时发送完整的当前位置，让后加入的人也能看到当前棋盘。移动时只发送自己的位置。用发送方 ID 作为远端状态的键，连接断开时移除对应的棋子。',
+    limits: '限制',
+    limitPlayers: '此棋盘面向两到四名玩家。每位玩家向所有已连接的节点发送更新。可靠传输的更新应尽量小，并限制发送频率。',
+    limitTrust: '玩家各自控制自己的状态。竞技类游戏需要权威规则、身份校验，以及超出坐标范围检查的验证。',
+    limitAccess: '任何拿到邀请链接的人都可以加入。能否连接取决于信令是否可用，以及 WebRTC 能否在玩家各自的网络之间建立连接。',
+    limitRejoin: `要重新加入，请用新的 ID 创建新的 <code>MistNode</code>。在引擎 0.8.0-beta.6 中，用相同的 ID 重新加入会使最初的消息延迟约 8 秒（<a href="${knownIssues}">Known issues</a>，英文）。`,
+    limitMeasured: '连接情况只在单台电脑内（环回）测量过。两台设备、真实网络和严格的 NAT 尚未评估，且 MistLib 不提供 TURN 服务器。',
+    more: '相关链接', tutorial: '五分钟教程', board: '共享棋盘游戏', source: '游戏源代码（GitHub）',
+    wrapper: 'Web 封装 README', engine: 'mistlib 引擎 API（README）',
+    verified: '已验证的范围：连接、消息和重新连接的环回评估（英文）',
+  },
+}[lang];
+
+document.documentElement.lang = lang;
+if (strings) {
+  document.title = strings.heading;
+  for (const element of document.querySelectorAll('[data-text]')) {
+    element.innerHTML = strings[element.dataset.text];
+  }
+}
+const engineReadme = { en: '#readme', ja: '/blob/main/README.ja.md', 'zh-CN': '/blob/main/README.zh.md' }[lang];
+const hrefs = {
+  game: `game/?lang=${lang}`,
+  tutorial: `tutorial/?lang=${lang}`,
+  wrapper: `https://github.com/tik-choco-lab/mistlib-examples/blob/main/wrappers/web/README${lang === 'en' ? '' : `.${lang}`}.md`,
+  engine: `https://github.com/tik-choco-lab/mistlib${engineReadme}`,
+};
+for (const link of document.querySelectorAll('[data-link]')) link.href = hrefs[link.dataset.link];
+for (const link of document.querySelectorAll('[data-lang]')) {
+  if (link.dataset.lang === lang) link.setAttribute('aria-current', 'page');
+}
+</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { anchors, check, codeBlocks, frontmatter, relativeLinks, slug, versions } from './check-skills.mjs';
+import { anchors, check, codeBlocks, frontmatter, relativeLinks, slug, tutorialChatProblems, versions } from './check-skills.mjs';
 
 test('frontmatter reads name and description', () => {
     assert.deepEqual(frontmatter('---\nname: a-b\ndescription: Does x.\n---\n# T\n'), { name: 'a-b', description: 'Does x.' });
@@ -20,6 +20,13 @@ test('relativeLinks skips URLs', () => {
 
 test('codeBlocks removes list indentation', () => {
     assert.deepEqual(codeBlocks('1. x\n\n   ```json\n   {"a":1}\n   ```\n', 'json'), ['{"a":1}']);
+});
+
+test('tutorialChatProblems wants one identical script per README', () => {
+    const doc = body => `\`\`\`csharp\nclass TutorialChat ${body}\n\`\`\`\n`;
+    assert.deepEqual(tutorialChatProblems({ a: doc('{}'), b: doc('{}') }), []);
+    assert.deepEqual(tutorialChatProblems({ a: doc('{}'), b: doc('{ }'), c: 'none' }),
+        ['b: TutorialChat differs from a', 'c: expected one csharp TutorialChat block']);
 });
 
 test('versions finds release and beta versions', () => {

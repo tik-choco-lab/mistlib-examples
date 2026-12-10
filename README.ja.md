@@ -10,6 +10,8 @@ Unity、Python のアプリを P2P でつなぎ、メッセージ、共有スト
 
 English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 
+訳と英語の原文が食い違う場合は README.md を正とします。
+
 ## はじめに
 
 | やりたいこと | 始める場所 |
@@ -25,6 +27,15 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 同じデモをこのリポジトリのコピーで動かすには、[開発者向けのローカル起動](#開発者向けのローカル起動)を参照してください。
 ピアどうしは同じエンジンバージョンを読み込んだときだけ接続します。組み合わせて使えるパッケージのバージョンと確認済みの範囲は
 [COMPATIBILITY.md](COMPATIBILITY.md)（英語）にまとめています。
+
+確認済みの範囲: 1 台の Linux PC（ループバックのリレー、STUN/TURN なし）で、リリース版のエンジン 0.8.0-beta.6 と
+Web ラッパー 0.3.1-beta.7 は、ネイティブとブラウザ（Chromium）の組み合わせで 400 回中 400 回、初回接続とメッセージの往復に成功し、
+最初の往復までの時間（中央値）は 0.52～0.76 秒でした
+（[ループバック評価](COMPATIBILITY.md#loopback-evaluation-first-connection-messages-and-reconnection)、英語）。
+新しいノード ID で参加し直すと 1 秒未満で再接続しましたが、同じノード ID で参加し直すとメッセージが約 8 秒遅れます
+（[Known issues](COMPATIBILITY.md#known-issues)、英語）。2 台の端末、実際のネットワーク、Unity Editor、Windows と macOS、
+Firefox / Safari、スマートフォンは[まだ評価していません](COMPATIBILITY.md#not-verified-yet)（英語）。
+
 MistNet から来た方へ: MistNet は Unity 専用の旧ライブラリです。MistLib はブラウザ、ネイティブアプリ、Unity に対応した後継なので、
 新しいプロジェクトはこちらから始めてください。
 
@@ -100,8 +111,42 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を�
    {"signaling":{"mode":"nostr_auto","nostr":{"relays":[],"discoveryKind":25049,"messageKind":25050,"ttlSeconds":600,"maxClockSkewSeconds":300,"inviteSalt":"mistlib-text-tutorial","inviteCode":"PASTE-CODE-HERE"}}}
    ```
 
-4. 同じ GameObject に [英語版 README](README.md#exchange-messages-between-unity-and-a-browser) の
-   `TutorialChat` スクリプトを追加します。接続した相手をログに出し、届いたメッセージに返信します。
+4. 同じ GameObject に次のスクリプトを追加します。接続した相手をログに出し、届いたメッセージに返信します。
+
+   ```csharp
+   using System.Text;
+   using MistLib;
+   using UnityEngine;
+
+   public class TutorialChat : MonoBehaviour
+   {
+       private const string Room = "text-chat";
+
+       private void Start() => MistEngine.I.OnRoomEvent += OnRoomEvent;
+
+       private void OnDestroy()
+       {
+           if (MistEngine.I != null) MistEngine.I.OnRoomEvent -= OnRoomEvent;
+       }
+
+       private void OnRoomEvent(uint type, string from, byte[] data, string room)
+       {
+           switch ((MistLibMessageType)type)
+           {
+               case MistLibMessageType.PeerConnected:
+                   Debug.Log($"Connected to {from}");
+                   break;
+               case MistLibMessageType.Raw:
+                   var text = Encoding.UTF8.GetString(data);
+                   Debug.Log($"Received: {text}");
+                   MistEngine.I.SendMessage(from, Encoding.UTF8.GetBytes($"Unity got: {text}"),
+                       MistEngine.DeliveryMethod.ReliableOrdered, Room);
+                   break;
+           }
+       }
+   }
+   ```
+
 5. 再生します。Console に `MistLib 0.8.0-beta.6 initialized`、`Joined room: text-chat` が表示され、
    ブラウザを発見すると `Connected to <ピア ID>` が表示されます。ブラウザには「接続しました！」と表示されます。
 6. ブラウザからメッセージを送信します。Unity が `Received: …` をログに出して返信し、ブラウザに

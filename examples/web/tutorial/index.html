@@ -9,17 +9,26 @@
   pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .demo-error { color-scheme: light; }
 </style>
-<h1>MistLib 5-minute tutorial</h1>
-<p>Open the room link in a new tab, or use Copy to share it with another device. Then send a message and reply.</p>
-<p lang="ja">ルームリンクで新しいタブを開くか、コピーして別の端末で開きます。メッセージを送って返信してみましょう。</p>
-<p><a id="invite" target="_blank" rel="noopener">Room link / ルームリンク</a> <button id="copy" disabled>Copy / コピー</button></p>
-<p id="status" role="status">Starting… / 起動中…</p>
-<form id="chat"><label>Message / メッセージ <input id="message" required></label> <button id="send" disabled>Send / 送信</button></form>
+<nav aria-label="Language"><a data-lang="en" lang="en" href="?lang=en">English</a> · <a data-lang="ja" lang="ja" href="?lang=ja">日本語</a> · <a data-lang="zh-CN" lang="zh-CN" href="?lang=zh-CN">中文</a></nav>
+<h1 data-text="heading">MistLib 5-minute tutorial</h1>
+<p data-text="intro">Open the room link in a new tab, or use Copy to share it with another device. Then send a message and reply.</p>
+<p><a id="invite" data-text="roomLink" target="_blank" rel="noopener">Room link</a> <button id="copy" data-text="copy" disabled>Copy</button></p>
+<p id="status" data-text="starting" role="status">Starting…</p>
+<form id="chat"><label><span data-text="message">Message</span> <input id="message" required></label> <button id="send" data-text="send" disabled>Send</button></form>
 <pre id="events" role="log"></pre>
 <section id="troubleshooting" tabindex="-1">
-  <h2>Troubleshooting / トラブルシューティング</h2>
-  <p>Open the tutorial over HTTPS or localhost. If the engine fails to load, check that your browser can reach the CDN. When you retry, use the same room link in both tabs.</p>
-  <p lang="ja">HTTPS または localhost でチュートリアルを開いてください。エンジンを読み込めない場合は、ブラウザーから CDN に接続できるか確認してください。再試行するときは、両方のタブで同じルームリンクを使ってください。</p>
+  <h2 data-text="troubleshooting">Troubleshooting</h2>
+  <p data-text="troubleshootingText">Open the tutorial over HTTPS or localhost. If the engine fails to load, check that your browser can reach the CDN. When you retry, use the same room link in both tabs.</p>
+</section>
+<section>
+  <h2 data-text="next">Next steps</h2>
+  <ul>
+    <li><a id="next-game" data-text="game" href="../game/?lang=en">Try the shared board game</a></li>
+    <li><a id="next-guide" data-text="guide" href="../p2p-multiplayer.html?lang=en">Build a P2P multiplayer game with MistLib</a></li>
+    <li><a data-text="source" href="https://github.com/tik-choco-lab/mistlib-examples/tree/main/examples/web/tutorial">View this tutorial’s source on GitHub</a></li>
+    <li><a id="next-demos" data-text="demos" href="../demos.html">All demos</a></li>
+    <li><a id="next-readme" data-text="readme" href="https://github.com/tik-choco-lab/mistlib-examples#readme">Repository README on GitHub</a></li>
+  </ul>
 </section>
 <script type="importmap">
 {"imports":{"@tik-choco/mistlib":"https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.6/mistlib_wasm.js"}}
@@ -30,16 +39,85 @@ import { retryButton, showDemoError } from '../shared/engine-error.js';
 const $ = id => document.getElementById(id);
 let loadingEngine = false;
 let startupFailed = false;
+const requestedLanguage = (new URL(location.href).searchParams.get('lang') || navigator.language).toLowerCase();
+const lang = /^ja(?:-|$)/.test(requestedLanguage) ? 'ja'
+  : /^zh(?:-|$)/.test(requestedLanguage) ? 'zh-CN' : 'en';
+const strings = {
+  en: {
+    copied: 'Copied', copyManually: 'Copy the link manually',
+    waiting: 'Waiting for another tab or device to connect.',
+    complete: 'Round trip complete! You sent and received a message.',
+    received: 'Message received! Send a reply from this tab.',
+    sent: 'Message sent. Send a reply from the other tab.',
+    connected: 'Connected! Send a message from either tab.',
+    engineFailed: 'Could not load the networking engine', startFailed: 'Could not start the connection',
+    troubleshooting: 'Troubleshooting', retry: 'Retry',
+  },
+  ja: {
+    title: 'MistLib 5 分チュートリアル', heading: 'MistLib 5 分チュートリアル',
+    intro: 'ルームリンクで新しいタブを開くか、コピーして別の端末で開きます。メッセージを送って返信してみましょう。',
+    roomLink: 'ルームリンク', copy: 'コピー', starting: '起動中…', message: 'メッセージ', send: '送信',
+    copied: 'コピー済み', copyManually: 'リンクを手動でコピー',
+    waiting: '別のタブまたは端末の接続を待っています。',
+    complete: 'メッセージが往復しました！送信と受信ができました。',
+    received: 'メッセージを受信しました！このタブから返信してください。',
+    sent: 'メッセージを送信しました。相手のタブから返信してください。',
+    connected: '接続しました！どちらかのタブからメッセージを送信してください。',
+    engineFailed: 'ネットワークエンジンを読み込めませんでした', startFailed: '接続を開始できませんでした',
+    troubleshooting: 'トラブルシューティング', retry: '再試行',
+    troubleshootingText: 'HTTPS または localhost でチュートリアルを開いてください。エンジンを読み込めない場合は、ブラウザーから CDN に接続できるか確認してください。再試行するときは、両方のタブで同じルームリンクを使ってください。',
+    next: '次のステップ', game: '共有ボードゲームを試す', guide: 'MistLib で P2P マルチプレイヤーゲームを作る',
+    source: 'このチュートリアルのソースを GitHub で見る', demos: 'デモ一覧', readme: 'GitHub でリポジトリの README を読む',
+  },
+  'zh-CN': {
+    title: 'MistLib 五分钟教程', heading: 'MistLib 五分钟教程',
+    intro: '通过房间链接打开一个新标签页，或复制链接在另一台设备上打开。然后发送一条消息并回复。',
+    roomLink: '房间链接', copy: '复制', starting: '正在启动…', message: '消息', send: '发送',
+    copied: '已复制', copyManually: '请手动复制链接',
+    waiting: '正在等待另一个标签页或设备连接。',
+    complete: '消息往返完成！发送和接收都成功了。',
+    received: '收到消息！请从此标签页回复。',
+    sent: '消息已发送。请从另一个标签页回复。',
+    connected: '已连接！请从任一标签页发送消息。',
+    engineFailed: '无法加载网络引擎', startFailed: '无法开始连接',
+    troubleshooting: '故障排除', retry: '重试',
+    troubleshootingText: '请通过 HTTPS 或 localhost 打开教程。如果引擎加载失败，请确认浏览器能够访问 CDN。重试时，请在两个标签页中使用同一个房间链接。',
+    next: '下一步', game: '试玩共享棋盘游戏', guide: '使用 MistLib 制作 P2P 多人游戏',
+    source: '在 GitHub 上查看本教程的源代码', demos: '全部演示', readme: '在 GitHub 上阅读仓库 README',
+  },
+}[lang];
+document.documentElement.lang = lang;
+if (lang !== 'en') {
+  document.title = strings.title;
+  for (const element of document.querySelectorAll('[data-text]')) {
+    element.textContent = strings[element.dataset.text];
+  }
+  $('next-demos').href = `../demos.${lang}.html`;
+  $('next-readme').href = `https://github.com/tik-choco-lab/mistlib-examples/blob/main/README.${lang}.md`;
+}
+$('next-game').href = `../game/?lang=${lang}`;
+$('next-guide').href = `../p2p-multiplayer.html?lang=${lang}`;
+// Switching language keeps the invite code after '#', so the room stays the same.
+function updateLanguageLinks() {
+  for (const link of document.querySelectorAll('[data-lang]')) {
+    const target = new URL(location.href);
+    target.searchParams.set('lang', link.dataset.lang);
+    link.href = target.href;
+    if (link.dataset.lang === lang) link.setAttribute('aria-current', 'page');
+  }
+}
+updateLanguageLinks();
 try {
   const url = new URL(location.href);
   const code = url.hash.slice(1) || crypto.randomUUID();
   url.hash = code;
   history.replaceState(null, '', url);
   $('invite').href = url.href;
+  updateLanguageLinks();
   $('copy').disabled = false;
   $('copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(url.href); $('copy').textContent = 'Copied / コピー済み'; }
-    catch { $('invite').focus(); $('copy').textContent = 'Copy the link manually / リンクを手動でコピー'; }
+    try { await navigator.clipboard.writeText(url.href); $('copy').textContent = strings.copied; }
+    catch { $('invite').focus(); $('copy').textContent = strings.copyManually; }
   };
   loadingEngine = true;
   const { MistNode, EVENT_PEER_CONNECTED, EVENT_PEER_DISCONNECTED, EVENT_ALL_CONNECTIONS_LOST,
@@ -51,15 +129,15 @@ try {
     const exchanges = [...peers.values()];
     let status;
     if (peers.size === 0) {
-      status = 'Waiting for another tab or device to connect. / 別のタブまたは端末の接続を待っています。';
+      status = strings.waiting;
     } else if (exchanges.some(({ sent, received }) => sent && received)) {
-      status = 'Round trip complete! You sent and received a message. / メッセージが往復しました！送信と受信ができました。';
+      status = strings.complete;
     } else if (exchanges.some(({ received }) => received)) {
-      status = 'Message received! Send a reply from this tab. / メッセージを受信しました！このタブから返信してください。';
+      status = strings.received;
     } else if (exchanges.some(({ sent }) => sent)) {
-      status = 'Message sent. Send a reply from the other tab. / メッセージを送信しました。相手のタブから返信してください。';
+      status = strings.sent;
     } else {
-      status = 'Connected! Send a message from either tab. / 接続しました！どちらかのタブからメッセージを送信してください。';
+      status = strings.connected;
     }
     if ($('status').textContent !== status) $('status').textContent = status;
   };
@@ -99,21 +177,21 @@ try {
   startupFailed = true;
   $('send').disabled = true;
   $('chat').onsubmit = event => event.preventDefault();
-  $('status').textContent = loadingEngine
-    ? 'Could not load the networking engine / ネットワークエンジンを読み込めませんでした'
-    : 'Could not start the connection / 接続を開始できませんでした';
+  $('status').textContent = loadingEngine ? strings.engineFailed : strings.startFailed;
   const summary = document.createElement('strong');
   summary.textContent = $('status').textContent;
   const detail = document.createElement('div');
   detail.textContent = error?.message ?? String(error);
   const help = document.createElement('a');
   help.href = '#troubleshooting';
-  help.textContent = 'Troubleshooting / トラブルシューティング';
+  help.textContent = strings.troubleshooting;
   help.onclick = event => {
     event.preventDefault();
     $('troubleshooting').focus();
     $('troubleshooting').scrollIntoView();
   };
-  showDemoError(summary, detail, retryButton(() => location.reload()), ' ', help);
+  const retry = retryButton(() => location.reload());
+  retry.textContent = strings.retry;
+  showDemoError(summary, detail, retry, ' ', help).lang = lang;
 }
 </script>

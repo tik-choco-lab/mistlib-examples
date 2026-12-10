@@ -17,7 +17,8 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 | 无需安装，看到两个节点互相通信 | [五分钟教程](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)：两个标签页或设备互相收发文本消息 |
 | 玩多人演示 | [共享棋盘游戏](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/)：通过房间链接邀请朋友。[全部浏览器演示](https://tik-choco-lab.github.io/mistlib-examples/)还包括 3D、媒体和连接优化 |
 | 集成到 Web 应用或游戏 | [P2P 多人游戏指南](https://tik-choco-lab.github.io/mistlib-examples/examples/web/p2p-multiplayer.html)，然后阅读 [Web 封装](wrappers/web/README.zh-CN.md)（`@tik-choco/mistlib-web`） |
-| 使用 Unity | [在 Unity 和浏览器之间收发消息](#在-unity-和浏览器之间收发消息) |
+| 使用 Unity | [在 Unity 和浏览器之间收发消息](#在-unity-和浏览器之间收发消息)，其中也说明了[该用哪个 Unity 包](#该用哪个-unity-包) |
+| 让 AI 编程智能体接入 MistLib | [`mistlib-examples` 智能体技能](#ai-编程智能体) |
 | 使用 Python | [Python 示例](examples/python/README.zh-CN.md) |
 | 直接调用引擎或查阅 API | [mistlib README](https://github.com/tik-choco-lab/mistlib/blob/main/README.zh.md) |
 
@@ -60,6 +61,18 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 ### 在 Unity 和浏览器之间收发消息
 
+#### 该用哪个 Unity 包
+
+| Unity 应用的通信对象 | 使用 |
+| --- | --- |
+| 浏览器、本仓库的演示、Python 或其他 Unity 应用。**新项目推荐** | 本仓库的 Unity 封装（`wrappers/unity`，C# API 为 `MistLib.MistEngine`，引擎 0.8.0-beta.6）。下面的步骤使用它 |
+| 仅限引擎 0.7.1 的 Unity 或原生节点，并希望通过 Git URL 安装且内置引擎 | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) 0.7.1（C# API 为 `TikChoco.MistLib.MistClient` 和 `MistRuntimeHost`）。它无法与浏览器教程连接 |
+
+两个包都名为 `com.tik-choco.mistlib`，但 C# API 不同，因此每个项目只安装其中一个。
+详情见 [COMPATIBILITY.md](COMPATIBILITY.md#which-unity-package-to-use)（英文）。
+
+#### 与浏览器教程的首次收发
+
 Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器使用引擎的公共中继列表，
 因此两端必须使用相同的中继才能发现对方。请按下表让两端使用相同的引擎版本、中继、邀请盐值、邀请码和房间。
 
@@ -97,6 +110,19 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器�
   `nostr_auto` 连上本地中继后只使用它，不会连接公共中继。
 - **发现：** 如果 30 秒内没有对等节点连接，请确认邀请盐值、邀请码和房间完全一致，且两端都加载引擎 `0.8.0-beta.6`。
   公司网络或移动网络可能需要 TURN 中继。
+
+#### 反复进入 Play Mode
+
+请与首次收发分开确认：Editor 会一直加载原生引擎，因此每次进入 Play Mode 都会重新初始化同一个引擎。
+将 **Custom Node Id** 留空，并把 **Preferences > General > Script Changes While Playing** 设为
+**Recompile After Finished Playing**。保持浏览器标签页打开，进入并退出 Play Mode 五次，每次发送一条消息。
+每次会话都应连接并完成往返，且退出 Play Mode 后 Console 中没有错误。
+使用引擎 0.8.0-beta.6 时，一直打开的标签页常常从第三次左右的会话开始不再响应；请刷新标签页后再次进入 Play Mode
+（[Known issues](COMPATIBILITY.md#known-issues)，英文）。
+
+[`scripts/unity-check`](scripts/unity-check/README.md)（英文）使用 Unity 的 Test Runner 和无头浏览器节点，从命令行运行这两项检查。
+`just unity-project` 根据本 README 中的代码创建一个全新的 Unity 项目，`just unity-browser-peer` 负责浏览器一侧。
+其中的 Unity 测试尚未在 Unity Editor 中运行过。
 
 ### 在 3D 演示中确认另一台设备收到你的操作
 
@@ -159,9 +185,11 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构�
 | `just gui` / `just cli` / `just bot` | 运行 Python 示例 |
 | `just log-server` | 启动 gRPC 日志收集服务器 |
 | `just proto` | 根据 `log.proto` 重新生成 Python 存根 |
-| `just check` | 检查 Python / JavaScript 语法和引擎 API 一致性，并运行封装的单元测试和发布脚本的测试 |
+| `just check` | 检查 Python / JavaScript 语法和引擎 API 一致性，运行封装的单元测试和发布脚本的测试，并检查智能体技能与指南是否一致 |
 | `just play-mode-check` | 用原生引擎重现 Unity 反复进入 Play Mode 的调用顺序并进行检查（需要联网） |
 | `just peer-eval` | 仅在本机内测量原生与浏览器节点之间的首次连接、消息往返和重新连接（[详情](scripts/peer-eval/README.md)，英文） |
+| `just unity-project <dir>` / `just unity-browser-peer` | 创建全新的 Unity 项目，并运行两项 Unity 检查的浏览器一侧（[详情](scripts/unity-check/README.md)，英文） |
+| `just unity-check-selftest` | 仅在本机内，用代替 Unity 的原生节点测试 Unity 检查的浏览器一侧 |
 | `just publish status\|beta\|stable [--push]` | 查看或准备 Web 封装的发布 |
 | `just clean` | 删除下载的构建产物 |
 
@@ -198,6 +226,13 @@ Beta 版使用 `beta` dist-tag，稳定版使用 `latest`。批准后，可用 `
 
 如果已更新发布版本，请合并到 `main`，或从 `main` 手动运行 **Publish web wrapper** 工作流。
 工作流会检查引擎版本和 Web 测试，然后提交待批准的软件包。
+
+## AI 编程智能体
+
+[`mistlib-examples` 智能体技能](skills/mistlib-examples/SKILL.md)（英文）告诉编程智能体该用哪个包和版本、从哪个示例开始，
+以及如何分两步检查 Unity 集成（[Unity 步骤](skills/mistlib-examples/references/unity.md)、[浏览器步骤](skills/mistlib-examples/references/web.md)）。
+其内容遵循 COMPATIBILITY.md 和本 README，两者不一致时 `just check` 会失败。
+请将 `skills/mistlib-examples` 目录复制到智能体读取的技能目录，例如 Claude Code 的 `.claude/skills/`。
 
 ## 信令
 

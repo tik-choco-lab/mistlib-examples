@@ -69,14 +69,14 @@ proto:
 
 # --- チェック ---
 
-# Python と JavaScript の構文・API チェックとリリーススクリプトのテスト。
+# Python と JavaScript の構文・API チェック、リリーススクリプトのテスト、Skills とガイドの整合チェック。
 check:
-    {{py}} -m compileall -q examples/python wrappers/python scripts/peer-eval/native_peer.py
+    {{py}} -m compileall -q examples/python wrappers/python scripts/peer-eval/native_peer.py scripts/unity-check/fake_unity.py
     {{py}} -m unittest discover -s examples/python
     for f in wrappers/web/*.js; do node --check "$f"; done
     node scripts/check-engine-api.mjs --source
     {{py}} -m unittest discover -s wrappers/python/tests
-    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs wrappers/web/tests/*.mjs scripts/peer-eval/lib.test.mjs
+    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs wrappers/web/tests/*.mjs scripts/peer-eval/lib.test.mjs scripts/unity-check/*.test.mjs scripts/check-skills.test.mjs
     bash scripts/sync-mistlib.test.sh
     @echo "OK"
 
@@ -90,6 +90,20 @@ play-mode-check *args:
 peer-eval *args:
     test -d scripts/peer-eval/node_modules || npm ci --prefix scripts/peer-eval
     node scripts/peer-eval/eval.mjs {{args}}
+
+# Unity 検証用のまっさらな Unity 6 プロジェクトを作る (空か未作成のディレクトリのみ)。例: just unity-project /tmp/x
+unity-project dir:
+    node scripts/unity-check/make-project.mjs {{quote(dir)}}
+
+# Unity 検証のブラウザ側ピア。例: just unity-browser-peer --project /tmp/x --sessions 3 --timeout 900
+unity-browser-peer *args:
+    test -d scripts/peer-eval/node_modules || npm ci --prefix scripts/peer-eval
+    node scripts/unity-check/browser-peer.mjs {{args}}
+
+# Unity なしの自己テスト。ブラウザ側ピアをネイティブエンジンの代役とループバックで試す (先に just fetch)。
+unity-check-selftest:
+    test -d scripts/peer-eval/node_modules || npm ci --prefix scripts/peer-eval
+    node scripts/unity-check/selftest.mjs
 
 # Web ラッパーの beta / stable リリース (npm 公開は CI + 2FA 承認)。例: just publish beta --push
 publish *args:

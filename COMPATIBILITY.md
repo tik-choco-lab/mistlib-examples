@@ -27,8 +27,29 @@ Things that commonly stop the first connection:
 - The mistlib-unity package (engine 0.7.1) does not meet the browser tutorial
   (engine 0.8.0-beta.6). To connect Unity to the browser demos, use the Unity wrapper in
   this repository. Both Unity packages are named `com.tik-choco.mistlib`; install only one.
+  A native spot check in mistlib-unity saw 0.7.1 and 0.8.0-beta.6 peers connect, but mixed
+  versions are not supported and that check did not include a browser.
 - Unity and Python default to a local relay (`ws://127.0.0.1:7777`), while the browser
   uses public relays. See [Exchange messages between Unity and a browser](README.md#exchange-messages-between-unity-and-a-browser).
+
+## Which Unity package to use
+
+| | Unity wrapper in this repository (**recommended**) | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) |
+| --- | --- | --- |
+| Use it when | Unity talks to browsers, the demos here, Python, or native `v0.8.0-beta.6`. The default for new Unity work | Every peer is Unity or native on engine 0.7.1, and you want a Git URL install with the engine bundled |
+| C# API | `MistLib.MistEngine` | `TikChoco.MistLib.MistClient`, `MistRuntimeHost` |
+| Package version / engine | `0.2.0` / 0.8.0-beta.6 from `just fetch 0.8.0-beta.6` | `0.7.1` / 0.7.1, bundled |
+| Install | Clone this repository, run `just fetch 0.8.0-beta.6`, then **Install package from disk** with `wrappers/unity/MistLib/package.json` | UPM Git URL, tag `v0.7.1` |
+| Meets the browser tutorial | Yes | No |
+| Checked in a Unity Editor | No | No |
+
+The two APIs are not interchangeable: code written for `MistEngine` does not compile against
+`MistClient`, and the reverse is also true. Check a Unity integration in two separate steps,
+the first message exchange with a browser and repeated Play Mode sessions in one Editor, as
+described in [Exchange messages between Unity and a browser](README.md#exchange-messages-between-unity-and-a-browser).
+The [`mistlib-examples` agent skill](skills/mistlib-examples/SKILL.md) follows this table, and
+`just check` fails when the skill's versions, links or Unity configuration disagree with this
+file or the README.
 
 ## Platforms
 
@@ -54,8 +75,13 @@ Checked on 2026-12-10 with engine 0.8.0-beta.6 on Linux x86_64.
 | Callbacks after leaving a connected room | None within 5 s after `leave_all_rooms()` returns | `just play-mode-check` |
 | Callbacks after leaving while a join is still starting | One late `RoomJoinFailed` ("join cancelled by leave"), about 1 s after `leave_all_rooms()` returns. The Unity wrapper now waits for it when Play Mode ends | `just play-mode-check` |
 
+| The browser side of the two Unity checks against a native stand-in for Unity, on a loopback relay: first exchange (1 session), then 5 repeated sessions in one process with a new browser peer per session | Pass, 4 of 4 runs | `just unity-check-selftest` |
+| Agent skill versions, links, Unity configuration and quoted log lines match COMPATIBILITY.md, the READMEs and the code | Pass | `just check` (`scripts/check-skills.mjs`) |
+
 `just play-mode-check` calls the native library in the same order as repeated Play Mode
 sessions in one Unity Editor. It needs internet access for the public relays.
+`just unity-check-selftest` replaces Unity with the Python wrapper, so it runs no C#; see
+[scripts/unity-check](scripts/unity-check/README.md).
 
 ## Loopback evaluation: first connection, messages and reconnection
 
@@ -122,10 +148,23 @@ id reconnected in 0.02 s (median of 20). After a restart with the same id, howev
 `PeerConnected` took 11 s (median of 20), because the remaining peer kept the dead
 connection until it timed out. Keep using new node ids until a release fixes both cases.
 
+**A peer that stays in a room stops answering new node ids after a few have come and gone
+(engine 0.8.0-beta.6).** Each peer answers discovery from at most two new identities at a time,
+and identities that left keep those slots for several minutes. Measured on 2026-12-10 on a
+loopback relay: a browser peer that stayed in the room answered the first two or three Unity
+sessions replayed by `fake_unity.py`, then a later session got no answer within 40–60 s (in 3 of
+3 runs). A long-lived native peer behaved the same with new processes (the fourth newcomer waited
+more than 150 s). This hits repeated Play Mode sessions against one open browser tab. Reload the
+tab (or restart the other peer) and enter Play Mode again. According to the engine's
+development notes, an unreleased change frees a slot when its connection ends; it was not
+tested here.
+
 ## Not verified yet
 
 - The Unity wrapper inside a Unity Editor. Its C# changes were reviewed but not compiled
-  here, and the Play Mode results above come from the native replay, not from Unity.
+  here, and the Play Mode results above come from the native replay, not from Unity. The
+  Unity tests in `scripts/unity-check` (first exchange and repeated Play Mode) have not been
+  compiled or run either.
 - Unity players and the native engine on Windows and macOS.
 - A Unity or Python peer connecting to the browser tutorial through the public relays. On
   the loopback relay, Python and browser peers connected in both directions.

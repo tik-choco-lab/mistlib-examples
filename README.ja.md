@@ -17,7 +17,8 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 | インストールなしで 2 つのピアの通信を見る | [5 分チュートリアル](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/): 2 つのタブまたは端末でテキストを送受信します |
 | マルチプレイヤーのデモで遊ぶ | [共有ボードゲーム](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/): ルームリンクで友達を招待します。[ブラウザデモ一覧](https://tik-choco-lab.github.io/mistlib-examples/)には 3D、メディア、接続最適化もあります |
 | Web アプリやゲームに組み込む | [P2P マルチプレイヤーゲームの手引き](https://tik-choco-lab.github.io/mistlib-examples/examples/web/p2p-multiplayer.html)、次に [Web ラッパー](wrappers/web/README.ja.md) (`@tik-choco/mistlib-web`) |
-| Unity で使う | [Unity とブラウザでメッセージをやり取りする](#unity-とブラウザでメッセージをやり取りする) |
+| Unity で使う | [Unity とブラウザでメッセージをやり取りする](#unity-とブラウザでメッセージをやり取りする)。[使う Unity パッケージの選び方](#使う-unity-パッケージの選び方)もここにあります |
+| AI コーディングエージェントに MistLib を組み込ませる | [`mistlib-examples` エージェントスキル](#ai-コーディングエージェント) |
 | Python で使う | [Python のサンプル](examples/python/README.ja.md) |
 | エンジンを直接呼ぶ、API を読む | [mistlib の README](https://github.com/tik-choco-lab/mistlib/blob/main/README.ja.md) |
 
@@ -64,6 +65,18 @@ MistNet から来た方へ: MistNet は Unity 専用の旧ライブラリです�
 
 ### Unity とブラウザでメッセージをやり取りする
 
+#### 使う Unity パッケージの選び方
+
+| Unity アプリの通信相手 | 使うもの |
+| --- | --- |
+| ブラウザ、このリポジトリのデモ、Python、ほかの Unity アプリ。**新しいプロジェクトにはこちらを推奨** | このリポジトリの Unity ラッパー（`wrappers/unity`、C# API は `MistLib.MistEngine`、エンジン 0.8.0-beta.6）。以下の手順はこれを使います |
+| エンジン 0.7.1 の Unity またはネイティブのピアだけで、エンジン同梱の Git URL インストールを使いたい | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) 0.7.1（C# API は `TikChoco.MistLib.MistClient` と `MistRuntimeHost`）。ブラウザのチュートリアルとは接続できません |
+
+どちらのパッケージも名前は `com.tik-choco.mistlib` で、C# API が異なります。1 つのプロジェクトには片方だけを入れてください。
+詳しくは [COMPATIBILITY.md](COMPATIBILITY.md#which-unity-package-to-use)（英語）を参照してください。
+
+#### ブラウザのチュートリアルとの初回のやり取り
+
 Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を使い、ブラウザはエンジンの公開リレー一覧を使います。
 そのため、両側で同じリレーを使わないと相手を発見できません。次のとおり、エンジンのバージョン、リレー、
 招待ソルト、招待コード、ルームを両側でそろえます。
@@ -102,6 +115,19 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を�
   動いている場合は止めてください。`nostr_auto` は接続できたローカルのリレーだけを使い、公開リレーに接続しません。
 - **ピア発見:** 30 秒たっても接続しない場合は、招待ソルト、招待コード、ルームが完全に一致しているか、
   両側でエンジン `0.8.0-beta.6` を読み込んでいるかを確認します。社内ネットワークやモバイル回線では TURN リレーが必要になることがあります。
+
+#### Play Mode の繰り返し
+
+初回のやり取りとは分けて確認します。Editor はネイティブエンジンを読み込んだままにするため、Play Mode に入るたびに
+同じエンジンを初期化し直します。**Custom Node Id** は空のままにし、**Preferences > General > Script Changes While Playing** を
+**Recompile After Finished Playing** にします。ブラウザのタブを開いたまま、Play Mode の開始と終了を 5 回繰り返し、
+毎回メッセージを 1 通送ります。どのセッションも接続して往復が完了し、Play Mode の終了後に Console にエラーが出なければ合格です。
+エンジン 0.8.0-beta.6 では、開いたままのタブが 3 回目前後のセッションから応答しなくなることがよくあります。
+タブを再読み込みしてから、もう一度 Play Mode に入ってください（[Known issues](COMPATIBILITY.md#known-issues)、英語）。
+
+[`scripts/unity-check`](scripts/unity-check/README.md)（英語）は、Unity の Test Runner とヘッドレスのブラウザピアで
+両方の確認をコマンドラインから実行します。`just unity-project` はこの README のコードからまっさらな Unity プロジェクトを作り、
+`just unity-browser-peer` はブラウザ側を受け持ちます。Unity 側のテストはまだ Unity Editor で実行していません。
 
 ### 3D デモで別の端末に操作が届くことを確認する
 
@@ -181,9 +207,11 @@ web のデモは各ページの import map 経由で CDN からエンジンを�
 | `just gui` / `just cli` / `just bot` | Python サンプルを起動 |
 | `just log-server` | gRPC ログ収集サーバーを起動 |
 | `just proto` | `log.proto` から Python スタブを再生成 |
-| `just check` | Python / JavaScript の構文、エンジン API の整合性、ラッパーの単体テスト、リリーススクリプトのテスト |
+| `just check` | Python / JavaScript の構文、エンジン API の整合性、ラッパーの単体テスト、リリーススクリプトのテスト、エージェントスキルとガイドの一致 |
 | `just play-mode-check` | Unity の Play Mode の繰り返しをネイティブエンジンで再現して確かめる（インターネット接続が必要） |
 | `just peer-eval` | ネイティブとブラウザのピア間の初回接続・メッセージ往復・再接続を、この PC の中だけで測る（[詳細](scripts/peer-eval/README.md)、英語） |
+| `just unity-project <dir>` / `just unity-browser-peer` | まっさらな Unity プロジェクトを作り、Unity の 2 つの確認のブラウザ側を実行する（[詳細](scripts/unity-check/README.md)、英語） |
+| `just unity-check-selftest` | Unity の確認のブラウザ側を、Unity の代わりのネイティブピアに対してこの PC の中だけで試す |
 | `just publish status\|beta\|stable [--push]` | Web ラッパーのリリース状況の確認・準備 |
 | `just clean` | 取得した成果物を削除 |
 
@@ -229,6 +257,14 @@ beta は `beta`、stable は `latest` dist-tag を使います。
 
 バージョン更新済みのリリースは、`main` にマージするか、`main` から **Publish web wrapper** を手動実行してください。
 ワークフローはエンジンのバージョン指定と Web テストを確認してから、承認待ちのパッケージを提出します。
+
+## AI コーディングエージェント
+
+[`mistlib-examples` エージェントスキル](skills/mistlib-examples/SKILL.md)（英語）は、使うパッケージとバージョン、
+出発点にするサンプル、Unity 組み込みを 2 段階に分けて確認する方法をコーディングエージェントに伝えます
+（[Unity の手順](skills/mistlib-examples/references/unity.md)、[ブラウザの手順](skills/mistlib-examples/references/web.md)）。
+内容は COMPATIBILITY.md とこの README に従っており、食い違うと `just check` が失敗します。
+`skills/mistlib-examples` ディレクトリを、エージェントが読むスキルのディレクトリ（Claude Code なら `.claude/skills/`）にコピーしてください。
 
 ## シグナリング
 

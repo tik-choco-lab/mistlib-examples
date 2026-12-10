@@ -8,6 +8,7 @@ node_modules/
 dist/
 /_site/
 scripts/peer-eval/results/
+scripts/unity-check/results/
 
 # mistlib-dev から取得した成果物 (scripts/sync-mistlib.sh)
 /.mistlib-dev/

@@ -7,6 +7,12 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 需要 mistlib 原生库 **0.8.0-beta.6**。在仓库根目录运行 `just fetch 0.8.0-beta.6`，
 即可安装 Linux x86_64、Windows x86_64 和 macOS aarch64 的插件。
 
+这是新项目推荐使用的 Unity 包，也是能与浏览器教程和演示连接的包。
+[mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity)（`TikChoco.MistLib.MistClient`，内置引擎 0.7.1）是 C# API 不同的另一个包。
+两者都名为 `com.tik-choco.mistlib`，因此每个项目只安装其中一个。参见[该用哪个 Unity 包](../../COMPATIBILITY.md#which-unity-package-to-use)（英文）。
+检查集成时，请把与浏览器的首次收发和反复进入 Play Mode 作为两个独立步骤
+（[根目录 README](../../README.zh-CN.md#在-unity-和浏览器之间收发消息)、[自动检查](../../scripts/unity-check/README.md)（英文））。
+
 引擎 0.8.0-beta.6 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
 和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) 上发布。
 安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.6。
@@ -79,6 +85,8 @@ MistEngine.I.LeaveAllRooms();     // Leave every room
 
 ## 更新日志
 
+- **未发布**（包版本仍为 0.2.0）：仅适用于引擎 0.8.0-beta.6。Play Mode 结束时离开所有房间，等待仍在进行中的加入请求的应答，
+  并在每次会话开始时重置静态状态。
 - **0.2.0**（破坏性变更）：仅适用于引擎 0.7.1；用规范表替换容易误解的回调枚举成员，
   将 `Neighbors` 修正为 4，并在主线程上处理房间生命周期和连接丢失通知。
   公开 `GetVersion()` 和 `GetBuildInfo()`。

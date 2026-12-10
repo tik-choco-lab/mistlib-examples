@@ -17,7 +17,8 @@ The engine itself (the Rust core and its native / WebAssembly builds) lives in
 | See two peers talk, with nothing to install | [5-minute tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/): two tabs or devices exchange text messages |
 | Play a multiplayer demo | [Shared board game](https://tik-choco-lab.github.io/mistlib-examples/examples/web/game/): invite friends with a room link. [All browser demos](https://tik-choco-lab.github.io/mistlib-examples/) also cover 3D, media and connection optimization |
 | Add MistLib to a web app or game | [P2P multiplayer game guide](https://tik-choco-lab.github.io/mistlib-examples/examples/web/p2p-multiplayer.html), then the [Web wrapper](wrappers/web/README.md) (`@tik-choco/mistlib-web`) |
-| Use Unity | [Exchange messages between Unity and a browser](#exchange-messages-between-unity-and-a-browser) |
+| Use Unity | [Exchange messages between Unity and a browser](#exchange-messages-between-unity-and-a-browser), which also says [which Unity package to use](#which-unity-package-to-use) |
+| Let an AI coding agent add MistLib | The [`mistlib-examples` agent skill](#ai-coding-agents) |
 | Use Python | [Python examples](examples/python/README.md) |
 | Call the engine directly or read its API | [mistlib README](https://github.com/tik-choco-lab/mistlib#readme) |
 
@@ -67,6 +68,18 @@ send and reply as above.
 See the [MistLib demo list](examples/web/demos.html) for more demos.
 
 ### Exchange messages between Unity and a browser
+
+#### Which Unity package to use
+
+| Your Unity app talks to | Use |
+| --- | --- |
+| Browsers, the demos here, Python, or other Unity apps. **Recommended for new projects** | The Unity wrapper in this repository (`wrappers/unity`, C# API `MistLib.MistEngine`, engine 0.8.0-beta.6). The steps below use it |
+| Only Unity or native peers on engine 0.7.1, with the engine bundled in a Git URL install | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) 0.7.1 (C# API `TikChoco.MistLib.MistClient` and `MistRuntimeHost`). It does not meet the browser tutorial |
+
+Both packages are named `com.tik-choco.mistlib` and have different C# APIs, so install only one
+per project. [COMPATIBILITY.md](COMPATIBILITY.md#which-unity-package-to-use) has the details.
+
+#### First exchange with the browser tutorial
 
 Unity and Python default to a local relay on `ws://127.0.0.1:7777`, while the browser
 uses the engine's public relay list, so the two sides do not meet unless both use the
@@ -143,6 +156,22 @@ If it stops partway, check the step where it stopped:
 - **Discovery:** if no peer connects within 30 seconds, check that the invite salt, invite code
   and room match exactly and that both sides load engine `0.8.0-beta.6`. Corporate or mobile
   networks may need a TURN relay.
+
+#### Repeated Play Mode sessions
+
+Check this separately from the first exchange: the Editor keeps the native engine loaded, so
+each Play Mode session initializes it again. Leave **Custom Node Id** empty, set
+**Preferences > General > Script Changes While Playing** to **Recompile After Finished Playing**,
+keep the browser tab open, and enter and exit Play Mode five times, sending one message in each
+session. Every session should connect and complete the round trip, with no errors in the Console
+after Play Mode ends. With engine 0.8.0-beta.6 a browser tab that stays open often stops answering
+from about the third session; reload the tab and enter Play Mode again
+([Known issues](COMPATIBILITY.md#known-issues)).
+
+[`scripts/unity-check`](scripts/unity-check/README.md) runs both checks from the command line
+with Unity's Test Runner and a headless browser peer: `just unity-project` creates a clean Unity
+project from this README's code, and `just unity-browser-peer` is the browser side. Its Unity
+tests have not been run in a Unity Editor yet.
 
 ### See another device receive your moves in the 3D demo
 
@@ -221,9 +250,11 @@ We use [just](https://github.com/casey/just). Run `just` to list the recipes.
 | `just gui` / `just cli` / `just bot` | Run the Python samples |
 | `just log-server` | Start the gRPC log collection server |
 | `just proto` | Regenerate the Python stubs from `log.proto` |
-| `just check` | Check Python / JavaScript syntax, engine API consistency, wrapper unit tests and release-script tests |
+| `just check` | Check Python / JavaScript syntax, engine API consistency, wrapper unit tests, release-script tests, and that the agent skills match the guides |
 | `just play-mode-check` | Replay repeated Unity Play Mode sessions against the native engine (needs internet access) |
 | `just peer-eval` | Measure first connection, message round trips and reconnection between native and browser peers on this computer only ([details](scripts/peer-eval/README.md)) |
+| `just unity-project <dir>` / `just unity-browser-peer` | Create a clean Unity project and run the browser side of the two Unity checks ([details](scripts/unity-check/README.md)) |
+| `just unity-check-selftest` | Test the browser side of the Unity checks against a native stand-in for Unity, on this computer only |
 | `just publish status\|beta\|stable [--push]` | Inspect or prepare a Web wrapper release |
 | `just clean` | Remove the fetched artifacts |
 
@@ -270,6 +301,15 @@ After approval, install a beta with `npm i @tik-choco/mistlib-web@beta`.
 If a release already includes its version bump, merge it to `main` to run
 **Publish web wrapper**, or run that workflow manually from `main`. It checks
 the engine pins and Web tests before staging the package for approval.
+
+## AI coding agents
+
+The [`mistlib-examples` agent skill](skills/mistlib-examples/SKILL.md) tells a coding agent which
+package and version to use, which sample to start from, and how to check a Unity integration in
+two separate steps ([Unity steps](skills/mistlib-examples/references/unity.md),
+[browser steps](skills/mistlib-examples/references/web.md)). It follows COMPATIBILITY.md and this
+README; `just check` fails when they disagree. Copy the `skills/mistlib-examples` directory into
+the skills directory your agent reads, such as `.claude/skills/` for Claude Code.
 
 ## Signaling
 

@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- New agent skill [`skills/mistlib-examples`](skills/mistlib-examples/SKILL.md) for AI
+  coding agents: which Unity package and versions to use, which sample to start from, and
+  how to check a Unity integration in two separate steps (first exchange with a browser,
+  then repeated Play Mode sessions). `just check` now fails when the skill's versions,
+  links, Unity configuration or quoted log lines disagree with COMPATIBILITY.md, the
+  READMEs or the code (`scripts/check-skills.mjs`).
+
+- The READMEs (English, Japanese, Chinese), the Unity wrapper READMEs and COMPATIBILITY.md
+  now say which Unity package to use: this repository's wrapper (`MistLib.MistEngine`,
+  engine 0.8.0-beta.6) is recommended; mistlib-unity (`MistClient`, engine 0.7.1) is for
+  apps whose peers all run 0.7.1. They also describe the repeated Play Mode check.
+
+- `scripts/unity-check`: `just unity-project <dir>` creates a clean Unity 6 project with
+  this repository's wrapper, the README's `TutorialChat` and Test Runner tests for the
+  first exchange and for repeated Play Mode sessions; `just unity-browser-peer` is the
+  headless browser side; `just unity-check-selftest` tests the browser side against a
+  native stand-in for Unity. The Unity tests have not been run in a Unity Editor yet.
+
+- Known issue documented: with engine 0.8.0-beta.6, a peer that stays in a room stops
+  answering new node ids after a few have come and gone, which affects repeated Play
+  Mode sessions against one open browser tab. Reload the tab to continue.
+
 - `just peer-eval` measures first connection, message round trips and reconnection
   between native (Python wrapper) and browser (Web wrapper in Chromium) peers without
   leaving the computer: a loopback Nostr relay and no STUN/TURN servers. It writes one

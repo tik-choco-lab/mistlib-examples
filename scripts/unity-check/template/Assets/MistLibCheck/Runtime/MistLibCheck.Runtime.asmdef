@@ -1,0 +1,5 @@
+{
+    "name": "MistLibCheck.Runtime",
+    "references": ["MistLib"],
+    "autoReferenced": true
+}

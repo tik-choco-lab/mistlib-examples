@@ -7,6 +7,15 @@ Place the platform library in `MistLib/Runtime/Plugins/` (see the repository set
 Requires mistlib native **0.8.0-beta.6**. Run `just fetch 0.8.0-beta.6` at the repository
 root to install the Linux x86_64, Windows x86_64 and macOS aarch64 plugins.
 
+This is the recommended Unity package for new projects and the one that meets the browser
+tutorial and demos. [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity)
+(`TikChoco.MistLib.MistClient`, engine 0.7.1 bundled) is a separate package with a different C#
+API; both are named `com.tik-choco.mistlib`, so install only one per project. See
+[Which Unity package to use](../../COMPATIBILITY.md#which-unity-package-to-use). To check an
+integration, run the first exchange with a browser and repeated Play Mode sessions as two
+separate steps ([root README](../../README.md#exchange-messages-between-unity-and-a-browser),
+[automated checks](../../scripts/unity-check/README.md)).
+
 Engine 0.8.0-beta.6 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
 and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6). See the
 [root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.6 exactly.
@@ -88,6 +97,9 @@ Use `OnRoomEvent` for room ids; room lifecycle events have empty senders.
 
 ## Changelog
 
+- **Unreleased** (package version still 0.2.0): targets engine 0.8.0-beta.6 exactly. Play Mode
+  sessions leave every room when they end, wait for a join that was still starting, and reset
+  static state at the start of each session.
 - **0.2.0** (breaking): Target engine 0.7.1 exactly; replace the misleading
   callback enum members with the canonical table, correct `Neighbors` to 4, and
   handle room lifecycle/connection-loss notifications on the main thread. Expose

@@ -103,6 +103,22 @@
   how to download it when startup fails. If the engine is present but cannot
   load, the error includes the system's explanation.
 
+## 2026-12-12 — engine 0.8.0-beta.7 (Web wrapper 0.3.1-beta.8)
+
+- Wrappers, demos, scripts and documentation target MistLib 0.8.0-beta.7, the engine MISTL
+  `develop` now builds. Use the same MistLib version on every peer. The engine API the
+  wrappers use is unchanged (45 of 45 exports), so updating needs only new version pins:
+  `npm i @tik-choco/mistlib@0.8.0-beta.7 @tik-choco/mistlib-web@0.3.1-beta.8`. The Web
+  wrapper's peer dependency requires exactly 0.8.0-beta.7. Version 0.3.1-beta.8 is on npm
+  only after a maintainer approves the staged release; until then npm's `beta` tag
+  (0.3.1-beta.7) still requires engine 0.8.0-beta.6.
+- Engine fixes in beta.7, measured here on one Linux computer with `just peer-eval` (100 of 100
+  trials passed): joining again or restarting with the same node id no longer holds messages for
+  about 8 seconds (now 0.02–0.83 s median), and a peer that stays in a room keeps answering new
+  node ids (one browser peer answered 15 of 15 replayed Unity sessions). The Known issues in
+  COMPATIBILITY.md are marked fixed. Not checked in a Unity Editor, on Windows or macOS, or over
+  real networks.
+
 ## 2026-12-03 — engine 0.8.0-beta.6 (Web wrapper 0.3.1-beta.7)
 
 - The Web wrapper and browser demos require MistLib 0.8.0-beta.6 to match

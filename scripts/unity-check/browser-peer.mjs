@@ -136,8 +136,8 @@ async function main() {
 
         for (let session = 1; session <= sessions; session += 1) {
             // --fresh-browser: a new browser peer for each Unity session after the first, so
-            // engine 0.8.0-beta.6's discovery-responder limit (COMPATIBILITY.md, Known issues)
-            // cannot hide what happens on the Unity side.
+            // a discovery-responder limit like engine 0.8.0-beta.6's (COMPATIBILITY.md, Known
+            // issues) cannot hide what happens on the Unity side.
             if (fresh && session > 1) await openPeer();
             const result = { session, ok: false, connectSec: null, replySec: null };
             results.push(result);

@@ -1,7 +1,7 @@
 // Runs browser-peer.mjs (loopback relay) against fake_unity.py: one session, then five
 // sessions in one process with a new browser peer per session (--fresh-browser). Without
-// --fresh-browser, engine 0.8.0-beta.6 often leaves the third session unanswered
-// (COMPATIBILITY.md, Known issues), which is an engine limit, not a harness failure.
+// --fresh-browser, engine 0.8.0-beta.6 often left the third session unanswered
+// (COMPATIBILITY.md, Known issues; fixed in 0.8.0-beta.7).
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';

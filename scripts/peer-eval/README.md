@@ -10,7 +10,7 @@ contacted. Results describe the libraries, not real networks.
 ## Requirements
 
 - Linux x86_64 (the native engine in `target/release`), Python 3, Node 22.
-- `just fetch 0.8.0-beta.6` at the repository root (native engine and `mistlib-wasm/pkg`).
+- `just fetch 0.8.0-beta.7` at the repository root (native engine and `mistlib-wasm/pkg`).
 - The first run installs `playwright` and `ws` into `scripts/peer-eval/node_modules`.
   If Chromium for Playwright 1.65.2 is missing, run
   `node scripts/peer-eval/node_modules/playwright/cli.js install chromium` once.

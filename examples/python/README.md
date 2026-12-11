@@ -2,9 +2,9 @@
 
 Samples using mistlib from Python.
 
-Engine 0.8.0-beta.6 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
-and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6). See the
-[root README](../../README.md) for setup and the unified event table. These clients target engine 0.8.0-beta.6 exactly.
+Engine 0.8.0-beta.7 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7). See the
+[root README](../../README.md) for setup and the unified event table. These clients target engine 0.8.0-beta.7 exactly.
 
 日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
@@ -17,7 +17,7 @@ and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6). See 
 Install the dependencies and place the engine binary (see the [root README](../../README.md)):
 
 ```sh
-just fetch 0.8.0-beta.6
+just fetch 0.8.0-beta.7
 python3 -m venv .venv && source .venv/bin/activate
 just deps
 ```
@@ -30,7 +30,7 @@ python examples/python/gui_client.py --id my-node --room demo-room
 
 Or via `just`: `just gui`, `just cli`, `just bot` (headless).
 
-The samples print the loaded engine version at startup. MistLib 0.8.0-beta.6 is required.
+The samples print the loaded engine version at startup. MistLib 0.8.0-beta.7 is required.
 
 ## CLI signaling
 
@@ -65,7 +65,7 @@ just cli --remote-relays --room metaverse-lobby --invite-salt mistlib-example-me
 
 | Option | Description |
 | --- | --- |
-| `--id` | Node ID (random when omitted). With engine 0.8.0-beta.6, restarting under the same ID delays the first messages from peers that stayed by about 8 s; see [Known issues](../../COMPATIBILITY.md#known-issues) |
+| `--id` | Node ID (random when omitted) |
 | `--room` | Room to join |
 | `--headless` | Run without a GUI (for bots) |
 | `--min-speed`, `--max-speed` | Movement speed range |
@@ -81,4 +81,4 @@ Use `node.leave_room(id)` / `node.leave_all_rooms()` in Python,
 `node.leaveRoom(id)` / `node.leaveAllRooms()` on the Web, or
 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` in Unity.
 The first operation leaves one room; the second leaves all rooms.
-All wrappers require mistlib 0.8.0-beta.6. No-argument room-leave calls are deprecated.
+All wrappers require mistlib 0.8.0-beta.7. No-argument room-leave calls are deprecated.

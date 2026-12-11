@@ -259,7 +259,7 @@ const scenarios = {
     },
 
     // Same as rejoin, but the app re-initializes with a new node id in the same
-    // process/page before joining again (the workaround for engine 0.8.0-beta.6).
+    // process/page before joining again (the workaround needed up to engine 0.8.0-beta.6).
     async 'rejoin-new-id'({ a, b, room, record, config }) {
         const leaveAt = now();
         const oldId = b.id;

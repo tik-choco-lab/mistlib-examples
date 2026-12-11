@@ -17,7 +17,7 @@
 
   <h2 data-text="install">Install</h2>
   <p data-text="installText">For an npm project, install the Web wrapper with its matching WASM engine. Serve your app over HTTPS or localhost. The shared board loads both dependencies from a CDN.</p>
-  <pre><code>npm i @tik-choco/mistlib@0.8.0-beta.6 @tik-choco/mistlib-web@0.3.1-beta.7</code></pre>
+  <pre><code>npm i @tik-choco/mistlib@0.8.0-beta.7 @tik-choco/mistlib-web@0.3.1-beta.8</code></pre>
 
   <h2 data-text="join">Join and synchronize</h2>
   <p data-text="joinText">Open the app and share its URL including the fragment. Each browser gets a fresh node ID. Use the same room name, invite salt and invite code on every peer. Nostr handles discovery and WebRTC carries game state.</p>
@@ -79,7 +79,7 @@ async function leave() {
     <li data-text="limitPlayers">The board is designed for two to four players. Each player sends an update to every connected peer. Keep reliable updates small and limit how often you send them.</li>
     <li data-text="limitTrust">Players control their own state. Competitive games need authoritative rules, identity checks, and validation beyond checking coordinate ranges.</li>
     <li data-text="limitAccess">The invite link grants access to whoever has it. Connections depend on signaling availability and whether WebRTC can connect across the players’ networks.</li>
-    <li data-text="limitRejoin">To join again, create a new <code>MistNode</code> with a new id. With engine 0.8.0-beta.6, joining again with the same id delays the first messages by about 8 seconds (<a href="https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#known-issues">Known issues</a>).</li>
+    <li data-text="limitRejoin">To join again, create a new <code>MistNode</code> with a new id.</li>
     <li data-text="limitMeasured">Connections have been measured only on one computer (loopback). Two devices, real networks and strict NATs have not been evaluated yet, and MistLib ships no TURN server.</li>
   </ul>
 
@@ -98,7 +98,6 @@ const requestedLanguage = (new URL(location.href).searchParams.get('lang') || na
 const lang = /^ja(?:-|$)/.test(requestedLanguage) ? 'ja'
   : /^zh(?:-|$)/.test(requestedLanguage) ? 'zh-CN' : 'en';
 const gameSource = 'https://github.com/tik-choco-lab/mistlib-examples/tree/main/examples/web/game';
-const knownIssues = 'https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#known-issues';
 // English is the static HTML above. These strings are fixed page content, so markup is allowed.
 const strings = {
   ja: {
@@ -113,7 +112,7 @@ const strings = {
     limitPlayers: 'このボードは 2～4 人向けです。各プレイヤーは接続中のすべてのピアに更新を送ります。信頼性のある配送で送る更新は小さくし、送信頻度を抑えてください。',
     limitTrust: '各プレイヤーが自分の状態を管理します。対戦ゲームには、権威を持つルール、本人確認、座標範囲の確認以上の検証が必要です。',
     limitAccess: '招待リンクを持っている人は誰でも参加できます。接続できるかは、シグナリングが利用できるか、プレイヤーどうしのネットワーク間で WebRTC が接続できるかに左右されます。',
-    limitRejoin: `もう一度参加するときは、新しい ID で新しい <code>MistNode</code> を作成してください。エンジン 0.8.0-beta.6 では、同じ ID で参加し直すと最初のメッセージが約 8 秒遅れます（<a href="${knownIssues}">Known issues</a>、英語）。`,
+    limitRejoin: `もう一度参加するときは、新しい ID で新しい <code>MistNode</code> を作成してください。`,
     limitMeasured: '接続の計測は 1 台の PC の中（ループバック）でしか行っていません。2 台の端末、実際のネットワーク、厳しい NAT はまだ評価していません。また、MistLib は TURN サーバーを提供していません。',
     more: '関連リンク', tutorial: '5 分チュートリアル', board: '共有ボードゲーム', source: 'ゲームのソース（GitHub）',
     wrapper: 'Web ラッパーの README', engine: 'mistlib エンジンの API（README）',
@@ -131,7 +130,7 @@ const strings = {
     limitPlayers: '此棋盘面向两到四名玩家。每位玩家向所有已连接的节点发送更新。可靠传输的更新应尽量小，并限制发送频率。',
     limitTrust: '玩家各自控制自己的状态。竞技类游戏需要权威规则、身份校验，以及超出坐标范围检查的验证。',
     limitAccess: '任何拿到邀请链接的人都可以加入。能否连接取决于信令是否可用，以及 WebRTC 能否在玩家各自的网络之间建立连接。',
-    limitRejoin: `要重新加入，请用新的 ID 创建新的 <code>MistNode</code>。在引擎 0.8.0-beta.6 中，用相同的 ID 重新加入会使最初的消息延迟约 8 秒（<a href="${knownIssues}">Known issues</a>，英文）。`,
+    limitRejoin: `要重新加入，请用新的 ID 创建新的 <code>MistNode</code>。`,
     limitMeasured: '连接情况只在单台电脑内（环回）测量过。两台设备、真实网络和严格的 NAT 尚未评估，且 MistLib 不提供 TURN 服务器。',
     more: '相关链接', tutorial: '五分钟教程', board: '共享棋盘游戏', source: '游戏源代码（GitHub）',
     wrapper: 'Web 封装 README', engine: 'mistlib 引擎 API（README）',

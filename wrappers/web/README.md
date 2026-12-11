@@ -2,17 +2,22 @@
 
 Thin browser wrapper around the [mistlib engine](https://github.com/tik-choco-lab/mistlib).
 
-Engine 0.8.0-beta.6 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
-and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6). See the
-[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.6 exactly.
+Engine 0.8.0-beta.7 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7). See the
+[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.7 exactly.
 
 日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
 ```sh
-npm i @tik-choco/mistlib@0.8.0-beta.6 @tik-choco/mistlib-web@0.3.1-beta.7
+npm i @tik-choco/mistlib@0.8.0-beta.7 @tik-choco/mistlib-web@0.3.1-beta.8
 ```
 
-Use MistLib 0.8.0-beta.6 on every peer, including peers running mistl 0.4.0-beta.1.
+Use MistLib 0.8.0-beta.7 on every peer. MISTL `develop` (commit `1ea8dbf`) builds this engine; the
+released MISTL 0.4.0-beta.1 predates it and does not.
+
+Version 0.3.1-beta.8 reaches npm after a maintainer approves the staged release. Until then, the
+npm `beta` tag is 0.3.1-beta.7, which requires engine 0.8.0-beta.6, and the command above fails.
+`npm view @tik-choco/mistlib-web@beta version peerDependencies` shows what is published.
 
 Use in a browser application:
 
@@ -42,12 +47,12 @@ the listed remote relays. `nostr` connects to all relays. Peers that cannot reac
 same local relay will not discover peers using only remote relays, so mixed configurations
 can partition discovery. The Web default relay list is empty.
 The wrapper imports the engine by package name (`@tik-choco/mistlib`), so your
-bundler or browser import map must resolve it. The engine requires version 0.8.0-beta.6.
+bundler or browser import map must resolve it. The engine requires version 0.8.0-beta.7.
 Wrapper versions are independent from engine versions.
 
 Both metadata functions initialize WASM without starting a node and return strings;
 `getBuildInfo()` returns JSON. If the loaded engine lacks these exports, update to
-`@tik-choco/mistlib 0.8.0-beta.6`. For a local import map, rerun `just fetch 0.8.0-beta.6` or
+`@tik-choco/mistlib 0.8.0-beta.7`. For a local import map, rerun `just fetch 0.8.0-beta.7` or
 `just sync` at the repository root, then reload the page.
 
 ## Delivery methods
@@ -69,7 +74,7 @@ import { DELIVERY_RELIABLE_UNORDERED } from '@tik-choco/mistlib-web';
 node.sendMessage('peer-id', 'hello', DELIVERY_RELIABLE_UNORDERED);
 ```
 
-Options pass through to the engine, including `storageTransfer`. MistLib 0.8.0-beta.6
+Options pass through to the engine, including `storageTransfer`. MistLib 0.8.0-beta.7
 supplies CP50 defaults when it is omitted.
 
 Run `node --test wrappers/web/tests/*.test.mjs` from the repository root to test
@@ -83,23 +88,23 @@ node.leaveAllRooms();     // Leave every room and release the engine
 ```
 
 `leaveAllRooms()` calls the WASM `leave_all_rooms()` export and requires mistlib
-0.8.0-beta.6. `leaveRoom(id)` calls WASM `leave_room(id)`.
+0.8.0-beta.7. `leaveRoom(id)` calls WASM `leave_room(id)`.
 The no-argument `leaveRoom()` and `leaveRoomId(id)` aliases are deprecated and
 warn; use `leaveAllRooms()` and `leaveRoom(id)` respectively.
 
 `await node.leaveRoomAsync(id)` waits for signaling and transport cleanup.
 
 To join again, create a new `MistNode` with a new node id (for example
-`crypto.randomUUID()`). With engine 0.8.0-beta.6, joining again on the same node, or
-with the same id, delays the first messages from peers that stayed by about 8 seconds
-([Known issues](https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#known-issues)).
+`crypto.randomUUID()`), as the demos do. Engine 0.8.0-beta.6 and earlier delayed the first
+messages by about 8 seconds after joining again with the same id; 0.8.0-beta.7 delivers them at once
+([measurements](https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#loopback-evaluation-first-connection-messages-and-reconnection)).
 
 ## Media audience and storage
 
 `node.setLocalTrackAudience(trackId, nodeIds)` limits a registered track to the
 listed peers. Pass `null`/`undefined` for all peers or `[]` for nobody.
 `node.setLocalTrackEncoding(trackId, { maxBitrateBps, maxFramerate, degradationPreference })`
-(mistlib 0.8.0-beta.6) caps the track's RTP senders in every joined room, including peers that
+(mistlib 0.8.0-beta.7) caps the track's RTP senders in every joined room, including peers that
 connect later. Omitted limits are cleared; an omitted `degradationPreference`
 (`maintain-framerate` / `maintain-resolution` / `balanced`) is left unchanged.
 `await setLogLevel('debug')` configures engine logging before the first node init.
@@ -109,7 +114,7 @@ Storage exports follow the engine's async API: `storage_add`, `storage_get`,
 `storage_add_pinned`, `storage_kv_set`, `storage_kv_get`, and `storage_kv_delete`.
 Pinning keeps roots out of eviction; KV data is local to the browser origin.
 
-`storage_add_owned` / `storage_add_pinned_owned` (mistlib 0.8.0-beta.6) avoid
+`storage_add_owned` / `storage_add_pinned_owned` (mistlib 0.8.0-beta.7) avoid
 copying large payloads: they transfer the `Uint8Array`'s entire backing
 `ArrayBuffer`, detaching it and every other view of it before returning, and
 reject shared, detached or non-transferable buffers instead of copying. Pass a

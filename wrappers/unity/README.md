@@ -4,7 +4,7 @@
 
 The `MistLib` package calls the native mistlib engine through P/Invoke.
 Place the platform library in `MistLib/Runtime/Plugins/` (see the repository setup).
-Requires mistlib native **0.8.0-beta.6**. Run `just fetch 0.8.0-beta.6` at the repository
+Requires mistlib native **0.8.0-beta.7**. Run `just fetch 0.8.0-beta.7` at the repository
 root to install the Linux x86_64, Windows x86_64 and macOS aarch64 plugins.
 
 This is the recommended Unity package for new projects and the one that meets the browser
@@ -16,9 +16,9 @@ integration, run the first exchange with a browser and repeated Play Mode sessio
 separate steps ([root README](../../README.md#exchange-messages-between-unity-and-a-browser),
 [automated checks](../../scripts/unity-check/README.md)).
 
-Engine 0.8.0-beta.6 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
-and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6). See the
-[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.6 exactly.
+Engine 0.8.0-beta.7 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7). See the
+[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.7 exactly.
 
 ```csharp
 Debug.Log(MistEngine.I.GetVersion());   // Loaded engine version
@@ -37,7 +37,7 @@ Both metadata methods query the required buffer size before reading UTF-8 data.
 | `Unreliable` | 2 | May drop or reorder messages (default) |
 | `ReliableUnordered` | 3 | Fully reliable, unordered |
 
-Code 3 is available in mistlib 0.8.0-beta.6. When the peer lacks the capability,
+Code 3 is available in mistlib 0.8.0-beta.7. When the peer lacks the capability,
 the engine falls back to the reliable ordered channel.
 
 ```csharp
@@ -45,13 +45,14 @@ MistEngine.I.SendMessage("peer-id", data, MistEngine.DeliveryMethod.ReliableUnor
 ```
 
 JSON configuration passes through to the engine, including `storageTransfer`.
-MistLib 0.8.0-beta.6 supplies CP50 defaults when it is omitted.
+MistLib 0.8.0-beta.7 supplies CP50 defaults when it is omitted.
 
 ## Play Mode sessions
 
 The Unity Editor keeps the native engine loaded until the Editor quits, and engine
-0.8.0-beta.6 has no shutdown or callback-unregistration function. Each Play Mode session
-therefore initializes the same engine again. Replaying that call order against the native
+has no shutdown function. Each Play Mode session therefore initializes the same engine again.
+Engine 0.8.0-beta.7 can unregister a callback by registering `NULL`, but this wrapper does not
+use that yet. Replaying that call order against the native
 engine (`just play-mode-check` at the repository root) showed that a later session joins and
 reconnects with a new node id. This has not been tested in a Unity Editor yet; see
 [COMPATIBILITY.md](../../COMPATIBILITY.md).
@@ -75,17 +76,16 @@ MistEngine.I.LeaveRoom("my-room"); // Leave only this room
 MistEngine.I.LeaveAllRooms();     // Leave every room
 ```
 
-`LeaveAllRooms()` requires mistlib native 0.8.0-beta.6 and is also used during
+`LeaveAllRooms()` requires mistlib native 0.8.0-beta.7 and is also used during
 engine destruction. `LeaveRoom(id)` binds native `leave_room_id`; `LeaveAllRooms()`
 binds `leave_all_rooms`. The wrapper never calls the native `leave_room` symbol,
 whose signature will change in 0.8. The old no-argument `LeaveRoom()` is an
 `[Obsolete]` alias forwarding to `LeaveAllRooms()`.
 
-With engine 0.8.0-beta.6, joining again under the **same node id** (`LeaveAllRooms()`
-then `JoinRoom()` in one session, or a fixed **Custom Node Id** across restarts) delays
-the first messages from peers that stayed in the room by about 8 seconds, although
-`PeerConnected` arrives at once. Leave **Custom Node Id** empty so that each session
-gets a new id. See [Known issues](../../COMPATIBILITY.md#known-issues).
+Engine 0.8.0-beta.6 and earlier delayed the first messages by about 8 seconds after joining
+again under the **same node id**. Engine 0.8.0-beta.7 delivers them at once (measured with the
+native engine and the browser, not in Unity; see [COMPATIBILITY.md](../../COMPATIBILITY.md)).
+Leaving **Custom Node Id** empty, so that each session gets a new id, is still recommended.
 
 ## Events
 
@@ -97,7 +97,7 @@ Use `OnRoomEvent` for room ids; room lifecycle events have empty senders.
 
 ## Changelog
 
-- **Unreleased** (package version still 0.2.0): targets engine 0.8.0-beta.6 exactly. Play Mode
+- **Unreleased** (package version still 0.2.0): targets engine 0.8.0-beta.7 exactly. Play Mode
   sessions leave every room when they end, wait for a join that was still starting, and reset
   static state at the start of each session.
 - **0.2.0** (breaking): Target engine 0.7.1 exactly; replace the misleading

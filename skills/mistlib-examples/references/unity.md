@@ -1,7 +1,7 @@
 # Unity: first exchange with a browser, then repeated Play Mode
 
 This is the recommended Unity path: the Unity wrapper in this repository (`wrappers/unity`,
-C# API `MistLib.MistEngine`) with engine 0.8.0-beta.6. The source for these steps is the README
+C# API `MistLib.MistEngine`) with engine 0.8.0-beta.7. The source for these steps is the README
 section [Exchange messages between Unity and a browser](../../../README.md#exchange-messages-between-unity-and-a-browser)
 and the [Unity wrapper README](../../../wrappers/unity/README.md). If they differ from this page,
 follow them and tell the user.
@@ -11,7 +11,7 @@ Run the two checks in order and report them separately. Start check 2 only after
 ## Before you start
 
 - Unity 6 (6000.0) or later on Windows x86_64, Linux x86_64 or macOS on Apple silicon.
-- A copy of mistlib-examples with `just`, `curl` and `unzip`. Run `just fetch 0.8.0-beta.6` at its
+- A copy of mistlib-examples with `just`, `curl` and `unzip`. Run `just fetch 0.8.0-beta.7` at its
   root. This places the native plug-ins in `wrappers/unity/MistLib/Runtime/Plugins/`.
 - No local Nostr relay running on either machine when the browser uses public relays.
 - Record the Unity version, the OS, and whether the browser runs on the same computer, the same
@@ -48,7 +48,7 @@ Pass when all of these appear, in this order (the browser texts are from the Eng
 
 | Where | Expected |
 | --- | --- |
-| Unity Console | `MistLib 0.8.0-beta.6 initialized; joining room: text-chat` |
+| Unity Console | `MistLib 0.8.0-beta.7 initialized; joining room: text-chat` |
 | Unity Console | `Joined room: text-chat` |
 | Unity Console | `Connected to <peer-id>` |
 | Browser | `Connected!` |
@@ -59,18 +59,18 @@ If it stops, report the last line that appeared and check:
 
 | Stopped after | Check |
 | --- | --- |
-| `DllNotFoundException` or `EntryPointNotFoundException` | Run `just fetch 0.8.0-beta.6` again; the plug-in for this OS must be in `Runtime/Plugins/` |
+| `DllNotFoundException` or `EntryPointNotFoundException` | Run `just fetch 0.8.0-beta.7` again; the plug-in for this OS must be in `Runtime/Plugins/` |
 | `the engine rejected the signaling configuration` or `MistLib was not initialized` | **Config Json** is valid JSON and the invite code is not empty |
 | `Room join failed` | The message after it, then the same as above |
-| `Joined room` but no `Connected to` within 30 seconds | Room, invite salt and invite code match exactly; `"relays": []`; no local relay; both sides report 0.8.0-beta.6. Corporate or mobile networks may need TURN |
+| `Joined room` but no `Connected to` within 30 seconds | Room, invite salt and invite code match exactly; `"relays": []`; no local relay; both sides report 0.8.0-beta.7. Corporate or mobile networks may need TURN |
 | `Connected to` but no `Received:` | The script is on the same GameObject; the browser sent after `Connected!` |
 
 Stop here if check 1 fails.
 
 ## Check 2: repeated Play Mode in one Editor
 
-The Editor keeps the native engine loaded until it quits, and engine 0.8.0-beta.6 cannot
-unregister callbacks, so each Play Mode session initializes the same loaded engine again. Check 1
+The Editor keeps the native engine loaded until it quits, and the Unity wrapper does not
+unregister its callbacks, so each Play Mode session initializes the same loaded engine again. Check 1
 does not cover this.
 
 Keep the Editor and the browser tab open and **Custom Node Id** empty. Repeat five times:
@@ -86,11 +86,10 @@ Pass when every session connects and completes the round trip, the Console shows
 exceptions after Play Mode ends, and the Editor does not crash or freeze. Report how many sessions
 passed, the first session that failed, and its last log line.
 
-If a later session does not connect within 30 seconds, the cause is usually a known limit of
-engine 0.8.0-beta.6: a browser peer that stays in the room answers only a few new node ids, and
-identities that left keep its discovery-responder slots for minutes. Reload the browser tab (the
-invite code after `#` stays the same) and enter Play Mode again. Report that session as the known
-limit, not as a pass. An exception or crash after exiting Play Mode is not this limit: record the
+If a later session does not connect within 30 seconds, first check that both sides report engine
+0.8.0-beta.7: with 0.8.0-beta.6, a browser peer that stayed in the room answered only a few new
+node ids. Then reload the browser tab (the invite code after `#` stays the same) and enter Play
+Mode again. Report that session as failed, with its last log line. An exception or crash after exiting Play Mode is not this limit: record the
 stack trace and whether domain reload was on, and restart the Editor before continuing.
 
 ## Automated variant

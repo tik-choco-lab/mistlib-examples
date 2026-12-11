@@ -1,7 +1,7 @@
 # Unity verification kit
 
 Two separate checks of the Unity wrapper (`wrappers/unity/MistLib`, engine
-0.8.0-beta.6) in a clean Unity 6 project:
+0.8.0-beta.7) in a clean Unity 6 project:
 
 | Check | Test | Unity side passes when |
 | --- | --- | --- |
@@ -10,8 +10,9 @@ Two separate checks of the Unity wrapper (`wrappers/unity/MistLib`, engine
 
 ## What has and has not been verified
 
-- **Run here (2026-12-10, Linux x86_64, engine 0.8.0-beta.6):** `just unity-check-selftest`
-  passed 4 of 4 runs. It runs the browser peer against `fake_unity.py` (Python wrapper and
+- **Run here (2026-12-12, Linux x86_64, engine 0.8.0-beta.7):** `just unity-check-selftest`
+  passed 1 of 1 run (4 of 4 runs with engine 0.8.0-beta.6 on 2026-12-10). The same harness with
+  one browser peer for 5 sessions (no `--fresh-browser`) passed 3 of 3 runs. It runs the browser peer against `fake_unity.py` (Python wrapper and
   native engine) on a loopback relay: 1 session, then 5 sessions in one process with
   `--fresh-browser`. It covers the browser peer, the generated configuration and the native
   call order of repeated Play Mode sessions. It runs no C# and has no managed domain reload.
@@ -33,7 +34,7 @@ first use; if Chromium is missing, run
 Run `just` from the repository root.
 
 ```sh
-just fetch 0.8.0-beta.6
+just fetch 0.8.0-beta.7
 just unity-project /tmp/x      # the directory must be empty or not exist
 ```
 
@@ -71,13 +72,13 @@ Unity -batchmode -nographics -projectPath /tmp/x -runTests -testPlatform EditMod
 For another session count, pass the same number as `--sessions` and as Unity's
 `MISTLIB_CHECK_SESSIONS` environment variable.
 
-With engine 0.8.0-beta.6, one browser peer that stays in the room usually stops answering
-new Unity sessions from about the third one on: identities that left keep its two
-discovery-responder slots (see [Known issues](../../COMPATIBILITY.md#known-issues)). Run the
-repeat check twice and report both:
+With engine 0.8.0-beta.6, one browser peer that stayed in the room usually stopped answering
+new Unity sessions from about the third one on, because identities that left kept its two
+discovery-responder slots. Engine 0.8.0-beta.7 fixes this (see
+[Known issues](../../COMPATIBILITY.md#known-issues)). Run the repeat check twice and report both:
 
 1. `--sessions 5` as above, one browser peer for all sessions (what a developer with an open
-   tutorial tab sees). A failure from session 3 on with `no new peer` is this known limit.
+   tutorial tab sees). With 0.8.0-beta.7 it should pass; report a failure with `no new peer`.
 2. `--sessions 5 --fresh-browser`: a new browser peer for each session after the first.
    This isolates the Unity side. It must pass.
 

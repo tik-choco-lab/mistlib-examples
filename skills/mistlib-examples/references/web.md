@@ -1,7 +1,7 @@
 # Browser: from the tutorial to the user's app
 
 The smallest working browser peer is `examples/web/tutorial/index.html` in mistlib-examples.
-It loads engine 0.8.0-beta.6 from jsDelivr through an import map and the Web wrapper from
+It loads engine 0.8.0-beta.7 from jsDelivr through an import map and the Web wrapper from
 `wrappers/web/index.js`. The [Web wrapper README](../../../wrappers/web/README.md) is the
 reference for the API; follow it when it differs from this page.
 
@@ -10,7 +10,7 @@ reference for the API; follow it when it differs from this page.
 With a bundler, install the pinned pair and import the wrapper by package name:
 
 ```sh
-npm i @tik-choco/mistlib@0.8.0-beta.6 @tik-choco/mistlib-web@0.3.1-beta.7
+npm i @tik-choco/mistlib@0.8.0-beta.7 @tik-choco/mistlib-web@0.3.1-beta.8
 ```
 
 Without a build step, copy the tutorial's import map and change the wrapper import from

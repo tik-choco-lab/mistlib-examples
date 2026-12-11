@@ -43,7 +43,7 @@ else:
     DLL_PATH = debug_path
 
 DEFAULT_NOSTR_RELAY_URL = "ws://127.0.0.1:7777"
-_REQUIRED_ENGINE_VERSION = "0.8.0-beta.6"
+_REQUIRED_ENGINE_VERSION = "0.8.0-beta.7"
 
 
 class MistLibNotFoundError(RuntimeError):

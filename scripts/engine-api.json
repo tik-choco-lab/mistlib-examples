@@ -1,5 +1,5 @@
 {
-  "engineVersion": "0.8.0-beta.6",
+  "engineVersion": "0.8.0-beta.7",
   "required": [
     "default",
     "init",

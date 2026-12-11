@@ -28,12 +28,12 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 ピアどうしは同じエンジンバージョンを読み込んだときだけ接続します。組み合わせて使えるパッケージのバージョンと確認済みの範囲は
 [COMPATIBILITY.md](COMPATIBILITY.md)（英語）にまとめています。
 
-確認済みの範囲: 1 台の Linux PC（ループバックのリレー、STUN/TURN なし）で、リリース版のエンジン 0.8.0-beta.6 と
-Web ラッパー 0.3.1-beta.7 は、ネイティブとブラウザ（Chromium）の組み合わせで 400 回中 400 回、初回接続とメッセージの往復に成功し、
-最初の往復までの時間（中央値）は 0.52～0.76 秒でした
+確認済みの範囲: 1 台の Linux PC（ループバックのリレー、STUN/TURN なし）で、リリース版のエンジン 0.8.0-beta.7 と
+このリポジトリの Web ラッパーは、ネイティブとブラウザ（Chromium）の組み合わせで 100 回中 100 回、初回接続とメッセージの往復に成功し、
+最初の往復までの時間（中央値）は 0.28～1.05 秒でした
 （[ループバック評価](COMPATIBILITY.md#loopback-evaluation-first-connection-messages-and-reconnection)、英語）。
-新しいノード ID で参加し直すと 1 秒未満で再接続しましたが、同じノード ID で参加し直すとメッセージが約 8 秒遅れます
-（[Known issues](COMPATIBILITY.md#known-issues)、英語）。2 台の端末、実際のネットワーク、Unity Editor、Windows と macOS、
+新しいノード ID でも同じノード ID でも、参加し直すと 1 秒未満で再接続しました（エンジン 0.8.0-beta.6 では、
+同じノード ID で参加し直すとメッセージが約 8 秒遅れました）。2 台の端末、実際のネットワーク、Unity Editor、Windows と macOS、
 Firefox / Safari、スマートフォンは[まだ評価していません](COMPATIBILITY.md#not-verified-yet)（英語）。
 
 MistNet から来た方へ: MistNet は Unity 専用の旧ライブラリです。MistLib はブラウザ、ネイティブアプリ、Unity に対応した後継なので、
@@ -80,7 +80,7 @@ MistNet から来た方へ: MistNet は Unity 専用の旧ライブラリです�
 
 | Unity アプリの通信相手 | 使うもの |
 | --- | --- |
-| ブラウザ、このリポジトリのデモ、Python、ほかの Unity アプリ。**新しいプロジェクトにはこちらを推奨** | このリポジトリの Unity ラッパー（`wrappers/unity`、C# API は `MistLib.MistEngine`、エンジン 0.8.0-beta.6）。以下の手順はこれを使います |
+| ブラウザ、このリポジトリのデモ、Python、ほかの Unity アプリ。**新しいプロジェクトにはこちらを推奨** | このリポジトリの Unity ラッパー（`wrappers/unity`、C# API は `MistLib.MistEngine`、エンジン 0.8.0-beta.7）。以下の手順はこれを使います |
 | エンジン 0.7.1 の Unity またはネイティブのピアだけで、エンジン同梱の Git URL インストールを使いたい | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) 0.7.1（C# API は `TikChoco.MistLib.MistClient` と `MistRuntimeHost`）。ブラウザのチュートリアルとは接続できません |
 
 どちらのパッケージも名前は `com.tik-choco.mistlib` で、C# API が異なります。1 つのプロジェクトには片方だけを入れてください。
@@ -94,7 +94,7 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を�
 
 | 設定 | ブラウザ（テキストチュートリアル） | Unity |
 | --- | --- | --- |
-| エンジン | `0.8.0-beta.6`（CDN） | `0.8.0-beta.6`（`just fetch 0.8.0-beta.6`） |
+| エンジン | `0.8.0-beta.7`（CDN） | `0.8.0-beta.7`（`just fetch 0.8.0-beta.7`） |
 | リレー | エンジンの公開リレー一覧 | `"relays": []`（同じ一覧） |
 | 招待ソルト | `mistlib-text-tutorial` | `mistlib-text-tutorial` |
 | 招待コード | ルームリンクの `#` 以降 | 同じ値 |
@@ -102,7 +102,7 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を�
 
 1. **ブラウザ:** 1 台目の端末で[テキストチュートリアル](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)を開き、
    **コピー**を押します。コピーしたリンクの `#` 以降が招待コードです。
-2. **Unity（Unity 6 以降、別の端末）:** このリポジトリのコピーで `just fetch 0.8.0-beta.6` を実行します。
+2. **Unity（Unity 6 以降、別の端末）:** このリポジトリのコピーで `just fetch 0.8.0-beta.7` を実行します。
    **Package Manager** で **Install package from disk** を選び、`wrappers/unity/MistLib/package.json` を選択します。
 3. 空の GameObject に **Mist Engine** コンポーネントを追加します。**Room Id** を `text-chat` にし、
    **Config Json** に次の内容を貼り付けて、`PASTE-CODE-HERE` を招待コードに置き換えます。
@@ -147,7 +147,7 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を�
    }
    ```
 
-5. 再生します。Console に `MistLib 0.8.0-beta.6 initialized`、`Joined room: text-chat` が表示され、
+5. 再生します。Console に `MistLib 0.8.0-beta.7 initialized`、`Joined room: text-chat` が表示され、
    ブラウザを発見すると `Connected to <ピア ID>` が表示されます。ブラウザには「接続しました！」と表示されます。
 6. ブラウザからメッセージを送信します。Unity が `Received: …` をログに出して返信し、ブラウザに
    「メッセージが往復しました！送信と受信ができました。」と表示されます。
@@ -159,7 +159,7 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を�
 - **リレー:** Unity ではローカルのリレーではなく `"relays": []` を使います。どちらかの端末でローカルの Nostr リレーが
   動いている場合は止めてください。`nostr_auto` は接続できたローカルのリレーだけを使い、公開リレーに接続しません。
 - **ピア発見:** 30 秒たっても接続しない場合は、招待ソルト、招待コード、ルームが完全に一致しているか、
-  両側でエンジン `0.8.0-beta.6` を読み込んでいるかを確認します。社内ネットワークやモバイル回線では TURN リレーが必要になることがあります。
+  両側でエンジン `0.8.0-beta.7` を読み込んでいるかを確認します。社内ネットワークやモバイル回線では TURN リレーが必要になることがあります。
 
 #### Play Mode の繰り返し
 
@@ -167,8 +167,10 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を�
 同じエンジンを初期化し直します。**Custom Node Id** は空のままにし、**Preferences > General > Script Changes While Playing** を
 **Recompile After Finished Playing** にします。ブラウザのタブを開いたまま、Play Mode の開始と終了を 5 回繰り返し、
 毎回メッセージを 1 通送ります。どのセッションも接続して往復が完了し、Play Mode の終了後に Console にエラーが出なければ合格です。
-エンジン 0.8.0-beta.6 では、開いたままのタブが 3 回目前後のセッションから応答しなくなることがよくあります。
-タブを再読み込みしてから、もう一度 Play Mode に入ってください（[Known issues](COMPATIBILITY.md#known-issues)、英語）。
+エンジン 0.8.0-beta.6 では、開いたままのタブが 3 回目前後のセッションから応答しなくなることがよくありました。
+エンジン 0.8.0-beta.7 ではこれが直り、Unity を使わない再現では 1 つのタブが 15 回中 15 回のセッションに応答しました
+（[Known issues](COMPATIBILITY.md#known-issues)、英語）。それでも接続しないセッションがあれば、タブを再読み込みしてから
+もう一度 Play Mode に入ってください。
 
 [`scripts/unity-check`](scripts/unity-check/README.md)（英語）は、Unity の Test Runner とヘッドレスのブラウザピアで
 両方の確認をコマンドラインから実行します。`just unity-project` はこの README のコードからまっさらな Unity プロジェクトを作り、
@@ -200,9 +202,9 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を�
   [各リリース](https://github.com/tik-choco-lab/mistlib/releases/latest) の
   `mistlib-native-<platform>-<version>.zip`。
 
-すべてのラッパーは **MistLib 0.8.0-beta.6 のみ**を対象にします。ネイティブと WASM の成果物は
-[v0.8.0-beta.6 リリース](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6) に添付されており、
-エンジンは npm で `@tik-choco/mistlib@0.8.0-beta.6` として公開されています。
+すべてのラッパーは **MistLib 0.8.0-beta.7 のみ**を対象にします。ネイティブと WASM の成果物は
+[v0.8.0-beta.7 リリース](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7) に添付されており、
+エンジンは npm で `@tik-choco/mistlib@0.8.0-beta.7` として公開されています。
 
 前提条件
 
@@ -212,7 +214,7 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を�
 - GitHub アカウントなしで公開リリースを取得するには `curl` が必要です。ログイン済みの GitHub CLI (`gh`) も使えますが、任意です。
 
 ```sh
-just fetch 0.8.0-beta.6        # または ./scripts/sync-mistlib.sh --release 0.8.0-beta.6
+just fetch 0.8.0-beta.7        # または ./scripts/sync-mistlib.sh --release 0.8.0-beta.7
 ```
 
 WASM と Linux x86_64 / Windows x86_64 / macOS aarch64 のネイティブライブラリを
@@ -244,7 +246,7 @@ web のデモは各ページの import map 経由で CDN からエンジンを�
 
 | コマンド | 内容 |
 | --- | --- |
-| `just fetch 0.8.0-beta.6` | リリース成果物を取得して配置 (Rust ビルド不要) |
+| `just fetch 0.8.0-beta.7` | リリース成果物を取得して配置 (Rust ビルド不要) |
 | `just sync` | エンジンをビルドして成果物を配置 |
 | `just sync-fast` | ビルドを省略してコピーのみ |
 | `just serve` | Web サンプル用の HTTP サーバーを起動 |
@@ -344,14 +346,14 @@ new MistNode(id, { signaling: { mode: "nostr_auto", nostr: {
 | 2 | Unreliable | 欠落・順序入れ替わりの可能性あり（既定） |
 | 3 | ReliableUnordered | 完全な信頼性、順序保証なし |
 
-コード 3 は mistlib 0.8.0-beta.6 で利用できます。相手が未対応の場合、エンジンは
+コード 3 は mistlib 0.8.0-beta.7 で利用できます。相手が未対応の場合、エンジンは
 信頼性と順序を保証するチャネルへフォールバックします。コード 0〜2 は変更ありません。
 
 Python と Web は `DELIVERY_RELIABLE` (0)、`DELIVERY_UNRELIABLE_ORDERED` (1)、
 `DELIVERY_UNRELIABLE` (2)、`DELIVERY_RELIABLE_UNORDERED` (3) を公開します。
 Unity は上表の方式名を `MistEngine.DeliveryMethod` で公開します。
 
-mistlib 0.8.0-beta.6 は `storageTransfer` の CP50 既定値も提供します。ラッパーは設定を
+mistlib 0.8.0-beta.7 は `storageTransfer` の CP50 既定値も提供します。ラッパーは設定を
 そのまま渡すため、既定値の指定は不要です。flat FFI JSON のキーは `storageTransfer`
 です（エンジンの完全な設定では `storage.transfer`）。
 
@@ -372,8 +374,8 @@ Web は非同期の `getVersion()` / `getBuildInfo()`、Unity は
 `MistEngine.I.GetVersion()` / `GetBuildInfo()` を公開します。ビルド情報は JSON 文字列です。
 ラッパーのパッケージバージョンとは別に、読み込まれたエンジンを確認できます。
 
-Web でバージョンの export が見つからない場合は `@tik-choco/mistlib` を 0.8.0-beta.6に
-更新してください。ローカルの import map を使う場合は `just fetch 0.8.0-beta.6` または
+Web でバージョンの export が見つからない場合は `@tik-choco/mistlib` を 0.8.0-beta.7に
+更新してください。ローカルの import map を使う場合は `just fetch 0.8.0-beta.7` または
 `just sync` を再実行してページを再読み込みしてください。古い `mistlib-wasm/pkg` には
 7 月の 0.1.0 ビルドが残っていることがあります。
 
@@ -415,7 +417,7 @@ Python の `EVENT_JOIN` / `EVENT_LEAVE` は `EVENT_PEER_CONNECTED` /
 ルーム退出メソッドの非推奨 alias は、この変更に不要な破壊を避けるため維持します。
 
 `node scripts/check-engine-api.mjs --source` でバイナリ取得なしの検証ができます。
-公開後に `node scripts/check-engine-api.mjs 0.8.0-beta.6` で配布エンジンの export と enum を検証します。
+公開後に `node scripts/check-engine-api.mjs 0.8.0-beta.7` で配布エンジンの export と enum を検証します。
 自動更新も `scripts/engine-api.json` の指定バージョンだけを使います。
 変更履歴は [CHANGELOG.md](CHANGELOG.md) を参照してください。
 
@@ -425,7 +427,7 @@ Python は `node.leave_room(id)` / `node.leave_all_rooms()`、Web は
 `node.leaveRoom(id)` / `node.leaveAllRooms()`、Unity は
 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` を使います。
 前者は指定ルームのみ、後者は全ルームを退出します。
-すべてのラッパーには mistlib 0.8.0-beta.6 が必要です。
+すべてのラッパーには mistlib 0.8.0-beta.7 が必要です。
 引数なしのルーム退出呼び出しは非推奨です。
 
 ## ライセンス

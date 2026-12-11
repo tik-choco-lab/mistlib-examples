@@ -25,11 +25,10 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 要用本仓库的副本运行同样的演示，请参阅[开发者本地运行指南](#开发者本地运行指南)。
 只有加载相同引擎版本的节点才能互相连接。可以一起使用的软件包版本和已验证的范围见 [COMPATIBILITY.md](COMPATIBILITY.md)（英文）。
 
-已验证的范围：在一台 Linux 电脑上（环回中继，无 STUN/TURN），已发布的引擎 0.8.0-beta.6 和 Web 封装 0.3.1-beta.7
-在原生与浏览器（Chromium）的各种组合中，400 次试验全部完成了首次连接和消息往返，首次往返时间（中位数）为 0.52–0.76 秒
+已验证的范围：在一台 Linux 电脑上（环回中继，无 STUN/TURN），已发布的引擎 0.8.0-beta.7 和本仓库的 Web 封装
+在原生与浏览器（Chromium）的各种组合中，100 次试验全部完成了首次连接和消息往返，首次往返时间（中位数）为 0.28–1.05 秒
 （[环回评估](COMPATIBILITY.md#loopback-evaluation-first-connection-messages-and-reconnection)，英文）。
-用新的节点 ID 重新加入可在 1 秒内重新连接；用相同的节点 ID 重新加入则会使消息延迟约 8 秒
-（[Known issues](COMPATIBILITY.md#known-issues)，英文）。两台设备、真实网络、Unity Editor、Windows 和 macOS、
+无论使用新的还是相同的节点 ID，重新加入都能在 1 秒内重新连接（引擎 0.8.0-beta.6 中，用相同的节点 ID 重新加入会使消息延迟约 8 秒）。两台设备、真实网络、Unity Editor、Windows 和 macOS、
 Firefox/Safari 以及手机[尚未评估](COMPATIBILITY.md#not-verified-yet)（英文）。
 
 如果你之前使用 MistNet：MistNet 是早期仅支持 Unity 的库。MistLib 是它的后继，支持浏览器、原生应用和 Unity，新项目请从这里开始。
@@ -73,7 +72,7 @@ Firefox/Safari 以及手机[尚未评估](COMPATIBILITY.md#not-verified-yet)（�
 
 | Unity 应用的通信对象 | 使用 |
 | --- | --- |
-| 浏览器、本仓库的演示、Python 或其他 Unity 应用。**新项目推荐** | 本仓库的 Unity 封装（`wrappers/unity`，C# API 为 `MistLib.MistEngine`，引擎 0.8.0-beta.6）。下面的步骤使用它 |
+| 浏览器、本仓库的演示、Python 或其他 Unity 应用。**新项目推荐** | 本仓库的 Unity 封装（`wrappers/unity`，C# API 为 `MistLib.MistEngine`，引擎 0.8.0-beta.7）。下面的步骤使用它 |
 | 仅限引擎 0.7.1 的 Unity 或原生节点，并希望通过 Git URL 安装且内置引擎 | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) 0.7.1（C# API 为 `TikChoco.MistLib.MistClient` 和 `MistRuntimeHost`）。它无法与浏览器教程连接 |
 
 两个包都名为 `com.tik-choco.mistlib`，但 C# API 不同，因此每个项目只安装其中一个。
@@ -86,7 +85,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器�
 
 | 设置 | 浏览器（文本教程） | Unity |
 | --- | --- | --- |
-| 引擎 | `0.8.0-beta.6`（CDN） | `0.8.0-beta.6`（`just fetch 0.8.0-beta.6`） |
+| 引擎 | `0.8.0-beta.7`（CDN） | `0.8.0-beta.7`（`just fetch 0.8.0-beta.7`） |
 | 中继 | 引擎的公共中继列表 | `"relays": []`（同一列表） |
 | 邀请盐值 | `mistlib-text-tutorial` | `mistlib-text-tutorial` |
 | 邀请码 | 房间链接中 `#` 后面的部分 | 相同的值 |
@@ -94,7 +93,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器�
 
 1. **浏览器：** 在一台设备上打开[文本教程](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)，
    点击**复制**（Copy）。复制的链接中 `#` 后面的文字就是邀请码。
-2. **Unity（Unity 6 或更高版本，另一台设备）：** 在本仓库的副本中运行 `just fetch 0.8.0-beta.6`。
+2. **Unity（Unity 6 或更高版本，另一台设备）：** 在本仓库的副本中运行 `just fetch 0.8.0-beta.7`。
    在 **Package Manager** 中选择 **Install package from disk**，然后选择 `wrappers/unity/MistLib/package.json`。
 3. 为一个空 GameObject 添加 **Mist Engine** 组件。将 **Room Id** 设为 `text-chat`，
    把以下内容粘贴到 **Config Json**，并将 `PASTE-CODE-HERE` 替换为邀请码：
@@ -139,7 +138,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器�
    }
    ```
 
-5. 进入 Play 模式。Console 会显示 `MistLib 0.8.0-beta.6 initialized` 和 `Joined room: text-chat`，
+5. 进入 Play 模式。Console 会显示 `MistLib 0.8.0-beta.7 initialized` 和 `Joined room: text-chat`，
    发现浏览器后显示 `Connected to <peer-id>`。浏览器显示“已连接！”（Connected!）。
 6. 从浏览器发送一条消息。Unity 记录 `Received: …` 并回复，浏览器显示
    “消息往返完成！发送和接收都成功了。”（Round trip complete! You sent and received a message.）
@@ -150,7 +149,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器�
   请确认 **Config Json** 是有效的 JSON，且邀请码不为空。
 - **中继：** Unity 必须使用 `"relays": []`，而不是本地中继。如果任一设备运行着本地 Nostr 中继，请将其停止；
   `nostr_auto` 连上本地中继后只使用它，不会连接公共中继。
-- **发现：** 如果 30 秒内没有对等节点连接，请确认邀请盐值、邀请码和房间完全一致，且两端都加载引擎 `0.8.0-beta.6`。
+- **发现：** 如果 30 秒内没有对等节点连接，请确认邀请盐值、邀请码和房间完全一致，且两端都加载引擎 `0.8.0-beta.7`。
   公司网络或移动网络可能需要 TURN 中继。
 
 #### 反复进入 Play Mode
@@ -159,8 +158,9 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器�
 将 **Custom Node Id** 留空，并把 **Preferences > General > Script Changes While Playing** 设为
 **Recompile After Finished Playing**。保持浏览器标签页打开，进入并退出 Play Mode 五次，每次发送一条消息。
 每次会话都应连接并完成往返，且退出 Play Mode 后 Console 中没有错误。
-使用引擎 0.8.0-beta.6 时，一直打开的标签页常常从第三次左右的会话开始不再响应；请刷新标签页后再次进入 Play Mode
-（[Known issues](COMPATIBILITY.md#known-issues)，英文）。
+使用引擎 0.8.0-beta.6 时，一直打开的标签页常常从第三次左右的会话开始不再响应。引擎 0.8.0-beta.7 已修复此问题；
+在不使用 Unity 的重现中，一个标签页响应了 15 次会话中的全部 15 次（[Known issues](COMPATIBILITY.md#known-issues)，英文）。
+如果仍有会话无法连接，请刷新标签页后再次进入 Play Mode。
 
 [`scripts/unity-check`](scripts/unity-check/README.md)（英文）使用 Unity 的 Test Runner 和无头浏览器节点，从命令行运行这两项检查。
 `just unity-project` 根据本 README 中的代码创建一个全新的 Unity 项目，`just unity-browser-peer` 负责浏览器一侧。
@@ -183,7 +183,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器�
 - **Web**：WebAssembly 构建产物以 [`@tik-choco/mistlib`](https://www.npmjs.com/package/@tik-choco/mistlib) 的名称发布到 npm。
 - **Python / Unity**：[每个发行版](https://github.com/tik-choco-lab/mistlib/releases/latest)都提供原生库，文件名为 `mistlib-native-<platform>-<version>.zip`。
 
-所有封装均要求使用 **MistLib 0.8.0-beta.6**。原生和 WASM 构建产物随 [v0.8.0-beta.6 发行版](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)提供，引擎已在 npm 上以 `@tik-choco/mistlib@0.8.0-beta.6` 的名称发布。
+所有封装均要求使用 **MistLib 0.8.0-beta.7**。原生和 WASM 构建产物随 [v0.8.0-beta.7 发行版](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)提供，引擎已在 npm 上以 `@tik-choco/mistlib@0.8.0-beta.7` 的名称发布。
 
 前提条件
 
@@ -192,7 +192,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器�
 - 无需 GitHub 账号即可用 `curl` 下载公开发行版。也可使用已登录的 GitHub CLI（`gh`）。
 
 ```sh
-just fetch 0.8.0-beta.6        # 或 ./scripts/sync-mistlib.sh --release 0.8.0-beta.6
+just fetch 0.8.0-beta.7        # 或 ./scripts/sync-mistlib.sh --release 0.8.0-beta.7
 ```
 
 这会将 WASM 和 Linux x86_64、Windows x86_64、macOS aarch64 的原生库安装到下表所列的路径。若要从引擎源码构建，请运行：
@@ -219,7 +219,7 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构�
 
 | 命令 | 说明 |
 | --- | --- |
-| `just fetch 0.8.0-beta.6` | 下载发行版构建产物并放到指定路径（无需编译 Rust） |
+| `just fetch 0.8.0-beta.7` | 下载发行版构建产物并放到指定路径（无需编译 Rust） |
 | `just sync` | 构建引擎并将产物放到指定路径 |
 | `just sync-fast` | 跳过构建，仅复制已有产物 |
 | `just serve` | 为 Web 示例启动 HTTP 服务器 |
@@ -307,7 +307,7 @@ new MistNode(id, { signaling: { mode: "nostr_auto", nostr: {
 Python 和 Web 导出 `DELIVERY_RELIABLE`（0）、`DELIVERY_UNRELIABLE_ORDERED`（1）、`DELIVERY_UNRELIABLE`（2）和 `DELIVERY_RELIABLE_UNORDERED`（3）。
 Unity 通过 `MistEngine.DeliveryMethod` 提供上表所列的方式名称。
 
-MistLib 0.8.0-beta.6 还提供了 `storageTransfer` 的 CP50 默认值。封装直接传递配置，无需设置这些默认值。扁平 FFI JSON 配置中的键为 `storageTransfer`（完整的引擎配置使用 `storage.transfer`）。
+MistLib 0.8.0-beta.7 还提供了 `storageTransfer` 的 CP50 默认值。封装直接传递配置，无需设置这些默认值。扁平 FFI JSON 配置中的键为 `storageTransfer`（完整的引擎配置使用 `storage.transfer`）。
 
 ## 原生传输（引擎 0.8）
 
@@ -324,8 +324,8 @@ Python 的 `mist` 和 `MistNode` 均提供 `get_version()` / `get_build_info()`�
 Web 提供异步方法 `getVersion()` / `getBuildInfo()`。Unity 提供 `MistEngine.I.GetVersion()` / `GetBuildInfo()`。
 构建信息为 JSON 字符串。这些接口报告的是已加载的引擎信息，与封装包的版本无关。
 
-如果 Web 报告缺少版本导出项，请将 `@tik-choco/mistlib` 更新到 0.8.0-beta.6。
-如果使用本地 import map，请重新运行 `just fetch 0.8.0-beta.6` 或 `just sync`，再重新加载页面。旧的 `mistlib-wasm/pkg` 目录中可能仍是 7 月的 0.1.0 构建产物。
+如果 Web 报告缺少版本导出项，请将 `@tik-choco/mistlib` 更新到 0.8.0-beta.7。
+如果使用本地 import map，请重新运行 `just fetch 0.8.0-beta.7` 或 `just sync`，再重新加载页面。旧的 `mistlib-wasm/pkg` 目录中可能仍是 7 月的 0.1.0 构建产物。
 
 ## 事件代码
 
@@ -361,7 +361,7 @@ Unity 保留公开枚举的类型名称，并将容易引起误解的成员名�
 现有的离开房间方法别名仍标记为弃用，因为重命名这些方法对事件代码迁移没有帮助。
 
 运行 `node scripts/check-engine-api.mjs --source` 可验证事件值、公开导出项、声明和固定版本，无需下载引擎。
-`node scripts/check-engine-api.mjs 0.8.0-beta.6` 还会使用构建产物检查已发布引擎的导出项和枚举，请在发布后运行。
+`node scripts/check-engine-api.mjs 0.8.0-beta.7` 还会使用构建产物检查已发布引擎的导出项和枚举，请在发布后运行。
 自动化流程仅使用 `scripts/engine-api.json` 中指定的版本，不使用 npm 的 latest 标签。
 
 有关封装版本的变更，请参阅 [CHANGELOG.md](CHANGELOG.md)。
@@ -370,7 +370,7 @@ Unity 保留公开枚举的类型名称，并将容易引起误解的成员名�
 
 Python 使用 `node.leave_room(id)` / `node.leave_all_rooms()`，Web 使用 `node.leaveRoom(id)` / `node.leaveAllRooms()`，Unity 使用 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()`。
 每组中，第一个操作用于离开指定房间，第二个用于离开所有房间。
-所有封装都要求使用 mistlib 0.8.0-beta.6。不带参数的离开房间调用已弃用。
+所有封装都要求使用 mistlib 0.8.0-beta.7。不带参数的离开房间调用已弃用。
 
 ## 许可证
 

@@ -2,9 +2,9 @@
 
 通过 ctypes 在 Python 中调用 mistlib 动态库（`.dll` / `.so` / `.dylib`）。
 
-引擎 0.8.0-beta.6 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
-和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) 上发布。
-安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.6。
+引擎 0.8.0-beta.7 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) 上发布。
+安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.7。
 
 English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
@@ -20,19 +20,19 @@ import sys
 sys.path.append("path/to/mistlib-examples/wrappers/python")
 from mist import MistNode, get_version, get_build_info
 
-print(get_version())                 # 已加载的引擎版本，例如 0.8.0-beta.6
+print(get_version())                 # 已加载的引擎版本，例如 0.8.0-beta.7
 print(get_build_info())              # JSON 格式的构建信息
 ```
 
 可运行的代码见 [Python 示例](../../examples/python/README.zh-CN.md)。
 
-需要 mistlib 原生库 **0.8.0-beta.6**。在仓库根目录运行 `just fetch 0.8.0-beta.6` 安装。
+需要 mistlib 原生库 **0.8.0-beta.7**。在仓库根目录运行 `just fetch 0.8.0-beta.7` 安装。
 元数据通过原生的大小查询 API 获取，也可以在 `node.init()` 之前调用
 `node.get_version()` / `node.get_build_info()` 获取。
 
 如果原生引擎缺失或无法加载，封装会抛出 `MistLibNotFoundError`，其中包含库路径和安装说明。
-请在仓库根目录运行 `just fetch 0.8.0-beta.6` 或
-`./scripts/sync-mistlib.sh --release 0.8.0-beta.6`。两种方式都需要 `gh` 和 `unzip`。
+请在仓库根目录运行 `just fetch 0.8.0-beta.7` 或
+`./scripts/sync-mistlib.sh --release 0.8.0-beta.7`。两种方式都需要 `gh` 和 `unzip`。
 
 存储方法包括 `storage_add(name, data)`、`storage_add_at(name, data, x, y, z)`
 和 `storage_get(cid)`（返回 bytes 或 `None`）。
@@ -56,7 +56,7 @@ node.send_message("peer-id", b"hello", delivery=DELIVERY_RELIABLE_UNORDERED)
 ```
 
 配置字典会原样传给引擎，包括 `storageTransfer`。
-省略此项时，MistLib 0.8.0-beta.6 会提供 CP50 默认值。
+省略此项时，MistLib 0.8.0-beta.7 会提供 CP50 默认值。
 
 在仓库根目录运行 `python3 -m unittest discover -s wrappers/python/tests` 可测试封装，
 无需原生二进制文件。
@@ -68,7 +68,7 @@ node.leave_room("my-room")  # 仅离开指定房间
 node.leave_all_rooms()     # 离开所有房间并释放引擎
 ```
 
-`leave_room(id)` 调用 0.8.0-beta.6 中用于退出单个房间的原生函数 `leave_room_id`。
+`leave_room(id)` 调用 0.8.0-beta.7 中用于退出单个房间的原生函数 `leave_room_id`。
 `leave_all_rooms()` 调用同名原生函数。
 不带参数的 `node.leave_room()` 和别名 `node.leave_room_id(id)` 会发出
 `DeprecationWarning`，请分别改用 `leave_all_rooms()` 和 `leave_room(id)`。

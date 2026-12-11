@@ -8,7 +8,7 @@ description: Add MistLib peer-to-peer messaging to a browser app, a Unity projec
 MistLib connects browsers, Unity and Python apps peer to peer. Peers find each other through
 Nostr relays, so there is no signaling or game server to run. This skill covers the samples and
 wrappers of [mistlib-examples](https://github.com/tik-choco-lab/mistlib-examples), which target
-**engine 0.8.0-beta.6**. The facts below come from [COMPATIBILITY.md](../../COMPATIBILITY.md) and
+**engine 0.8.0-beta.7**. The facts below come from [COMPATIBILITY.md](../../COMPATIBILITY.md) and
 the [README](../../README.md). When they disagree with this skill or with what you remember,
 follow those files and tell the user which file you used.
 
@@ -20,10 +20,10 @@ debug anything else: `getVersion()` (Web), `MistEngine.I.GetVersion()` (Unity),
 
 | Runtime | Install exactly |
 | --- | --- |
-| Browser, npm | `npm i @tik-choco/mistlib@0.8.0-beta.6 @tik-choco/mistlib-web@0.3.1-beta.7` |
-| Browser, no build step | Import map to `https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.6/mistlib_wasm.js`, as in `examples/web/tutorial/index.html` |
-| Unity | This repository's `wrappers/unity` with `just fetch 0.8.0-beta.6` (see [references/unity.md](references/unity.md)) |
-| Python | This repository's `wrappers/python` with `just fetch 0.8.0-beta.6` |
+| Browser, npm | `npm i @tik-choco/mistlib@0.8.0-beta.7 @tik-choco/mistlib-web@0.3.1-beta.8` |
+| Browser, no build step | Import map to `https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.7/mistlib_wasm.js`, as in `examples/web/tutorial/index.html` |
+| Unity | This repository's `wrappers/unity` with `just fetch 0.8.0-beta.7` (see [references/unity.md](references/unity.md)) |
+| Python | This repository's `wrappers/python` with `just fetch 0.8.0-beta.7` |
 
 `npm i @tik-choco/mistlib-web` without a version installs `0.3.0` (`latest`), which needs engine
 0.7.1 and does not meet the browser demos.
@@ -32,13 +32,13 @@ debug anything else: `getVersion()` (Web), `MistEngine.I.GetVersion()` (Unity),
 
 | The user's Unity app talks to | Use | C# API | Engine |
 | --- | --- | --- | --- |
-| Browsers, the hosted demos, Python, or other Unity apps. **Recommended** | `wrappers/unity` in mistlib-examples, installed with **Install package from disk** | `MistLib.MistEngine` | 0.8.0-beta.6 |
+| Browsers, the hosted demos, Python, or other Unity apps. **Recommended** | `wrappers/unity` in mistlib-examples, installed with **Install package from disk** | `MistLib.MistEngine` | 0.8.0-beta.7 |
 | Only Unity or native peers on engine 0.7.1, with the engine bundled in a Git URL install | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) `0.7.1` | `TikChoco.MistLib.MistClient`, `MistRuntimeHost` | 0.7.1 |
 
 - Both packages are named `com.tik-choco.mistlib`. Read `Packages/manifest.json` first and keep
   only one. Their APIs are not interchangeable: code for `MistEngine` does not compile against
   `MistClient`, and the reverse is also true.
-- mistlib-unity 0.7.1 does not meet the browser tutorial or demos (0.8.0-beta.6).
+- mistlib-unity 0.7.1 does not meet the browser tutorial or demos (0.8.0-beta.7).
 - Unity 6 (6000.0) or later on Windows x86_64, Linux x86_64 or macOS on Apple silicon.
 - MistNet is an earlier Unity-only library, not a MistLib wrapper. Do not use it for new work.
 
@@ -58,8 +58,8 @@ Same room, same `inviteSalt` and `inviteCode`, and a Nostr relay both can reach.
 
 - Send to a peer only after `PeerConnected` for it.
 - Use a new node id for each session: `crypto.randomUUID()` in the browser, an empty **Custom
-  Node Id** in Unity, a new `MistNode` id in Python. Joining again under the same node id delays
-  the first messages by about 8 seconds on 0.8.0-beta.6.
+  Node Id** in Unity, a new `MistNode` id in Python. Engine 0.8.0-beta.6 and earlier delayed
+  the first messages by about 8 seconds after joining again under the same node id; 0.8.0-beta.7 does not.
 - Leave rooms when the app or Play Mode ends (`leaveAllRooms()`, `LeaveAllRooms()`,
   `leave_all_rooms()`). A peer that closes without leaving is reported gone after 10–15 seconds.
 

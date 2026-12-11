@@ -2,10 +2,10 @@
 
 mistlib の Web ラッパーを使ったブラウザ向けサンプルです。
 
-エンジン 0.8.0-beta.6 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) で公開予定です。
+エンジン 0.8.0-beta.7 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) で公開されています。
 セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
-これらのクライアントはエンジン 0.8.0-beta.6 専用です。
+これらのクライアントはエンジン 0.8.0-beta.7 専用です。
 
 English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
@@ -23,9 +23,9 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
 
 ## 実行
 
-import map はエンジン 0.8.0-beta.6 を指定しています。各デモは起動時にバージョンを
+import map はエンジン 0.8.0-beta.7 を指定しています。各デモは起動時にバージョンを
 ブラウザのコンソール (media は画面のログ) へ表示します。ローカルビルドを使う場合は
-`just fetch 0.8.0-beta.6` を実行し、import map を
+`just fetch 0.8.0-beta.7` を実行し、import map を
 `../../mistlib-wasm/pkg/mistlib_wasm.js` に向けてください。バージョンの export が
 見つからない場合は古いローカル成果物を更新してください。
 
@@ -41,5 +41,5 @@ Python は `node.leave_room(id)` / `node.leave_all_rooms()`、Web は
 `node.leaveRoom(id)` / `node.leaveAllRooms()`、Unity は
 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` を使います。
 前者は指定ルームのみ、後者は全ルームを退出します。
-すべてのラッパーには mistlib 0.8.0-beta.6 が必要です。
+すべてのラッパーには mistlib 0.8.0-beta.7 が必要です。
 引数なしのルーム退出呼び出しは非推奨です。

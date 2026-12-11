@@ -10,7 +10,7 @@ cp "$script_dir/sync-mistlib.sh" "$fixture/scripts/"
 ln -s "$(command -v dirname)" "$fixture/bin/dirname"
 
 expect_failure() {
-    if PATH="$fixture/bin" "$bash_path" "$fixture/scripts/sync-mistlib.sh" --release 0.8.0-beta.6 \
+    if PATH="$fixture/bin" "$bash_path" "$fixture/scripts/sync-mistlib.sh" --release 0.8.0-beta.7 \
         >"$fixture/stdout" 2>"$fixture/stderr"; then
         printf '%s\n' 'Expected release preflight to fail' >&2
         exit 1
@@ -51,10 +51,10 @@ for platform, library in (
     ("windows-x86_64", "mistlib.dll"),
     ("macos-aarch64", "libmistlib.dylib"),
 ):
-    with ZipFile(root / f"mistlib-native-{platform}-v0.8.0-beta.6.zip", "w") as archive:
+    with ZipFile(root / f"mistlib-native-{platform}-v0.8.0-beta.7.zip", "w") as archive:
         archive.writestr(library, platform)
-with ZipFile(root / "mistlib-wasm-v0.8.0-beta.6.zip", "w") as archive:
-    archive.writestr("pkg/package.json", '{"version": "0.8.0-beta.6"}')
+with ZipFile(root / "mistlib-wasm-v0.8.0-beta.7.zip", "w") as archive:
+    archive.writestr("pkg/package.json", '{"version": "0.8.0-beta.7"}')
     archive.writestr("pkg/mistlib_wasm_bg.wasm", "")
     archive.writestr("pkg/mistlib_wasm.js", "\n".join(
         f"export function {name}() {{}}"
@@ -67,7 +67,7 @@ cat >>"$fixture/bin/curl" <<'CURL'
 set -eu
 [[ "$#" -eq 7 && "$1 $2 $3 $4 $5" == "--fail --location --silent --show-error --output" ]]
 asset="${6##*/}"
-[[ "$7" == "https://github.com/tik-choco-lab/mistlib/releases/download/v0.8.0-beta.6/$asset" ]]
+[[ "$7" == "https://github.com/tik-choco-lab/mistlib/releases/download/v0.8.0-beta.7/$asset" ]]
 cp "$FIXTURE_ROOT/$asset" "$6"
 printf '%s\n' "$asset" >>"$FIXTURE_ROOT/downloads"
 CURL
@@ -76,7 +76,7 @@ chmod +x "$fixture/bin/curl"
 expect_download() {
     : >"$fixture/downloads"
     FIXTURE_ROOT="$fixture" PATH="$fixture/bin" "$bash_path" \
-        "$fixture/scripts/sync-mistlib.sh" --release 0.8.0-beta.6 >"$fixture/stdout"
+        "$fixture/scripts/sync-mistlib.sh" --release 0.8.0-beta.7 >"$fixture/stdout"
     [ "$(wc -l < "$fixture/downloads")" -eq 4 ]
     for library in libmistlib.so mistlib.dll libmistlib.dylib; do
         [ -s "$fixture/target/release/$library" ]

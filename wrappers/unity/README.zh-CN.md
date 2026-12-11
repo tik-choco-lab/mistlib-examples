@@ -4,7 +4,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
 `MistLib` 包通过 P/Invoke 调用原生 mistlib 引擎。
 请将对应平台的库放到 `MistLib/Runtime/Plugins/`（参见仓库的安装步骤）。
-需要 mistlib 原生库 **0.8.0-beta.6**。在仓库根目录运行 `just fetch 0.8.0-beta.6`，
+需要 mistlib 原生库 **0.8.0-beta.7**。在仓库根目录运行 `just fetch 0.8.0-beta.7`，
 即可安装 Linux x86_64、Windows x86_64 和 macOS aarch64 的插件。
 
 这是新项目推荐使用的 Unity 包，也是能与浏览器教程和演示连接的包。
@@ -13,9 +13,9 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 检查集成时，请把与浏览器的首次收发和反复进入 Play Mode 作为两个独立步骤
 （[根目录 README](../../README.zh-CN.md#在-unity-和浏览器之间收发消息)、[自动检查](../../scripts/unity-check/README.md)（英文））。
 
-引擎 0.8.0-beta.6 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
-和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) 上发布。
-安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.6。
+引擎 0.8.0-beta.7 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) 上发布。
+安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.7。
 
 ```csharp
 Debug.Log(MistEngine.I.GetVersion());   // Loaded engine version
@@ -34,7 +34,7 @@ Debug.Log(MistEngine.I.GetBuildInfo()); // Build details as a JSON string
 | `Unreliable` | 2 | 可能丢失或乱序（默认） |
 | `ReliableUnordered` | 3 | 完全可靠，无序 |
 
-代码 3 在 mistlib 0.8.0-beta.6 中可用。当对端不支持该功能时，
+代码 3 在 mistlib 0.8.0-beta.7 中可用。当对端不支持该功能时，
 引擎会回退到可靠有序通道。
 
 ```csharp
@@ -42,11 +42,11 @@ MistEngine.I.SendMessage("peer-id", data, MistEngine.DeliveryMethod.ReliableUnor
 ```
 
 JSON 配置（包括 `storageTransfer`）会原样传给引擎。
-省略时，MistLib 0.8.0-beta.6 会提供 CP50 默认值。
+省略时，MistLib 0.8.0-beta.7 会提供 CP50 默认值。
 
 ## 反复进入 Play Mode
 
-Unity Editor 会一直加载原生引擎，直到 Editor 退出；而引擎 0.8.0-beta.6 没有关闭函数，也没有取消注册回调的函数。
+Unity Editor 会一直加载原生引擎，直到 Editor 退出；而引擎没有关闭函数。引擎 0.8.0-beta.7 可以通过注册 `NULL` 取消回调，但本封装尚未使用这一功能。
 因此每次进入 Play Mode 都会再次初始化同一个引擎。在仓库根目录运行 `just play-mode-check`，用原生引擎重现了这一调用顺序：
 之后的会话可以使用新的节点 ID 加入房间并重新连接。尚未在 Unity Editor 中测试，详见 [COMPATIBILITY.md](../../COMPATIBILITY.md)（英文）。
 
@@ -64,16 +64,15 @@ MistEngine.I.LeaveRoom("my-room"); // Leave only this room
 MistEngine.I.LeaveAllRooms();     // Leave every room
 ```
 
-`LeaveAllRooms()` 需要 mistlib 原生库 0.8.0-beta.6，并且在销毁引擎时也会被调用。
+`LeaveAllRooms()` 需要 mistlib 原生库 0.8.0-beta.7，并且在销毁引擎时也会被调用。
 `LeaveRoom(id)` 绑定原生 `leave_room_id`；`LeaveAllRooms()` 绑定
 `leave_all_rooms`。封装从不调用原生 `leave_room` 符号，
 该符号的签名将在 0.8 中改变。旧的无参数 `LeaveRoom()` 是转发到
 `LeaveAllRooms()` 的 `[Obsolete]` 别名。
 
-使用引擎 0.8.0-beta.6 时，如果以**相同的节点 ID** 再次加入（在同一会话中先调用 `LeaveAllRooms()` 再调用
-`JoinRoom()`，或固定 **Custom Node Id** 后重新启动），`PeerConnected` 会立即到达，但仍留在房间中的节点发来的
-最初几条消息会延迟约 8 秒。请将 **Custom Node Id** 留空，让每次会话使用新的 ID。详见
-[Known issues](../../COMPATIBILITY.md#known-issues)（英文）。
+引擎 0.8.0-beta.6 及更早版本中，以**相同的节点 ID** 再次加入后，最初几条消息会延迟约 8 秒。
+引擎 0.8.0-beta.7 会立即送达（用原生引擎和浏览器测得，未在 Unity 中确认；见
+[COMPATIBILITY.md](../../COMPATIBILITY.md)，英文）。仍建议将 **Custom Node Id** 留空，让每次会话使用新的 ID。
 
 ## 事件
 
@@ -85,7 +84,7 @@ MistEngine.I.LeaveAllRooms();     // Leave every room
 
 ## 更新日志
 
-- **未发布**（包版本仍为 0.2.0）：仅适用于引擎 0.8.0-beta.6。Play Mode 结束时离开所有房间，等待仍在进行中的加入请求的应答，
+- **未发布**（包版本仍为 0.2.0）：仅适用于引擎 0.8.0-beta.7。Play Mode 结束时离开所有房间，等待仍在进行中的加入请求的应答，
   并在每次会话开始时重置静态状态。
 - **0.2.0**（破坏性变更）：仅适用于引擎 0.7.1；用规范表替换容易误解的回调枚举成员，
   将 `Neighbors` 修正为 4，并在主线程上处理房间生命周期和连接丢失通知。

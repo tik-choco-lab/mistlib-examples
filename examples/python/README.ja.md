@@ -2,10 +2,10 @@
 
 mistlib を Python から使うサンプルです。
 
-エンジン 0.8.0-beta.6 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.6)
-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.6) で公開されています。
+エンジン 0.8.0-beta.7 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) で公開されています。
 セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
-これらのクライアントはエンジン 0.8.0-beta.6 専用です。
+これらのクライアントはエンジン 0.8.0-beta.7 専用です。
 
 English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
@@ -18,7 +18,7 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
 依存関係のインストールとエンジンバイナリの配置を行います ([ルート README のセットアップ](../../README.ja.md#セットアップ) を参照)。
 
 ```sh
-just fetch 0.8.0-beta.6
+just fetch 0.8.0-beta.7
 python3 -m venv .venv && source .venv/bin/activate
 just deps
 ```
@@ -31,7 +31,7 @@ python examples/python/gui_client.py --id my-node --room demo-room
 
 `just` からも起動できます: `just gui`, `just cli`, `just bot` (headless)。
 
-サンプルは起動時に読み込んだエンジンのバージョンを表示します。MistLib 0.8.0-beta.6 が必要です。
+サンプルは起動時に読み込んだエンジンのバージョンを表示します。MistLib 0.8.0-beta.7 が必要です。
 
 ## CLI のシグナリング
 
@@ -66,7 +66,7 @@ just cli --remote-relays --room metaverse-lobby --invite-salt mistlib-example-me
 
 | オプション | 内容 |
 | --- | --- |
-| `--id` | ノード ID（省略時はランダム）。エンジン 0.8.0-beta.6 では、同じ ID で再起動すると、残っていた相手からの最初のメッセージが約 8 秒遅れます（[Known issues](../../COMPATIBILITY.md#known-issues)） |
+| `--id` | ノード ID（省略時はランダム） |
 | `--room` | 接続するルーム名 |
 | `--headless` | GUI なしで実行 (ボット用) |
 | `--min-speed`, `--max-speed` | 移動速度の範囲 |
@@ -82,5 +82,5 @@ Python は `node.leave_room(id)` / `node.leave_all_rooms()`、Web は
 `node.leaveRoom(id)` / `node.leaveAllRooms()`、Unity は
 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` を使います。
 前者は指定ルームのみ、後者は全ルームを退出します。
-すべてのラッパーには mistlib 0.8.0-beta.6 が必要です。
+すべてのラッパーには mistlib 0.8.0-beta.7 が必要です。
 引数なしのルーム退出呼び出しは非推奨です。

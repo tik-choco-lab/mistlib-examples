@@ -9,7 +9,7 @@ try {
     console.log(`Created ${createProject(dir)}`);
     const plugins = path.join(ROOT, 'wrappers/unity/MistLib/Runtime/Plugins');
     if (!['libmistlib.so', 'libmistlib.dylib', 'mistlib.dll'].some(name => existsSync(path.join(plugins, name)))) {
-        console.warn('Warning: no native plugin found. Run `just fetch 0.8.0-beta.6` before opening the project.');
+        console.warn('Warning: no native plugin found. Run `just fetch 0.8.0-beta.7` before opening the project.');
     }
 } catch (error) {
     console.error(error.message);

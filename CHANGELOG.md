@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- COMPATIBILITY.md records that the packed Web wrapper 0.3.1-beta.8 installs next to the npm
+  engine 0.8.0-beta.7 and matches the files the evaluations load, and a repeat of the loopback
+  evaluation (20 of 20 trials), `just play-mode-check` and the 5-minute tutorial (3 of 3 runs
+  from `localhost`) with engine 0.8.0-beta.7 through the public relays. The wrapper is still
+  not on npm.
+
 - COMPATIBILITY.md records a check of the published 5-minute tutorial: two Chromium pages
   on one computer connected through the public relays and completed the message round trip
   in 3 of 3 runs. Other demo pages remain unverified.

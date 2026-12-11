@@ -78,14 +78,18 @@ Checked on 2026-12-12 with engine 0.8.0-beta.7 on Linux x86_64.
 | The published npm engine 0.8.0-beta.7 provides every export the Web wrapper uses | Pass, 45 of 45 exports | `node scripts/check-engine-api.mjs 0.8.0-beta.7` |
 | jsDelivr serves the engine files the browser demos load | Pass. `mistlib_wasm.js`, `mistlib_wasm_bg.wasm` and `package.json` return HTTP 200 and are identical to the release's WASM bundle | `curl` and `cmp` |
 | Wrapper and script unit tests (Python, Web) | Pass | `just check` |
+| The Web wrapper package that `just publish` would release (0.3.1-beta.8) installs next to the npm engine 0.8.0-beta.7 in an empty project, and its files are the ones the evaluations load | Pass. `npm i @tik-choco/mistlib@0.8.0-beta.7 <packed tarball>` installed both with no peer dependency warning; the 5 packed files are identical to `wrappers/web`, and the npm engine files are identical to the release's WASM bundle | `npm pack` in `wrappers/web`, `npm ls`, `cmp` |
+| Repeat of the loopback evaluation at commit `b413065`, with the engine files checked against jsDelivr first | Pass, 20 of 20 trials (1 per pair and scenario) | `just peer-eval --trials 1 --verify-published` |
 | The browser side of the two Unity checks against a native stand-in for Unity, on a loopback relay: first exchange (1 session), then 5 repeated sessions in one process with a new browser peer per session | Pass, 1 of 1 run (6 of 6 sessions) | `just unity-check-selftest` |
 | The same, with **one** browser peer kept open for 5 repeated sessions (what a developer with one open tutorial tab sees; engine 0.8.0-beta.6 left the third session unanswered in 3 of 3 runs) | Pass, 3 of 3 runs (15 of 15 sessions) | `scripts/unity-check/selftest.mjs` changed to run `browser-peer.mjs` without `--fresh-browser` |
 | Agent skill versions, links, Unity configuration and quoted log lines match COMPATIBILITY.md, the READMEs and the code | Pass | `just check` (`scripts/check-skills.mjs`) |
 
-Not repeated with engine 0.8.0-beta.7: `just play-mode-check` (public relays) and the published
-5-minute tutorial through the public relays. With engine 0.8.0-beta.6 on 2026-12-10, both passed
-(3 of 3 sessions and 3 of 3 runs). After this change reaches `main`, GitHub Pages serves the
-tutorial with engine 0.8.0-beta.7; it has not been opened there yet.
+Also checked on 2026-12-12 with engine 0.8.0-beta.7 through the public relays: `just play-mode-check`
+passed (3 of 3 sessions, 0 callbacks after `leave_all_rooms` returned), and the 5-minute tutorial
+served from this repository on `localhost` completed the message round trip between two Chromium
+pages in 3 of 3 runs (connected after 2.7–3.7 s), loading the engine from jsDelivr. The tutorial
+on GitHub Pages still serves engine 0.8.0-beta.6 until this change reaches `main`; it has not been
+opened there with 0.8.0-beta.7.
 
 `just play-mode-check` calls the native library in the same order as repeated Play Mode
 sessions in one Unity Editor. It needs internet access for the public relays.
@@ -163,10 +167,10 @@ the late `RoomJoinFailed` when Play Mode ends (see the
 - Unity players and the native engine on Windows and macOS.
 - A Unity or Python peer connecting to the browser tutorial through the public relays. On
   the loopback relay, Python and browser peers connected in both directions.
-- The browser demo pages with engine 0.8.0-beta.7, including the 5-minute tutorial (checked
-  only with 0.8.0-beta.6, both pages on one computer). The loopback evaluation above uses the
-  Web wrapper, not the demo pages.
-- Web wrapper 0.3.1-beta.8 installed from npm (not published yet).
+- The browser demo pages other than the 5-minute tutorial with engine 0.8.0-beta.7, and the
+  tutorial on GitHub Pages (checked only from `localhost`, both pages on one computer).
+- Web wrapper 0.3.1-beta.8 installed from npm (not published yet). The packed tarball was
+  installed locally instead (see above); `just check-published` fails until it is on npm.
 - Connecting to MISTL, and peers on different engine versions (for example 0.8.0-beta.6 and
   0.8.0-beta.7). Mixed versions are not supported.
 - Firefox, Safari and other WebKit browsers, and phones.

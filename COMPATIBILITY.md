@@ -16,7 +16,7 @@ Last checked: 2026-12-12.
 | --- | --- | --- |
 | Browser demos and tutorial ([GitHub Pages](https://tik-choco-lab.github.io/mistlib-examples/)) | Load `@tik-choco/mistlib@0.8.0-beta.7` from jsDelivr | — |
 | `@tik-choco/mistlib` (npm, engine WASM) | `0.8.0-beta.7` (`beta` tag) | `0.7.3` (`latest` tag) |
-| `@tik-choco/mistlib-web` (npm, Web wrapper) | `0.3.1-beta.8` for engine 0.8.0-beta.7, awaiting npm publication (see below). Until then npm has `0.3.1-beta.7` (`beta` tag), which requires engine 0.8.0-beta.6 and does not meet the demos | `0.3.0` (`latest` tag), which requires engine 0.7.1 |
+| `@tik-choco/mistlib-web` (npm, Web wrapper) | Not on npm yet. Install `wrappers/web` from this repository (see below); it becomes `0.3.1-beta.8`, a release candidate awaiting approval. npm has `0.3.1-beta.7` (`beta` tag), which requires engine 0.8.0-beta.6 and does not meet the demos | `0.3.0` (`latest` tag), which requires engine 0.7.1 |
 | Native engine ([mistlib releases](https://github.com/tik-choco-lab/mistlib/releases)) | `v0.8.0-beta.7` (`just fetch 0.8.0-beta.7`) | `v0.7.3` |
 | Unity wrapper in this repository (`wrappers/unity`, `MistLib.MistEngine`) | Engine 0.8.0-beta.7 from `just fetch` | — |
 | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) (`TikChoco.MistLib.MistClient`) | — | Bundles engine 0.7.1 |
@@ -25,13 +25,15 @@ Last checked: 2026-12-12.
 Things that commonly stop the first connection:
 
 - `npm i @tik-choco/mistlib-web` without a version installs `0.3.0` (`latest`), which
-  needs engine 0.7.1 and does not meet the browser demos. Install the pinned pair:
-  `npm i @tik-choco/mistlib@0.8.0-beta.7 @tik-choco/mistlib-web@0.3.1-beta.8`.
-- Web wrapper 0.3.1-beta.8 is on npm only after a maintainer approves the staged release.
-  Until then the command above fails, and `@tik-choco/mistlib-web@beta` (0.3.1-beta.7) installs
-  only with engine 0.8.0-beta.6, which does not connect to the demos. Check with
-  `npm view @tik-choco/mistlib-web@beta version peerDependencies`. The demos load the wrapper
-  from this repository, so they are not affected.
+  needs engine 0.7.1 and does not meet the browser demos.
+- The Web wrapper for engine 0.8.0-beta.7 is not on npm yet. `@tik-choco/mistlib-web@beta`
+  (0.3.1-beta.7) requires engine 0.8.0-beta.6. Until the release candidate 0.3.1-beta.8 is
+  approved and published, install the engine from npm and the wrapper from this repository:
+  `git clone https://github.com/tik-choco-lab/mistlib-examples.git`,
+  `npm pack ./mistlib-examples/wrappers/web`, then
+  `npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz`. Check what npm
+  has with `npm view @tik-choco/mistlib-web@beta version peerDependencies`. The demos load the
+  wrapper from this repository, so they are not affected.
 - MISTL `develop` (commit `1ea8dbf`) builds engine 0.8.0-beta.7 (mistlib commit `8ec9705`, the same
   commit the release reports in `getBuildInfo()`). The released MISTL 0.4.0-beta.1 was built
   from an earlier engine. Connecting MISTL and these demos was not tested here.
@@ -111,7 +113,7 @@ libraries on one computer, not real networks.
 | --- | --- |
 | Native engine | `libmistlib.so` v0.8.0-beta.7 from `just fetch` (commit `8ec9705`, sha256 `c3689e13…2c9d849a`), called through the Python wrapper in this repository (Python 3.14.4) |
 | Web engine | `@tik-choco/mistlib` 0.8.0-beta.7 (commit `8ec9705`, `mistlib_wasm_bg.wasm` sha256 `67542c2f…b60de2a3c`), identical to the files jsDelivr serves |
-| Web wrapper | `wrappers/web` in this repository, targeting engine 0.8.0-beta.7 (released as 0.3.1-beta.8; not on npm yet) |
+| Web wrapper | `wrappers/web` in this repository, targeting engine 0.8.0-beta.7 (release candidate 0.3.1-beta.8; not on npm yet) |
 | Browser | Chromium 159.0.8154.6 (Playwright 1.65.2, headless) |
 | Unity wrapper | Not run (no Unity Editor on the test computer) |
 
@@ -174,7 +176,8 @@ the late `RoomJoinFailed` when Play Mode ends (see the
 - The browser demo pages other than the 5-minute tutorial with engine 0.8.0-beta.7, and the
   tutorial on GitHub Pages (checked only from `localhost`, both pages on one computer).
 - Web wrapper 0.3.1-beta.8 installed from npm (not published yet). The packed tarball was
-  installed locally instead (see above); `just check-published` fails until it is on npm.
+  installed locally instead (see above), and the guides give that procedure until the
+  release is approved.
 - Connecting to MISTL, and peers on different engine versions (for example 0.8.0-beta.6 and
   0.8.0-beta.7). Mixed versions are not supported.
 - Firefox, Safari and other WebKit browsers, and phones.

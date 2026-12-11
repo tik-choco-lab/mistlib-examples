@@ -8,16 +8,25 @@ and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7). See 
 
 日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
+The Web wrapper for engine 0.8.0-beta.7 is not on npm yet. Install the engine from npm and
+this wrapper from this repository. Run these in your app's directory:
+
 ```sh
-npm i @tik-choco/mistlib@0.8.0-beta.7 @tik-choco/mistlib-web@0.3.1-beta.8
+git clone https://github.com/tik-choco-lab/mistlib-examples.git
+npm pack ./mistlib-examples/wrappers/web
+npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
 ```
+
+`npm pack` prints the tarball name; it must be `tik-choco-mistlib-web-0.3.1-beta.8.tgz`. This is the
+install that [COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) checked.
 
 Use MistLib 0.8.0-beta.7 on every peer. MISTL `develop` (commit `1ea8dbf`) builds this engine; the
 released MISTL 0.4.0-beta.1 predates it and does not.
 
-Version 0.3.1-beta.8 reaches npm after a maintainer approves the staged release. Until then, the
-npm `beta` tag is 0.3.1-beta.7, which requires engine 0.8.0-beta.6, and the command above fails.
-`npm view @tik-choco/mistlib-web@beta version peerDependencies` shows what is published.
+0.3.1-beta.8 is a release candidate: it reaches npm only after a maintainer approves the staged
+release, and this README will switch to an npm install then. Do not install
+`@tik-choco/mistlib-web@beta` for now. That tag is 0.3.1-beta.7, which requires engine
+0.8.0-beta.6. `npm view @tik-choco/mistlib-web@beta version peerDependencies` shows what is published.
 
 Use in a browser application:
 

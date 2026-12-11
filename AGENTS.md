@@ -46,3 +46,10 @@ GitHub Releases.
   `wrappers/unity/MistLib/Runtime/Plugins/`), evaluation results or `.env`.
 - Releases of the Web wrapper go through `just publish` and the **Publish web wrapper**
   workflow with npm 2FA approval; never run `npm publish` directly.
+- Guides install only versions that are on npm. Until a Web wrapper release is approved, they
+  install `wrappers/web` with `npm pack` and call the new version a release candidate.
+  `just check-published` enforces this; do not weaken it. When the release is on npm, in one
+  change: compare the npm tarball (`npm pack @tik-choco/mistlib-web@<version>`) with
+  `wrappers/web`, switch the guides and the skill to the pinned npm install, update the
+  dist-tags in COMPATIBILITY.md, run the published tutorial against that engine, and confirm
+  that the **Check published versions** workflow passes.

@@ -16,8 +16,10 @@
   <p data-text="intro">MistLib provides WebRTC peer connections for browser games. Try the <a data-link="game" href="game/">shared board</a> with a second browser, or view its <a href="https://github.com/tik-choco-lab/mistlib-examples/tree/main/examples/web/game">source on GitHub</a> for a complete build-free example.</p>
 
   <h2 data-text="install">Install</h2>
-  <p data-text="installText">For an npm project, install the Web wrapper with its matching WASM engine. Serve your app over HTTPS or localhost. The shared board loads both dependencies from a CDN.</p>
-  <pre><code>npm i @tik-choco/mistlib@0.8.0-beta.7 @tik-choco/mistlib-web@0.3.1-beta.8</code></pre>
+  <p data-text="installText">For an npm project, install the WASM engine from npm and the Web wrapper from the mistlib-examples repository; the wrapper for this engine is not on npm yet. Serve your app over HTTPS or localhost. The shared board loads the engine from a CDN and the wrapper from this site.</p>
+  <pre><code>git clone https://github.com/tik-choco-lab/mistlib-examples.git
+npm pack ./mistlib-examples/wrappers/web
+npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz</code></pre>
 
   <h2 data-text="join">Join and synchronize</h2>
   <p data-text="joinText">Open the app and share its URL including the fragment. Each browser gets a fresh node ID. Use the same room name, invite salt and invite code on every peer. Nostr handles discovery and WebRTC carries game state.</p>
@@ -104,7 +106,7 @@ const strings = {
     heading: 'MistLib で作る P2P マルチプレイヤーゲーム',
     intro: `MistLib は、ブラウザゲーム向けに WebRTC のピア接続を提供します。<a data-link="game" href="game/">共有ボード</a>を 2 つ目のブラウザで試すか、<a href="${gameSource}">GitHub のソース</a>でビルド不要の完全なサンプルを確認してください。`,
     install: 'インストール',
-    installText: 'npm プロジェクトでは、Web ラッパーと対応する WASM エンジンをインストールします。アプリは HTTPS または localhost で配信してください。共有ボードは両方の依存関係を CDN から読み込みます。',
+    installText: 'npm プロジェクトでは、WASM エンジンを npm から、Web ラッパーを mistlib-examples リポジトリからインストールします。このエンジン用のラッパーはまだ npm にありません。アプリは HTTPS または localhost で配信してください。共有ボードはエンジンを CDN から、ラッパーをこのサイトから読み込みます。',
     join: '参加と同期',
     joinText: 'アプリを開き、<code>#</code> 以降も含めた URL を共有します。各ブラウザは新しいノード ID を使います。すべてのピアで同じルーム名、招待ソルト、招待コードを使ってください。相手の発見は Nostr が、ゲーム状態の転送は WebRTC が受け持ちます。',
     syncText: 'ピアが接続したら現在の位置をまるごと送り、後から参加した人にも現在の盤面が見えるようにします。移動したときは自分の位置だけを送ります。送信元 ID を相手の状態のキーにし、接続が切れたらそのコマを削除します。',
@@ -122,7 +124,7 @@ const strings = {
     heading: '使用 MistLib 制作 P2P 多人游戏',
     intro: `MistLib 为浏览器游戏提供 WebRTC 点对点连接。请用第二个浏览器试玩<a data-link="game" href="game/">共享棋盘</a>，或在 <a href="${gameSource}">GitHub 上查看它的源代码</a>，这是一个无需构建的完整示例。`,
     install: '安装',
-    installText: '在 npm 项目中，请安装 Web 封装及与之匹配的 WASM 引擎。请通过 HTTPS 或 localhost 提供应用。共享棋盘从 CDN 加载这两个依赖。',
+    installText: '在 npm 项目中，请从 npm 安装 WASM 引擎，从 mistlib-examples 仓库安装 Web 封装；适用于此引擎的封装尚未发布到 npm。请通过 HTTPS 或 localhost 提供应用。共享棋盘从 CDN 加载引擎，从本站加载封装。',
     join: '加入与同步',
     joinText: '打开应用，分享包括 <code>#</code> 后面部分在内的完整网址。每个浏览器都使用新的节点 ID。所有节点须使用相同的房间名、邀请盐值和邀请码。Nostr 负责发现节点，WebRTC 负责传输游戏状态。',
     syncText: '节点连接时发送完整的当前位置，让后加入的人也能看到当前棋盘。移动时只发送自己的位置。用发送方 ID 作为远端状态的键，连接断开时移除对应的棋子。',

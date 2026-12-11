@@ -8,15 +8,23 @@
 
 English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
+适用于引擎 0.8.0-beta.7 的 Web 封装尚未发布到 npm。请从 npm 安装引擎，从本仓库安装此封装。在应用目录中运行：
+
 ```sh
-npm i @tik-choco/mistlib@0.8.0-beta.7 @tik-choco/mistlib-web@0.3.1-beta.8
+git clone https://github.com/tik-choco-lab/mistlib-examples.git
+npm pack ./mistlib-examples/wrappers/web
+npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
 ```
+
+`npm pack` 会输出压缩包的文件名，应为 `tik-choco-mistlib-web-0.3.1-beta.8.tgz`。
+[COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) 验证的正是这一安装方式。
 
 所有对等节点都应使用 MistLib 0.8.0-beta.7。MISTL 的 `develop`（提交 `1ea8dbf`）使用此引擎构建；已发布的 MISTL 0.4.0-beta.1
 早于此版本，未使用它。
 
-0.3.1-beta.8 将在维护者批准暂存的发布后发布到 npm。在此之前，npm 的 `beta` 标签为 0.3.1-beta.7（需要引擎 0.8.0-beta.6），
-上面的命令会失败。可用 `npm view @tik-choco/mistlib-web@beta version peerDependencies` 查看已发布的版本。
+0.3.1-beta.8 是候选版本：只有在维护者批准暂存的发布后才会发布到 npm，届时本 README 将改为从 npm 安装。在此之前请不要安装
+`@tik-choco/mistlib-web@beta`，该标签为 0.3.1-beta.7，需要引擎 0.8.0-beta.6。
+可用 `npm view @tik-choco/mistlib-web@beta version peerDependencies` 查看已发布的版本。
 
 在浏览器应用中使用：
 

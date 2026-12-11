@@ -18,6 +18,7 @@
   <h2 data-text="install">Install</h2>
   <p data-text="installText">For an npm project, install the WASM engine from npm and the Web wrapper from the mistlib-examples repository; the wrapper for this engine is not on npm yet. Serve your app over HTTPS or localhost. The shared board loads the engine from a CDN and the wrapper from this site.</p>
   <pre><code>git clone https://github.com/tik-choco-lab/mistlib-examples.git
+git -C mistlib-examples checkout ae26ca0
 npm pack ./mistlib-examples/wrappers/web
 npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz</code></pre>
 

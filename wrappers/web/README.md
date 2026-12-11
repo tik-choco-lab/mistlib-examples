@@ -13,11 +13,13 @@ this wrapper from this repository. Run these in your app's directory:
 
 ```sh
 git clone https://github.com/tik-choco-lab/mistlib-examples.git
+git -C mistlib-examples checkout ae26ca0
 npm pack ./mistlib-examples/wrappers/web
 npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
 ```
 
-`npm pack` prints the tarball name; it must be `tik-choco-mistlib-web-0.3.1-beta.8.tgz`. This is the
+The `checkout` selects the commit that holds the release candidate; the default branch (`main`)
+still packs 0.3.1-beta.7. `npm pack` prints the tarball name; it must be `tik-choco-mistlib-web-0.3.1-beta.8.tgz`. This is the
 install that [COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) checked.
 
 Use MistLib 0.8.0-beta.7 on every peer. MISTL `develop` (commit `1ea8dbf`) builds this engine; the

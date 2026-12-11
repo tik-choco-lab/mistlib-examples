@@ -21,7 +21,7 @@ debug anything else: `getVersion()` (Web), `MistEngine.I.GetVersion()` (Unity),
 
 | Runtime | Install exactly |
 | --- | --- |
-| Browser, npm | `npm i @tik-choco/mistlib@0.8.0-beta.7` plus the Web wrapper packed from `wrappers/web` (`npm pack`, then install the `.tgz`), as in [references/web.md](references/web.md). The wrapper for this engine is not on npm yet; 0.3.1-beta.8 is a release candidate |
+| Browser, npm | `npm i @tik-choco/mistlib@0.8.0-beta.7` plus the Web wrapper packed from `wrappers/web` at commit `ae26ca0` (`npm pack`, then install the `.tgz`), as in [references/web.md](references/web.md). The wrapper for this engine is not on npm yet; 0.3.1-beta.8 is a release candidate |
 | Browser, no build step | Import map to `https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.7/mistlib_wasm.js`, as in `examples/web/tutorial/index.html` |
 | Unity | This repository's `wrappers/unity` with `just fetch 0.8.0-beta.7` (see [references/unity.md](references/unity.md)) |
 | Python | This repository's `wrappers/python` with `just fetch 0.8.0-beta.7` |

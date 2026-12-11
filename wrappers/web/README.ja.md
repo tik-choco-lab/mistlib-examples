@@ -14,10 +14,12 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
 
 ```sh
 git clone https://github.com/tik-choco-lab/mistlib-examples.git
+git -C mistlib-examples checkout ae26ca0
 npm pack ./mistlib-examples/wrappers/web
 npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
 ```
 
+`checkout` でリリース候補を含むコミットを選びます。既定のブランチ（`main`）のままでは 0.3.1-beta.7 が作られます。
 `npm pack` が表示するファイル名が `tik-choco-mistlib-web-0.3.1-beta.8.tgz` であることを確かめてください。
 [COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) で確認したのはこの手順です。
 

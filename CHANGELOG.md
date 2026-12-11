@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The temporary Web wrapper install now checks out mistlib-examples commit `ae26ca0` before
+  `npm pack`. A plain clone gets `main`, which still packs 0.3.1-beta.7, so the documented
+  `0.3.1-beta.8` tarball was never created. `just check-published` now reads
+  `wrappers/web/package.json` at the commit the guides name and fails when its version or
+  engine requirement differs from the install command, or when a guide omits the commit.
+
 - The Web wrapper README, the P2P multiplayer guide, COMPATIBILITY.md and the agent skill no
   longer tell readers to install `@tik-choco/mistlib-web@0.3.1-beta.8` from npm, where it is not
   published. They install the engine from npm and the wrapper packed from `wrappers/web`, and

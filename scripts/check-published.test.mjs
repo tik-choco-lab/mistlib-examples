@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { collect, compare, compatibilityRows, npmClaims, pinnedInstalls, releaseClaims, unpinnedClaims } from './check-published.mjs';
+import { collect, compare, compatibilityRows, npmClaims, pinnedInstalls, releaseClaims, sourceInstalls, unpinnedClaims } from './check-published.mjs';
 
 const TABLE = `# Compatibility
 
@@ -86,10 +86,45 @@ test('compare fails when the docs install an unpublished wrapper version', () =>
     assert.ok(problems.includes('wrappers/web/package.json: @x/web@0.2.0-beta.2 is installed by the docs but not on npm'));
 });
 
+const GUIDE = `\`\`\`sh
+git clone https://github.com/tik-choco-lab/mistlib-examples.git
+git -C mistlib-examples checkout abc1234
+npm pack ./mistlib-examples/wrappers/web
+npm i @x/engine@1.1.0-beta.2 ./tik-choco-mistlib-web-0.2.0-beta.2.tgz
+\`\`\``;
+
+test('sourceInstalls reads the checked-out commit and the packed tarball', () => {
+    assert.deepEqual(sourceInstalls(GUIDE), {
+        refs: ['abc1234'],
+        tarballs: [{ engine: '@x/engine', engineVersion: '1.1.0-beta.2', version: '0.2.0-beta.2' }],
+    });
+});
+
+test('compare checks the packed wrapper against the commit the guide checks out', () => {
+    const source = { file: 'README.md', ...sourceInstalls(GUIDE) };
+    const candidate = { name: '@x/web', version: '0.2.0-beta.2', peerDependencies: { '@x/engine': '1.1.0-beta.2' } };
+    assert.deepEqual(compare({ ...facts, sources: [source] }, registry(), releases, { abc1234: candidate }).problems, []);
+
+    const stale = { name: '@x/web', version: '0.2.0-beta.1', peerDependencies: { '@x/engine': '1.1.0-beta.1' } };
+    const { problems } = compare({ ...facts, sources: [source] }, registry(), releases, { abc1234: stale });
+    assert.ok(problems.includes('README.md: mistlib-examples abc1234 packs @x/web@0.2.0-beta.1, the guide installs tik-choco-mistlib-web-0.2.0-beta.2.tgz'), problems.join('\n'));
+    assert.ok(problems.includes('README.md: the wrapper at mistlib-examples abc1234 requires @x/engine@1.1.0-beta.1, the guide installs 1.1.0-beta.2'), problems.join('\n'));
+
+    const noRef = { file: 'web.md', ...sourceInstalls(GUIDE.replace(/^git -C .*\n/m, '')) };
+    const other = { file: 'SKILL.md', refs: ['def5678'], tarballs: [] };
+    const more = compare({ ...facts, sources: [source, noRef, other] }, registry(), releases, { abc1234: candidate, def5678: candidate }).problems;
+    assert.ok(more.includes('web.md: installs a packed Web wrapper without naming the mistlib-examples commit to check out'), more.join('\n'));
+    assert.ok(more.includes('guides check out different commits of mistlib-examples: abc1234, def5678'), more.join('\n'));
+});
+
 test('collect finds the claims in this repository', () => {
     const repo = collect();
     assert.ok(repo.claims.some(c => c.pkg === '@tik-choco/mistlib-web' && c.tag === 'latest'));
     assert.ok(repo.installs.some(i => i.file === 'skills/mistlib-examples/SKILL.md'));
     assert.ok(repo.unpinned.length > 0);
     assert.equal(new Set(Object.values(repo.engine)).size, 1);
+    for (const file of ['wrappers/web/README.md', 'COMPATIBILITY.md', 'examples/web/p2p-multiplayer.html', 'skills/mistlib-examples/references/web.md']) {
+        const source = repo.sources.find(s => s.file === file);
+        assert.ok(source?.refs.length === 1 && source.tarballs.length === 1, `${file}: ${JSON.stringify(source)}`);
+    }
 });

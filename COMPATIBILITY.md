@@ -30,9 +30,10 @@ Things that commonly stop the first connection:
   (0.3.1-beta.7) requires engine 0.8.0-beta.6. Until the release candidate 0.3.1-beta.8 is
   approved and published, install the engine from npm and the wrapper from this repository:
   `git clone https://github.com/tik-choco-lab/mistlib-examples.git`,
-  `npm pack ./mistlib-examples/wrappers/web`, then
+  `git -C mistlib-examples checkout ae26ca0`, `npm pack ./mistlib-examples/wrappers/web`, then
   `npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz`. Check what npm
-  has with `npm view @tik-choco/mistlib-web@beta version peerDependencies`. The demos load the
+  has with `npm view @tik-choco/mistlib-web@beta version peerDependencies`. The checkout is
+  needed because the default branch (`main`) still packs 0.3.1-beta.7. The demos load the
   wrapper from this repository, so they are not affected.
 - MISTL `develop` (commit `1ea8dbf`) builds engine 0.8.0-beta.7 (mistlib commit `8ec9705`, the same
   commit the release reports in `getBuildInfo()`). The released MISTL 0.4.0-beta.1 was built

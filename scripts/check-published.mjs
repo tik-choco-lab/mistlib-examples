@@ -12,6 +12,7 @@ const read = file => readFileSync(path.join(ROOT, file), 'utf8');
 
 const ENGINE = '@tik-choco/mistlib';
 const ENGINE_REPO = 'tik-choco-lab/mistlib';
+const EXAMPLES_REPO = 'tik-choco-lab/mistlib-examples';
 const VERSION = String.raw`\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]*[0-9A-Za-z])?`;
 
 /** Rows of the "Which versions work together" table as arrays of cells. */
@@ -59,6 +60,18 @@ export function pinnedInstalls(text) {
     return pairs;
 }
 
+/**
+ * Installs of the Web wrapper packed from a clone of this repository: the commit the guide
+ * checks out (`git -C mistlib-examples checkout <ref>`) and the engine and tarball versions
+ * of `npm i <engine>@X ./tik-choco-mistlib-web-Y.tgz`.
+ */
+export function sourceInstalls(text) {
+    const refs = [...new Set([...text.matchAll(/git -C mistlib-examples checkout ([0-9A-Za-z._\/-]+)/g)].map(m => m[1]))];
+    const tarballs = [...text.matchAll(new RegExp(`npm i (@[a-z0-9-]+\\/[a-z0-9-]+)@(${VERSION}) \\.\\/tik-choco-mistlib-web-(${VERSION})\\.tgz`, 'g'))]
+        .map(([, engine, engineVersion, version]) => ({ engine, engineVersion, version }));
+    return { refs, tarballs };
+}
+
 /** "`npm i <pkg>` without a version installs `X`" sentences. */
 export function unpinnedClaims(text) {
     return [...text.matchAll(new RegExp(`\`npm i (@[a-z0-9-]+\\/[a-z0-9-]+)\`\\s+without a version\\s+installs \`(${VERSION})\``, 'g'))]
@@ -70,7 +83,7 @@ export function unpinnedClaims(text) {
  * packument ({ 'dist-tags', versions }) or null when it could not be fetched; `releases`
  * maps engine version to { assets } or null when the release does not exist.
  */
-export function compare({ enginePackage = ENGINE, claims, releases: releaseVersions, installs, unpinned, engine, wrapper }, registry, releases) {
+export function compare({ enginePackage = ENGINE, claims, releases: releaseVersions, installs, unpinned, engine, wrapper, sources = [] }, registry, releases, sourcePackages = {}) {
     const problems = [];
     const notes = [];
     const published = (pkg, version) => Boolean(registry[pkg]?.versions?.[version]);
@@ -109,6 +122,22 @@ export function compare({ enginePackage = ENGINE, claims, releases: releaseVersi
         else if (!release.assets?.length) problems.push(`GitHub: release v${version} of ${ENGINE_REPO} has no assets`);
     }
 
+    const sourceRefs = new Set(sources.flatMap(s => s.refs));
+    if (sourceRefs.size > 1) problems.push(`guides check out different commits of mistlib-examples: ${[...sourceRefs].join(', ')}`);
+    for (const { file, refs, tarballs } of sources) {
+        if (tarballs.length && !refs.length) problems.push(`${file}: installs a packed Web wrapper without naming the mistlib-examples commit to check out`);
+        for (const ref of refs) {
+            const pkg = sourcePackages[ref];
+            if (pkg === undefined) { problems.push(`GitHub: could not read wrappers/web/package.json at mistlib-examples ${ref}`); continue; }
+            if (pkg === null) { problems.push(`${file}: mistlib-examples has no wrappers/web/package.json at ${ref}`); continue; }
+            for (const t of tarballs) {
+                if (pkg.version !== t.version) problems.push(`${file}: mistlib-examples ${ref} packs ${pkg.name}@${pkg.version}, the guide installs tik-choco-mistlib-web-${t.version}.tgz`);
+                const peer = pkg.peerDependencies?.[t.engine];
+                if (peer !== t.engineVersion) problems.push(`${file}: the wrapper at mistlib-examples ${ref} requires ${t.engine}@${peer ?? 'nothing'}, the guide installs ${t.engineVersion}`);
+            }
+        }
+    }
+
     if (wrapper && registry[wrapper.name] && !published(wrapper.name, wrapper.version)) {
         if (installs.some(i => i.pkg === wrapper.name && i.version === wrapper.version)) {
             problems.push(`wrappers/web/package.json: ${wrapper.name}@${wrapper.version} is installed by the docs but not on npm`);
@@ -134,7 +163,7 @@ export function collect() {
     const rows = compatibilityRows(read('COMPATIBILITY.md'));
     const docs = ['COMPATIBILITY.md', 'llms.txt', ...readdirSync(ROOT).filter(f => /^README.*\.md$/.test(f)),
         ...readdirSync(path.join(ROOT, 'wrappers/web')).filter(f => f.endsWith('.md')).map(f => `wrappers/web/${f}`),
-        ...markdownFiles('skills')];
+        ...markdownFiles('skills'), 'examples/web/p2p-multiplayer.html'];
     const wrapper = JSON.parse(read('wrappers/web/package.json'));
     return {
         enginePackage: ENGINE,
@@ -142,6 +171,7 @@ export function collect() {
         releases: releaseClaims(rows),
         installs: docs.flatMap(file => pinnedInstalls(read(file)).map(pair => ({ file, ...pair }))),
         unpinned: docs.flatMap(file => unpinnedClaims(read(file)).map(pair => ({ file, ...pair }))),
+        sources: docs.map(file => ({ file, ...sourceInstalls(read(file)) })).filter(s => s.refs.length || s.tarballs.length),
         engine: {
             'scripts/engine-api.json': JSON.parse(read('scripts/engine-api.json')).engineVersion,
             'Justfile fetch': read('Justfile').match(/^fetch version="([^"]+)"/m)?.[1],
@@ -175,7 +205,12 @@ export async function check() {
         try { releases[version] = await fetchJson(`https://api.github.com/repos/${ENGINE_REPO}/releases/tags/v${version}`, headers); }
         catch (error) { errors.push(`GitHub: ${error.message}`); }
     }));
-    const { problems, notes } = compare(facts, registry, releases);
+    const sourcePackages = {};
+    await Promise.all([...new Set(facts.sources.flatMap(s => s.refs))].map(async ref => {
+        try { sourcePackages[ref] = await fetchJson(`https://api.github.com/repos/${EXAMPLES_REPO}/contents/wrappers/web/package.json?ref=${encodeURIComponent(ref)}`, { ...headers, accept: 'application/vnd.github.raw+json' }); }
+        catch (error) { errors.push(`GitHub: ${error.message}`); }
+    }));
+    const { problems, notes } = compare(facts, registry, releases, sourcePackages);
     return { problems: [...errors, ...problems], notes };
 }
 

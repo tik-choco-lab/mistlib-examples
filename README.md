@@ -24,7 +24,7 @@ The engine itself (the Rust core and its native / WebAssembly builds) lives in
 
 To run the same demos from a copy of this repository, see
 [Run the demos locally](#for-developers-run-the-demos-locally).
-Peers connect only when they load the same engine version. [COMPATIBILITY.md](COMPATIBILITY.md)
+Use the same engine version on every peer; mixed versions are not supported. [COMPATIBILITY.md](COMPATIBILITY.md)
 lists which package versions work together and what has been verified.
 
 What has been verified: on one Linux computer (loopback relay, no STUN/TURN), the released engine 0.8.0-beta.7

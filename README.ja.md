@@ -25,7 +25,7 @@ English: [README.md](README.md) · 中文版: [README.zh-CN.md](README.zh-CN.md)
 | エンジンを直接呼ぶ、API を読む | [mistlib の README](https://github.com/tik-choco-lab/mistlib/blob/main/README.ja.md) |
 
 同じデモをこのリポジトリのコピーで動かすには、[開発者向けのローカル起動](#開発者向けのローカル起動)を参照してください。
-ピアどうしは同じエンジンバージョンを読み込んだときだけ接続します。組み合わせて使えるパッケージのバージョンと確認済みの範囲は
+すべてのピアで同じエンジンバージョンを使ってください。異なるバージョンの混在はサポート対象外です。組み合わせて使えるパッケージのバージョンと確認済みの範囲は
 [COMPATIBILITY.md](COMPATIBILITY.md)（英語）にまとめています。
 
 確認済みの範囲: 1 台の Linux PC（ループバックのリレー、STUN/TURN なし）で、リリース版のエンジン 0.8.0-beta.7 と

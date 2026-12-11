@@ -23,7 +23,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 | 直接调用引擎或查阅 API | [mistlib README](https://github.com/tik-choco-lab/mistlib/blob/main/README.zh.md) |
 
 要用本仓库的副本运行同样的演示，请参阅[开发者本地运行指南](#开发者本地运行指南)。
-只有加载相同引擎版本的节点才能互相连接。可以一起使用的软件包版本和已验证的范围见 [COMPATIBILITY.md](COMPATIBILITY.md)（英文）。
+请让所有节点使用相同的引擎版本；混用不同版本不在支持范围内。可以一起使用的软件包版本和已验证的范围见 [COMPATIBILITY.md](COMPATIBILITY.md)（英文）。
 
 已验证的范围：在一台 Linux 电脑上（环回中继，无 STUN/TURN），已发布的引擎 0.8.0-beta.7 和本仓库的 Web 封装
 在原生与浏览器（Chromium）的各种组合中，100 次试验全部完成了首次连接和消息往返，首次往返时间（中位数）为 0.28–1.05 秒

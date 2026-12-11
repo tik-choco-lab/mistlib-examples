@@ -14,7 +14,8 @@ follow those files and tell the user which file you used.
 
 ## Rule 1: one engine version on every peer
 
-Peers connect only when they load the same engine version. Have every peer print it before you
+Only the same engine version on every peer is supported; mixed versions are not, even if a
+pair happens to connect. Have every peer print it before you
 debug anything else: `getVersion()` (Web), `MistEngine.I.GetVersion()` (Unity),
 `get_version()` (Python).
 

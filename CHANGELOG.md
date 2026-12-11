@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- COMPATIBILITY.md, the READMEs and the agent skill now state that the same engine version on
+  every peer is the supported configuration and mixed versions are not supported, instead of
+  saying peers connect only on the same version. Observed mixed-version connections stay
+  recorded per pair.
+
 - COMPATIBILITY.md records that the packed Web wrapper 0.3.1-beta.8 installs next to the npm
   engine 0.8.0-beta.7 and matches the files the evaluations load, and a repeat of the loopback
   evaluation (20 of 20 trials), `just play-mode-check` and the 5-minute tutorial (3 of 3 runs

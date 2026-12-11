@@ -11,7 +11,7 @@ browser demos published on GitHub Pages. The engine itself lives in
 
 ## Where versions come from
 
-Every peer must load the same engine version, so version numbers are checked in CI.
+Only peers on the same engine version are supported, so version numbers are checked in CI.
 Change them only at their source and let the checks find the copies:
 
 | What | Source of truth |

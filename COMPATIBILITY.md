@@ -1,7 +1,10 @@
 # Compatibility and verified scope
 
-Peers connect only when they load the **same MistLib engine version**. Before you
-connect two apps, check that both sides use a row from the same column below.
+Connecting peers that load the **same MistLib engine version** is the supported
+configuration. Mixing engine versions is not supported, even where a particular pair has
+been seen to connect; such observations are recorded per pair below and do not extend to
+other pairs. Before you connect two apps, check that both sides use a row from the same
+column below.
 Each app can report the engine it loaded: `getVersion()` (Web),
 `MistEngine.I.GetVersion()` (Unity) and `get_version()` (Python).
 
@@ -35,8 +38,9 @@ Things that commonly stop the first connection:
 - The mistlib-unity package (engine 0.7.1) does not meet the browser tutorial
   (engine 0.8.0-beta.7). To connect Unity to the browser demos, use the Unity wrapper in
   this repository. Both Unity packages are named `com.tik-choco.mistlib`; install only one.
-  A native spot check in mistlib-unity saw 0.7.1 and 0.8.0-beta.6 peers connect, but mixed
-  versions are not supported and that check did not include a browser.
+  A native spot check in mistlib-unity saw 0.7.1 and 0.8.0-beta.6 peers connect. That result
+  covers only that pair, did not include a browser or engine 0.8.0-beta.7, and does not make
+  mixed versions supported.
 - Unity and Python default to a local relay (`ws://127.0.0.1:7777`), while the browser
   uses public relays. See [Exchange messages between Unity and a browser](README.md#exchange-messages-between-unity-and-a-browser).
 

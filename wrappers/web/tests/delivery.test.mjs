@@ -27,8 +27,8 @@ before(async () => {
         ${required.filter(name => name !== 'default').map(name =>
             `export function ${name}(...args) {
                 calls.push(['${name}', ...args]);
-                if ('${name}' === 'get_version') return '0.8.0-beta.7';
-                if ('${name}' === 'get_build_info') return '{"version":"0.8.0-beta.7","target":"wasm32-unknown-unknown"}';
+                if ('${name}' === 'get_version') return '0.8.0-beta.8';
+                if ('${name}' === 'get_build_info') return '{"version":"0.8.0-beta.8","target":"wasm32-unknown-unknown"}';
                 if ('${name}' === 'init_with_config' || '${name}' === 'set_log_level') return true;
                 if ('${name}' === 'leave_room_async') return Promise.resolve();
             }`
@@ -47,7 +47,7 @@ test('public codes preserve 0–2 and add ReliableUnordered = 3', () => {
     ], [0, 1, 2, 3]);
 });
 
-test('public event codes match the unified 0.8.0-beta.7 table', () => {
+test('public event codes match the unified 0.8.0-beta.8 table', () => {
     assert.deepEqual(Object.fromEntries(Object.entries(wrapper).filter(
         ([name]) => /^(MEDIA_)?EVENT_/.test(name))), {
         EVENT_RAW: 0,
@@ -152,9 +152,9 @@ test('init passes nostr_auto and the relay settings through to WASM', async () =
 
 test('metadata reads the loaded engine without claiming a node', async () => {
     calls.length = 0;
-    assert.equal(await wrapper.getVersion(), '0.8.0-beta.7');
+    assert.equal(await wrapper.getVersion(), '0.8.0-beta.8');
     assert.deepEqual(JSON.parse(await wrapper.getBuildInfo()), {
-        version: '0.8.0-beta.7', target: 'wasm32-unknown-unknown',
+        version: '0.8.0-beta.8', target: 'wasm32-unknown-unknown',
     });
     assert.deepEqual(calls, [['get_version'], ['get_build_info']]);
     const other = new wrapper.MistNode('metadata', 'ws://localhost');

@@ -2,31 +2,11 @@
 
 用于在浏览器中调用 [mistlib 引擎](https://github.com/tik-choco-lab/mistlib) 的轻量封装。
 
-引擎 0.8.0-beta.7 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
-和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) 上发布。
-安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.7。
-
 English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
-适用于引擎 0.8.0-beta.7 的 Web 封装尚未发布到 npm。请从 npm 安装引擎，从本仓库安装此封装。在应用目录中运行：
+此分支是**候选版本**：封装 `0.3.1-beta.8` 仅支持引擎 `0.8.0-beta.8`，可能尚未发布到 npm。两端应使用同一引擎；与采用其他引擎版本的 MISTL 尚无兼容性结论。参见[兼容性记录](../../COMPATIBILITY.md)。
 
-```sh
-git clone https://github.com/tik-choco-lab/mistlib-examples.git
-git -C mistlib-examples checkout ae26ca0
-npm pack ./mistlib-examples/wrappers/web
-npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
-```
-
-`checkout` 用于选择包含候选版本的提交；默认分支（`main`）仍会打包出 0.3.1-beta.7。
-`npm pack` 会输出压缩包的文件名，应为 `tik-choco-mistlib-web-0.3.1-beta.8.tgz`。
-[COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) 验证的正是这一安装方式。
-
-所有对等节点都应使用 MistLib 0.8.0-beta.7。MISTL 的 `develop`（提交 `1ea8dbf`）使用此引擎构建；已发布的 MISTL 0.4.0-beta.1
-早于此版本，未使用它。
-
-0.3.1-beta.8 是候选版本：只有在维护者批准暂存的发布后才会发布到 npm，届时本 README 将改为从 npm 安装。在此之前请不要安装
-`@tik-choco/mistlib-web@beta`，该标签为 0.3.1-beta.7，需要引擎 0.8.0-beta.6。
-可用 `npm view @tik-choco/mistlib-web@beta version peerDependencies` 查看已发布的版本。
+发布前，可在此检出版本运行 `npm pack ./wrappers/web`，并与同一版本的 CI 引擎产物一起安装到干净的应用目录。确认两个包均已发布到 npm 后，再按精确版本安装，不依赖会变化的 `beta` 标签。
 
 在浏览器应用中使用：
 
@@ -58,8 +38,8 @@ await node.joinRoomAsync('my-room');
 引擎必须使用 0.8.0-beta.7。封装版本与引擎版本独立。
 
 两个元数据函数都会初始化 WASM，无需启动节点，并返回字符串。`getBuildInfo()` 返回 JSON。
-如果加载的引擎缺少这些导出，请更新至 `@tik-choco/mistlib 0.8.0-beta.7`。
-使用本地导入映射时，请在仓库根目录重新运行 `just fetch 0.8.0-beta.7` 或 `just sync`，然后重新加载页面。
+如果加载的引擎缺少这些导出，请更新至 `@tik-choco/mistlib 0.8.0-beta.8`。
+使用本地导入映射时，请在仓库根目录重新运行 `just fetch 0.8.0-beta.8` 或 `just sync`，然后重新加载页面。
 
 ## 投递方式
 

@@ -1,5 +1,8 @@
 # Unity: first exchange with a browser, then repeated Play Mode
 
+> **Candidate checkout:** the source pins target engine `0.8.0-beta.8`; the install commands using beta.7 below refer to the previous verified baseline. For beta.8 testing, use the exact CI engine candidate; do not assume it is published or mix it with beta.7.
+
+
 This is the recommended Unity path: the Unity wrapper in this repository (`wrappers/unity`,
 C# API `MistLib.MistEngine`) with engine 0.8.0-beta.7. The source for these steps is the README
 section [Exchange messages between Unity and a browser](../../../README.md#exchange-messages-between-unity-and-a-browser)

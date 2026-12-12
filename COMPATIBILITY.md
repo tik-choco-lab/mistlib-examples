@@ -98,6 +98,19 @@ pages in 3 of 3 runs (connected after 2.7–3.7 s), loading the engine from jsDe
 on GitHub Pages still serves engine 0.8.0-beta.6 until this change reaches `main`; it has not been
 opened there with 0.8.0-beta.7.
 
+The first connection of the tutorial was checked again on 2026-12-12 through the public relays,
+after a report that two tabs in a cloud-hosted Chrome both kept waiting. All peers ran on one
+Linux computer with one internet connection:
+
+| Case | Result |
+| --- | --- |
+| Tutorial on GitHub Pages (engine 0.8.0-beta.6), two Chromium pages | Round trip in 3 of 3 runs |
+| This repository on `localhost` (engine 0.8.0-beta.7), Chromium and Firefox | Round trip in 1 of 1 run |
+| WebRTC without direct UDP (`--force-webrtc-ip-handling-policy=disable_non_proxied_udp`), both engines | Both pages keep waiting, as in the report. The peers find each other but no connection opens; the tutorial now says so |
+| No relay reachable | The tutorial reports that it could not start the connection; it does not show the waiting message |
+
+Blocked UDP reproduces the symptom, but the cause in the reported environment is not confirmed.
+
 `just play-mode-check` calls the native library in the same order as repeated Play Mode
 sessions in one Unity Editor. It needs internet access for the public relays.
 `just unity-check-selftest` replaces Unity with the Python wrapper, so it runs no C#; see
@@ -181,7 +194,7 @@ the late `RoomJoinFailed` when Play Mode ends (see the
   release is approved.
 - Connecting to MISTL, and peers on different engine versions (for example 0.8.0-beta.6 and
   0.8.0-beta.7). Mixed versions are not supported.
-- Firefox, Safari and other WebKit browsers, and phones.
+- Firefox beyond the single tutorial run above, Safari and other WebKit browsers, and phones.
 - Real networks: two devices on one LAN, devices behind different home routers, mobile
   data or CGNAT, and blocked UDP. MistLib ships no TURN server, so connections through
   strict NATs or firewalls may fail.

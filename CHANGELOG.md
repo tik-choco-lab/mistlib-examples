@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The 5-minute tutorial no longer shows only "Waiting for another tab or device to connect"
+  when the first connection does not happen. It says when the other side has been found and is
+  connecting, and after a while tells apart two cases, each with what to try (English, Japanese
+  and Chinese): nobody has been found for 30 seconds, or someone was found but no direct
+  connection opened within 20 seconds. `?waitHint=<seconds>` shortens both for testing.
+
 - The temporary Web wrapper install now checks out mistlib-examples commit `ae26ca0` before
   `npm pack`. A plain clone gets `main`, which still packs 0.3.1-beta.7, so the documented
   `0.3.1-beta.8` tarball was never created. `just check-published` now reads

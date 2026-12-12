@@ -76,7 +76,7 @@ check:
     for f in wrappers/web/*.js; do node --check "$f"; done
     node scripts/check-engine-api.mjs --source
     {{py}} -m unittest discover -s wrappers/python/tests
-    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs wrappers/web/tests/*.mjs scripts/peer-eval/lib.test.mjs scripts/unity-check/*.test.mjs scripts/check-skills.test.mjs scripts/check-published.test.mjs
+    node --test scripts/publish-web.test.mjs scripts/build-pages.test.mjs scripts/last-room.test.mjs scripts/wait-progress.test.mjs wrappers/web/tests/*.mjs scripts/peer-eval/lib.test.mjs scripts/unity-check/*.test.mjs scripts/check-skills.test.mjs scripts/check-published.test.mjs
     bash scripts/sync-mistlib.test.sh
     @echo "OK"
 

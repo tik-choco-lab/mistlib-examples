@@ -35,6 +35,7 @@
 </script>
 <script type="module">
 import { retryButton, showDemoError } from '../shared/engine-error.js';
+import { createWaitProgress, waitHintDelays } from '../shared/wait-progress.js';
 
 const $ = id => document.getElementById(id);
 let loadingEngine = false;
@@ -46,6 +47,9 @@ const strings = {
   en: {
     copied: 'Copied', copyManually: 'Copy the link manually',
     waiting: 'Waiting for another tab or device to connect.',
+    connecting: 'Found another tab or device. Connecting…',
+    notFound: 'No other tab or device has been found yet. Check that the other side opened the same room link, including everything after #, and that it shows no error. If both are fine, reload both. This page keeps looking.',
+    notConnected: 'Another tab or device was found, but a direct connection has not opened. The room link is correct. A network, VPN or browser setting on either side may be blocking direct connections (WebRTC). Try the same Wi-Fi, turn off VPNs, or use a network outside work or school. If both tabs are on one computer, try another browser or device. This page keeps retrying.',
     complete: 'Round trip complete! You sent and received a message.',
     received: 'Message received! Send a reply from this tab.',
     sent: 'Message sent. Send a reply from the other tab.',
@@ -59,6 +63,9 @@ const strings = {
     roomLink: 'ルームリンク', copy: 'コピー', starting: '起動中…', message: 'メッセージ', send: '送信',
     copied: 'コピー済み', copyManually: 'リンクを手動でコピー',
     waiting: '別のタブまたは端末の接続を待っています。',
+    connecting: '相手のタブまたは端末が見つかりました。接続しています…',
+    notFound: '相手のタブまたは端末がまだ見つかりません。相手側で同じルームリンク（# より後ろも含む）を開いているか、相手側にエラーが出ていないか確認してください。どちらも問題なければ、両方を再読み込みしてください。このページは引き続き相手を探します。',
+    notConnected: '相手は見つかりましたが、直接の接続を確立できていません。ルームリンクは正しく開けています。どちらかのネットワーク、VPN、ブラウザーの設定が直接接続（WebRTC）を遮断している可能性があります。同じ Wi-Fi につなぐ、VPN をオフにする、職場や学校以外のネットワークを使う、などをお試しください。1 台のコンピューターで 2 つのタブを開いている場合は、別のブラウザーや端末もお試しください。このページは自動で再試行を続けます。',
     complete: 'メッセージが往復しました！送信と受信ができました。',
     received: 'メッセージを受信しました！このタブから返信してください。',
     sent: 'メッセージを送信しました。相手のタブから返信してください。',
@@ -75,6 +82,9 @@ const strings = {
     roomLink: '房间链接', copy: '复制', starting: '正在启动…', message: '消息', send: '发送',
     copied: '已复制', copyManually: '请手动复制链接',
     waiting: '正在等待另一个标签页或设备连接。',
+    connecting: '已找到另一个标签页或设备，正在连接…',
+    notFound: '尚未找到另一个标签页或设备。请确认对方打开了同一个房间链接（包括 # 之后的全部内容），并且对方页面没有显示错误。如果都没有问题，请重新加载两个页面。本页面会继续寻找。',
+    notConnected: '已找到另一个标签页或设备，但尚未建立直接连接。房间链接没有问题。任意一方的网络、VPN 或浏览器设置可能阻止了直接连接（WebRTC）。请尝试连接同一个 Wi-Fi、关闭 VPN，或使用公司或学校以外的网络。如果两个标签页在同一台电脑上，请换用其他浏览器或设备。本页面会自动继续重试。',
     complete: '消息往返完成！发送和接收都成功了。',
     received: '收到消息！请从此标签页回复。',
     sent: '消息已发送。请从另一个标签页回复。',
@@ -124,12 +134,15 @@ try {
     EVENT_RAW, DELIVERY_RELIABLE } = await import('../../../wrappers/web/index.js');
   const room = 'text-chat';
   const peers = new Map();
+  const waitProgress = createWaitProgress(waitHintDelays(url.searchParams));
+  let joined = false;
   const updateProgress = () => {
     $('send').disabled = peers.size === 0;
     const exchanges = [...peers.values()];
     let status;
     if (peers.size === 0) {
-      status = strings.waiting;
+      if (!joined) return;
+      status = strings[waitProgress.update((node.getStats().nodes ?? []).map(({ id }) => id))];
     } else if (exchanges.some(({ sent, received }) => sent && received)) {
       status = strings.complete;
     } else if (exchanges.some(({ received }) => received)) {
@@ -147,6 +160,7 @@ try {
   node.onEvent((type, peer, bytes) => {
     if (startupFailed) return;
     if (type === EVENT_PEER_CONNECTED) {
+      waitProgress.connected(peer);
       if (!peers.has(peer)) peers.set(peer, { sent: false, received: false });
       $('events').textContent += 'PEER_CONNECTED\n';
     }
@@ -157,7 +171,8 @@ try {
       const exchange = peers.get(peer);
       if (exchange) exchange.received = true;
     }
-    updateProgress();
+    // Deferred so that getStats() does not re-enter the engine from its own callback.
+    queueMicrotask(updateProgress);
   });
   $('chat').onsubmit = event => {
     event.preventDefault();
@@ -172,7 +187,10 @@ try {
   await node.init();
   loadingEngine = false;
   await node.joinRoomAsync(room);
+  joined = true;
   updateProgress();
+  // Finding a peer has no event, so look again while nobody is connected.
+  setInterval(() => { if (peers.size === 0) updateProgress(); }, 1000);
 } catch (error) {
   startupFailed = true;
   $('send').disabled = true;

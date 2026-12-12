@@ -177,12 +177,12 @@ test('missing metadata exports explain how to refresh a stale engine', async () 
         for (const read of [old.getVersion, old.getBuildInfo]) {
             await assert.rejects(read(), error => {
                 assert.match(error.message, new RegExp(missing));
-                assert.match(error.message, /@tik-choco\/mistlib 0\.8\.0-beta\.7/);
-                assert.match(error.message, /just fetch 0\.8\.0-beta\.7 \/ just sync/);
+                assert.match(error.message, /@tik-choco\/mistlib 0\.8\.0-beta\.8/);
+                assert.match(error.message, /just fetch 0\.8\.0-beta\.8 \/ just sync/);
                 return true;
             });
         }
-        await assert.rejects(new old.MistNode('stale', 'ws://localhost').init(), /0\.8\.0-beta\.7/);
+        await assert.rejects(new old.MistNode('stale', 'ws://localhost').init(), /0\.8\.0-beta\.8/);
     }
 });
 

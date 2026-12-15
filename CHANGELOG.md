@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The Japanese and Chinese demo lists now open the 5-minute tutorial and the P2P multiplayer
+  guide in the language of the list, whatever the browser language. The Chinese list no longer
+  says that the tutorial is only in English and Japanese.
+
 - The 5-minute tutorial no longer shows only "Waiting for another tab or device to connect"
   when the first connection does not happen. It says when the other side has been found and is
   connecting, and after a while tells apart two cases, each with what to try (English, Japanese

@@ -67,6 +67,17 @@ test('the site root shows the demo chooser with links into examples/web/', () =>
   assert.match(html, /href="game\/\?lang=en"/);
 });
 
+test('the Japanese and Chinese choosers pass their language to the tutorial and the guide', () => {
+  for (const lang of ['ja', 'zh-CN']) {
+    const html = fs.readFileSync(path.join(site, `examples/web/demos.${lang}.html`), 'utf8');
+    for (const page of ['tutorial/', 'p2p-multiplayer.html']) {
+      const links = Array.from(html.matchAll(/href="([^"]+)"/g), ([, href]) => href)
+        .filter(href => href.split(/[?#]/)[0] === page);
+      assert.deepEqual(links, [`${page}?lang=${lang}`], `demos.${lang}.html`);
+    }
+  }
+});
+
 test('the site is served as-is, without Jekyll', () => {
   assert.ok(fs.existsSync(path.join(site, '.nojekyll')));
 });

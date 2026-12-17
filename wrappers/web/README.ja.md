@@ -2,34 +2,11 @@
 
 [mistlib エンジン](https://github.com/tik-choco-lab/mistlib) をブラウザから利用するための薄いラッパーです。
 
-エンジン 0.8.0-beta.7 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) で公開されています。
-セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
-このラッパーはエンジン 0.8.0-beta.7 専用です。
-
 English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
-エンジン 0.8.0-beta.7 用の Web ラッパーはまだ npm にありません。エンジンは npm から、このラッパーはこのリポジトリから
-インストールします。アプリのディレクトリで次を実行してください。
+このブランチは**リリース候補**です。ラッパー `0.3.1-beta.8` はエンジン `0.8.0-beta.8` 専用で、npm 未公開の場合があります。両端で同じエンジンを使ってください。別バージョンを使う MISTL との互換性は未確認です。[互換性の記録](../../COMPATIBILITY.md)を参照してください。
 
-```sh
-git clone https://github.com/tik-choco-lab/mistlib-examples.git
-git -C mistlib-examples checkout ae26ca0
-npm pack ./mistlib-examples/wrappers/web
-npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
-```
-
-`checkout` でリリース候補を含むコミットを選びます。既定のブランチ（`main`）のままでは 0.3.1-beta.7 が作られます。
-`npm pack` が表示するファイル名が `tik-choco-mistlib-web-0.3.1-beta.8.tgz` であることを確かめてください。
-[COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) で確認したのはこの手順です。
-
-すべてのピアで MistLib 0.8.0-beta.7 を使用してください。MISTL の `develop`（コミット `1ea8dbf`）はこのエンジンでビルドされます。
-リリース済みの MISTL 0.4.0-beta.1 はそれより前のエンジンを使っています。
-
-0.3.1-beta.8 はリリース候補です。メンテナーがステージ済みのリリースを承認してはじめて npm に公開され、そのときにこの README も
-npm からのインストールに切り替えます。それまでは `@tik-choco/mistlib-web@beta` をインストールしないでください。このタグは
-0.3.1-beta.7 で、エンジン 0.8.0-beta.6 が必要です。公開中の版は
-`npm view @tik-choco/mistlib-web@beta version peerDependencies` で確認できます。
+公開前はこのチェックアウトで `npm pack ./wrappers/web` を実行し、クリーンなアプリに CI の同一版エンジン候補と一緒に導入します。npm で両方の配布物を確認した後は、`beta` タグ任せにせず、バージョンを指定して導入してください。
 
 ブラウザアプリケーションでの使用例：
 
@@ -64,8 +41,8 @@ Web 版の既定のリレー一覧は空です。
 
 メタデータ取得関数はいずれもノードを起動せずに WASM を初期化し、文字列を返します。
 `getBuildInfo()` の戻り値は JSON です。読み込んだエンジンにこれらのエクスポートがない場合は、
-`@tik-choco/mistlib 0.8.0-beta.7` に更新してください。ローカルのインポートマップを使う場合は、
-リポジトリのルートで `just fetch 0.8.0-beta.7` または `just sync` を再実行し、ページを再読み込みしてください。
+`@tik-choco/mistlib 0.8.0-beta.8` に更新してください。ローカルのインポートマップを使う場合は、
+リポジトリのルートで `just fetch 0.8.0-beta.8` または `just sync` を再実行し、ページを再読み込みしてください。
 
 ## 配信方式
 

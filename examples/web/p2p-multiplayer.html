@@ -18,9 +18,9 @@
   <h2 data-text="install">Install</h2>
   <p data-text="installText">For an npm project, install the WASM engine from npm and the Web wrapper from the mistlib-examples repository; the wrapper for this engine is not on npm yet. Serve your app over HTTPS or localhost. The shared board loads the engine from a CDN and the wrapper from this site.</p>
   <pre><code>git clone https://github.com/tik-choco-lab/mistlib-examples.git
-git -C mistlib-examples checkout ae26ca0
+git -C mistlib-examples checkout release-prep/web-engine-beta.8
 npm pack ./mistlib-examples/wrappers/web
-npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz</code></pre>
+npm i @tik-choco/mistlib@0.8.0-beta.8 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz</code></pre>
 
   <h2 data-text="join">Join and synchronize</h2>
   <p data-text="joinText">Open the app and share its URL including the fragment. Each browser gets a fresh node ID. Use the same room name, invite salt and invite code on every peer. Nostr handles discovery and WebRTC carries game state.</p>

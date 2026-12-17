@@ -1,5 +1,8 @@
 # Browser: from the tutorial to the user's app
 
+> **Candidate checkout:** the source pins target engine `0.8.0-beta.8`; the install commands using beta.7 below refer to the previous verified baseline. For beta.8 testing, use the exact CI engine candidate; do not assume it is published or mix it with beta.7.
+
+
 The smallest working browser peer is `examples/web/tutorial/index.html` in mistlib-examples.
 It loads engine 0.8.0-beta.7 from jsDelivr through an import map and the Web wrapper from
 `wrappers/web/index.js`. The [Web wrapper README](../../../wrappers/web/README.md) is the

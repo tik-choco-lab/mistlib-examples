@@ -5,6 +5,9 @@ description: Add MistLib peer-to-peer messaging to a browser app, a Unity projec
 
 # MistLib from the mistlib-examples samples
 
+> **Candidate checkout:** the source pins target engine `0.8.0-beta.8`; the install commands using beta.7 below refer to the previous verified baseline. For beta.8 testing, use the exact CI engine candidate; do not assume it is published or mix it with beta.7.
+
+
 MistLib connects browsers, Unity and Python apps peer to peer. Peers find each other through
 Nostr relays, so there is no signaling or game server to run. This skill covers the samples and
 wrappers of [mistlib-examples](https://github.com/tik-choco-lab/mistlib-examples), which target

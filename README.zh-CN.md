@@ -1,5 +1,7 @@
 # mistlib-examples
 
+> **候选版本：** 此分支的源码固定使用引擎 `0.8.0-beta.8`。以下发布链接和测量记录对应此前的 beta.7 基线。参见[候选版本说明](COMPATIBILITY.md#engine-beta8-release-candidate)。
+
 在这里试用 **[MistLib](https://github.com/tik-choco-lab/mistlib)**。MistLib 让浏览器、Unity 和 Python 应用以点对点方式互联，
 收发消息、共享存储和媒体。节点通过公共 Nostr 中继发现彼此，因此无需运行信令服务器或游戏服务器。
 

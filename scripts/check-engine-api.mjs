@@ -9,13 +9,15 @@
 //
 //   node scripts/check-engine-api.mjs <version>
 //   node scripts/check-engine-api.mjs --source   (offline, no artifacts needed)
+//   node scripts/check-engine-api.mjs <version> <engine.tgz> <wrapper.tgz>
+//       (offline: the unpublished tarballs together, instead of the npm engine)
 //
 // Installs the exact version into a scratch directory and imports it, rather
 // than grepping the source, so the check fails the same way a browser would.
 
 import { execSync } from "node:child_process";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -25,8 +27,9 @@ const { engineVersion, required, events, mediaEvents } = JSON.parse(
     readFileSync(join(here, "engine-api.json"), "utf8"));
 const sourceOnly = process.argv[2] === "--source";
 const version = sourceOnly ? engineVersion : process.argv[2];
-if (!version || process.argv.length !== 3) {
-    console.error("usage: node scripts/check-engine-api.mjs <version> | --source");
+const tarballs = process.argv.slice(3);
+if (!version || ![0, 2].includes(tarballs.length) || (sourceOnly && tarballs.length)) {
+    console.error("usage: node scripts/check-engine-api.mjs <version> [<engine.tgz> <wrapper.tgz>] | --source");
     process.exit(2);
 }
 // npm is run through the shell (on Windows it's npm.cmd, which can't be spawned
@@ -79,12 +82,20 @@ if (sourceOnly) {
 const dir = mkdtempSync(join(tmpdir(), "mistlib-api-"));
 try {
     execSync("npm init -y", { cwd: dir, stdio: "ignore" });
-    execSync(`npm install @tik-choco/mistlib@${version}`, {
+    // Copied under fixed names so that no path reaches the shell. npm rejects the
+    // install when the engine does not satisfy the wrapper's peer dependency.
+    tarballs.forEach((file, i) => copyFileSync(file, join(dir, `package-${i}.tgz`)));
+    const packages = tarballs.length
+        ? `--offline ${tarballs.map((_, i) => `./package-${i}.tgz`).join(" ")}`
+        : `@tik-choco/mistlib@${version}`;
+    execSync(`npm install ${packages}`, {
         cwd: dir,
         stdio: "inherit",
     });
 
-    const entry = join(dir, "node_modules/@tik-choco/mistlib/mistlib_wasm.js");
+    const installed = join(dir, "node_modules/@tik-choco/mistlib");
+    assert.equal(JSON.parse(readFileSync(join(installed, "package.json"), "utf8")).version, version);
+    const entry = join(installed, "mistlib_wasm.js");
     const mod = await import(pathToFileURL(entry).href);
 
     const missing = required.filter((name) => mod[name] === undefined);

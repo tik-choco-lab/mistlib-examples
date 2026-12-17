@@ -262,6 +262,7 @@ We use [just](https://github.com/casey/just). Run `just` to list the recipes.
 | `just proto` | Regenerate the Python stubs from `log.proto` |
 | `just check` | Check Python / JavaScript syntax, engine API consistency, wrapper unit tests, release-script tests, and that the agent skills match the guides |
 | `just check-published` | Check that the versions and npm dist-tags in the guides match npm and GitHub Releases (needs internet access; also runs daily in CI) |
+| `just candidate-check <dir>` | Check the unpublished Web candidate together with unpublished engine archives, in a separate tree ([details](scripts/candidate/README.md)) |
 | `just play-mode-check` | Replay repeated Unity Play Mode sessions against the native engine (needs internet access) |
 | `just peer-eval` | Measure first connection, message round trips and reconnection between native and browser peers on this computer only ([details](scripts/peer-eval/README.md)) |
 | `just unity-project <dir>` / `just unity-browser-peer` | Create a clean Unity project and run the browser side of the two Unity checks ([details](scripts/unity-check/README.md)) |

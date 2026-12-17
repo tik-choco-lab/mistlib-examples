@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New `just candidate-check <dir>` checks the unpublished Web wrapper 0.3.1-beta.8 together with
+  the unpublished engine 0.8.0-beta.8 archives, without npm, jsDelivr or GitHub Releases having
+  that engine. The pinned versions and the existing checks do not change.
+  [scripts/candidate](scripts/candidate/README.md) separates what can be checked before the engine
+  is published from what can be checked only afterwards.
+
 - The Japanese and Chinese demo lists now open the 5-minute tutorial and the P2P multiplayer
   guide in the language of the list, whatever the browser language. The Chinese list no longer
   says that the tutorial is only in English and Japanese.

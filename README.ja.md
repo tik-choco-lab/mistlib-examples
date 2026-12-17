@@ -256,6 +256,7 @@ web のデモは各ページの import map 経由で CDN からエンジンを�
 | `just proto` | `log.proto` から Python スタブを再生成 |
 | `just check` | Python / JavaScript の構文、エンジン API の整合性、ラッパーの単体テスト、リリーススクリプトのテスト、エージェントスキルとガイドの一致 |
 | `just check-published` | ガイドに書いたバージョンと npm の dist-tag が npm と GitHub リリースに一致するか確かめる（インターネット接続が必要。CI でも毎日実行） |
+| `just candidate-check <dir>` | 未公開の Web 候補を、未公開のエンジンの配布物と組にして、別のツリーで検査する（[手順](scripts/candidate/README.md)） |
 | `just play-mode-check` | Unity の Play Mode の繰り返しをネイティブエンジンで再現して確かめる（インターネット接続が必要） |
 | `just peer-eval` | ネイティブとブラウザのピア間の初回接続・メッセージ往復・再接続を、この PC の中だけで測る（[詳細](scripts/peer-eval/README.md)、英語） |
 | `just unity-project <dir>` / `just unity-browser-peer` | まっさらな Unity プロジェクトを作り、Unity の 2 つの確認のブラウザ側を実行する（[詳細](scripts/unity-check/README.md)、英語） |

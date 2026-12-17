@@ -229,6 +229,7 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构�
 | `just proto` | 根据 `log.proto` 重新生成 Python 存根 |
 | `just check` | 检查 Python / JavaScript 语法和引擎 API 一致性，运行封装的单元测试和发布脚本的测试，并检查智能体技能与指南是否一致 |
 | `just check-published` | 检查指南中的版本和 npm dist-tag 是否与 npm 及 GitHub Releases 一致（需要联网；CI 每天也会运行） |
+| `just candidate-check <dir>` | 在单独的目录树中，将未发布的 Web 候选版本与未发布的引擎归档配套检查（[说明](scripts/candidate/README.md)） |
 | `just play-mode-check` | 用原生引擎重现 Unity 反复进入 Play Mode 的调用顺序并进行检查（需要联网） |
 | `just peer-eval` | 仅在本机内测量原生与浏览器节点之间的首次连接、消息往返和重新连接（[详情](scripts/peer-eval/README.md)，英文） |
 | `just unity-project <dir>` / `just unity-browser-peer` | 创建全新的 Unity 项目，并运行两项 Unity 检查的浏览器一侧（[详情](scripts/unity-check/README.md)，英文） |

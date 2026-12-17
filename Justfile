@@ -84,6 +84,11 @@ check:
 check-published:
     node scripts/check-published.mjs
 
+# 未公開の Web 候補とエンジン候補を組にして検査する。npm の未公開版には依存しない (scripts/candidate/README.md)。
+# 例: just candidate-check target/engine-dist
+candidate-check engine_dir:
+    bash scripts/candidate/check.sh {{quote(engine_dir)}}
+
 # Unity Editor で Play Mode を繰り返したときと同じ順序でネイティブエンジンを呼び、再参加と再接続を確かめる。
 # 公開 Nostr リレーを使うためインターネット接続が必要 (先に just fetch)。例: just play-mode-check --sessions 5
 play-mode-check *args:

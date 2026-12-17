@@ -1,0 +1,1577 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index be95fa7..7fa5542 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -8,12 +8,18 @@
+   and Chinese): nobody has been found for 30 seconds, or someone was found but no direct
+   connection opened within 20 seconds. `?waitHint=<seconds>` shortens both for testing.
+ 
+-- The temporary Web wrapper install now checks out mistlib-examples commit `ae26ca0` before
++- The temporary Web wrapper install now checks out mistlib-examples commit `8a3355f` before
+   `npm pack`. A plain clone gets `main`, which still packs 0.3.1-beta.7, so the documented
+   `0.3.1-beta.8` tarball was never created. `just check-published` now reads
+   `wrappers/web/package.json` at the commit the guides name and fails when its version or
+   engine requirement differs from the install command, or when a guide omits the commit.
+ 
++- The READMEs, COMPATIBILITY.md and the agent skill now name engine 0.8.0-beta.8 in every install
++  command and requirement. `just fetch 0.8.0-beta.7` was still documented, but the script on this
++  branch accepts only 0.8.0-beta.8. `just fetch` also compared the downloaded Wasm package with
++  beta.7 and would have rejected beta.8. `just check` now fails when a guide fetches a version
++  other than the one in the Justfile. Records of what beta.7 fixed or was measured with are kept.
++
+ - The Web wrapper README, the P2P multiplayer guide, COMPATIBILITY.md and the agent skill no
+   longer tell readers to install `@tik-choco/mistlib-web@0.3.1-beta.8` from npm, where it is not
+   published. They install the engine from npm and the wrapper packed from `wrappers/web`, and
+diff --git a/COMPATIBILITY.md b/COMPATIBILITY.md
+index 8540090..fa50932 100644
+--- a/COMPATIBILITY.md
++++ b/COMPATIBILITY.md
+@@ -12,30 +12,31 @@ Last checked: 2026-12-12.
+ 
+ ## Engine beta.8 release candidate
+ 
+-This branch pairs Web wrapper `0.3.1-beta.8` with engine `0.8.0-beta.8` exactly. Its source pins are advanced for candidate testing; the table and measurements below record the previous beta.7 baseline, not a beta.8 validation or availability claim. Do not deploy the revised Pages import maps before the exact engine package is on npm and resolvable from the CDN. Verify a clean install with the exact artifacts and recheck the supported platform matrix before publishing. MISTL builds using beta.7 and the current deployed tutorials are separate test targets.
++This branch pairs Web wrapper `0.3.1-beta.8` with engine `0.8.0-beta.8` exactly. Its source pins are advanced for candidate testing; the tables list the candidate, and their install commands work only once the engine is on npm and GitHub Releases. The checks and measurements under "What has been verified" and later record the previous beta.7 baseline, not a beta.8 validation. Do not deploy the revised Pages import maps before the exact engine package is on npm and resolvable from the CDN. Verify a clean install with the exact artifacts and recheck the supported platform matrix before publishing. MISTL builds using beta.7 and the current deployed tutorials are separate test targets.
+ 
+-## Which versions work together (beta.7 baseline)
++## Which versions work together
+ 
+-| Package | Works with the demos in this repository (engine 0.8.0-beta.7) | Older release line (engine 0.7.x) |
++| Package | Works with the demos in this repository (engine 0.8.0-beta.8) | Older release line (engine 0.7.x) |
+ | --- | --- | --- |
+-| Browser demos and tutorial ([GitHub Pages](https://tik-choco-lab.github.io/mistlib-examples/)) | Load `@tik-choco/mistlib@0.8.0-beta.7` from jsDelivr | — |
+-| `@tik-choco/mistlib` (npm, engine WASM) | `0.8.0-beta.7` (`beta` tag) | `0.7.3` (`latest` tag) |
+-| `@tik-choco/mistlib-web` (npm, Web wrapper) | Not on npm yet. Install `wrappers/web` from this repository (see below); it becomes `0.3.1-beta.8`, a release candidate awaiting approval. npm has `0.3.1-beta.7` (`beta` tag), which requires engine 0.8.0-beta.6 and does not meet the demos | `0.3.0` (`latest` tag), which requires engine 0.7.1 |
+-| Native engine ([mistlib releases](https://github.com/tik-choco-lab/mistlib/releases)) | `v0.8.0-beta.7` (`just fetch 0.8.0-beta.7`) | `v0.7.3` |
+-| Unity wrapper in this repository (`wrappers/unity`, `MistLib.MistEngine`) | Engine 0.8.0-beta.7 from `just fetch` | — |
++| Browser demos and tutorial ([GitHub Pages](https://tik-choco-lab.github.io/mistlib-examples/)) | Load `@tik-choco/mistlib@0.8.0-beta.8` from jsDelivr | — |
++| `@tik-choco/mistlib` (npm, engine WASM) | 0.8.0-beta.8 once it is published. npm has `0.8.0-beta.7` (`beta` tag) | `0.7.3` (`latest` tag) |
++| `@tik-choco/mistlib-web` (npm, Web wrapper) | Not on npm. `wrappers/web` in this branch is the release candidate `0.3.1-beta.8` (see below). npm has `0.3.1-beta.7` (`beta` tag), which requires engine 0.8.0-beta.6 and does not meet the demos | `0.3.0` (`latest` tag), which requires engine 0.7.1 |
++| Native engine ([mistlib releases](https://github.com/tik-choco-lab/mistlib/releases)) | `v0.8.0-beta.8` (`just fetch 0.8.0-beta.8`) | `v0.7.3` |
++| Unity wrapper in this repository (`wrappers/unity`, `MistLib.MistEngine`) | Engine 0.8.0-beta.8 from `just fetch` | — |
+ | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) (`TikChoco.MistLib.MistClient`) | — | Bundles engine 0.7.1 |
+-| Python wrapper (`wrappers/python`) | Engine 0.8.0-beta.7 from `just fetch` | — |
++| Python wrapper (`wrappers/python`) | Engine 0.8.0-beta.8 from `just fetch` | — |
+ 
+ Things that commonly stop the first connection:
+ 
+ - `npm i @tik-choco/mistlib-web` without a version installs `0.3.0` (`latest`), which
+   needs engine 0.7.1 and does not meet the browser demos.
+-- The Web wrapper for engine 0.8.0-beta.7 is not on npm yet. `@tik-choco/mistlib-web@beta`
++- The Web wrapper for engine 0.8.0-beta.8 is not on npm yet. `@tik-choco/mistlib-web@beta`
+   (0.3.1-beta.7) requires engine 0.8.0-beta.6. Until the release candidate 0.3.1-beta.8 is
+-  approved and published, install the engine from npm and the wrapper from this repository:
++  approved and published, install the engine from npm (engine 0.8.0-beta.8 has to be published
++  first) and the wrapper from this repository:
+   `git clone https://github.com/tik-choco-lab/mistlib-examples.git`,
+-  `git -C mistlib-examples checkout ae26ca0`, `npm pack ./mistlib-examples/wrappers/web`, then
+-  `npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz`. Check what npm
++  `git -C mistlib-examples checkout 8a3355f`, `npm pack ./mistlib-examples/wrappers/web`, then
++  `npm i @tik-choco/mistlib@0.8.0-beta.8 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz`. Check what npm
+   has with `npm view @tik-choco/mistlib-web@beta version peerDependencies`. The checkout is
+   needed because the default branch (`main`) still packs 0.3.1-beta.7. The demos load the
+   wrapper from this repository, so they are not affected.
+@@ -43,7 +44,7 @@ Things that commonly stop the first connection:
+   commit the release reports in `getBuildInfo()`). The released MISTL 0.4.0-beta.1 was built
+   from an earlier engine. Connecting MISTL and these demos was not tested here.
+ - The mistlib-unity package (engine 0.7.1) does not meet the browser tutorial
+-  (engine 0.8.0-beta.7). To connect Unity to the browser demos, use the Unity wrapper in
++  (engine 0.8.0-beta.8). To connect Unity to the browser demos, use the Unity wrapper in
+   this repository. Both Unity packages are named `com.tik-choco.mistlib`; install only one.
+   A native spot check in mistlib-unity saw 0.7.1 and 0.8.0-beta.6 peers connect. That result
+   covers only that pair, did not include a browser or engine 0.8.0-beta.7, and does not make
+@@ -55,10 +56,10 @@ Things that commonly stop the first connection:
+ 
+ | | Unity wrapper in this repository (**recommended**) | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) |
+ | --- | --- | --- |
+-| Use it when | Unity talks to browsers, the demos here, Python, or native `v0.8.0-beta.7`. The default for new Unity work | Every peer is Unity or native on engine 0.7.1, and you want a Git URL install with the engine bundled |
++| Use it when | Unity talks to browsers, the demos here, Python, or native `v0.8.0-beta.8`. The default for new Unity work | Every peer is Unity or native on engine 0.7.1, and you want a Git URL install with the engine bundled |
+ | C# API | `MistLib.MistEngine` | `TikChoco.MistLib.MistClient`, `MistRuntimeHost` |
+-| Package version / engine | `0.2.0` / 0.8.0-beta.7 from `just fetch 0.8.0-beta.7` | `0.7.1` / 0.7.1, bundled |
+-| Install | Clone this repository, run `just fetch 0.8.0-beta.7`, then **Install package from disk** with `wrappers/unity/MistLib/package.json` | UPM Git URL, tag `v0.7.1` |
++| Package version / engine | `0.2.0` / 0.8.0-beta.8 from `just fetch 0.8.0-beta.8` | `0.7.1` / 0.7.1, bundled |
++| Install | Clone this repository, run `just fetch 0.8.0-beta.8`, then **Install package from disk** with `wrappers/unity/MistLib/package.json` | UPM Git URL, tag `v0.7.1` |
+ | Meets the browser tutorial | Yes | No |
+ | Checked in a Unity Editor | No | No |
+ 
+@@ -75,7 +76,7 @@ file or the README.
+ | Package | Platforms |
+ | --- | --- |
+ | Browser demos | Current desktop and mobile browsers in a secure context (`https://` or `localhost`) |
+-| Native engine 0.8.0-beta.7 | Linux x86_64, Windows x86_64, macOS on Apple silicon |
++| Native engine 0.8.0-beta.8 | Linux x86_64, Windows x86_64, macOS on Apple silicon |
+ | Unity wrapper | Unity 6 (6000.0) or newer, on the native engine platforms above |
+ | Python wrapper | Python 3 on the native engine platforms above |
+ 
+diff --git a/README.ja.md b/README.ja.md
+index 9bf3521..da7f7ca 100644
+--- a/README.ja.md
++++ b/README.ja.md
+@@ -1,6 +1,6 @@
+ # mistlib-examples
+ 
+-> **リリース候補:** このブランチの設定はエンジン `0.8.0-beta.8` を指定します。以下の公開済みインストール先や測定記録は従来の beta.7 のものです。[候補版の範囲](COMPATIBILITY.md#engine-beta8-release-candidate)を参照してください。
++> **リリース候補:** このブランチの設定と導入手順はエンジン `0.8.0-beta.8` を指定します。手順が使えるのは、このエンジンが npm と GitHub Releases に公開された後です。以下の測定記録は従来の beta.7 のものです。[候補版の範囲](COMPATIBILITY.md#engine-beta8-release-candidate)を参照してください。
+ 
+ **[MistLib](https://github.com/tik-choco-lab/mistlib)** を試すためのリポジトリです。MistLib は、ブラウザ、
+ Unity、Python のアプリを P2P でつなぎ、メッセージ、共有ストレージ、メディアをやり取りします。
+@@ -82,7 +82,7 @@ MistNet から来た方へ: MistNet は Unity 専用の旧ライブラリです
+ 
+ | Unity アプリの通信相手 | 使うもの |
+ | --- | --- |
+-| ブラウザ、このリポジトリのデモ、Python、ほかの Unity アプリ。**新しいプロジェクトにはこちらを推奨** | このリポジトリの Unity ラッパー（`wrappers/unity`、C# API は `MistLib.MistEngine`、エンジン 0.8.0-beta.7）。以下の手順はこれを使います |
++| ブラウザ、このリポジトリのデモ、Python、ほかの Unity アプリ。**新しいプロジェクトにはこちらを推奨** | このリポジトリの Unity ラッパー（`wrappers/unity`、C# API は `MistLib.MistEngine`、エンジン 0.8.0-beta.8）。以下の手順はこれを使います |
+ | エンジン 0.7.1 の Unity またはネイティブのピアだけで、エンジン同梱の Git URL インストールを使いたい | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) 0.7.1（C# API は `TikChoco.MistLib.MistClient` と `MistRuntimeHost`）。ブラウザのチュートリアルとは接続できません |
+ 
+ どちらのパッケージも名前は `com.tik-choco.mistlib` で、C# API が異なります。1 つのプロジェクトには片方だけを入れてください。
+@@ -96,7 +96,7 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を
+ 
+ | 設定 | ブラウザ（テキストチュートリアル） | Unity |
+ | --- | --- | --- |
+-| エンジン | `0.8.0-beta.7`（CDN） | `0.8.0-beta.7`（`just fetch 0.8.0-beta.7`） |
++| エンジン | `0.8.0-beta.8`（CDN） | `0.8.0-beta.8`（`just fetch 0.8.0-beta.8`） |
+ | リレー | エンジンの公開リレー一覧 | `"relays": []`（同じ一覧） |
+ | 招待ソルト | `mistlib-text-tutorial` | `mistlib-text-tutorial` |
+ | 招待コード | ルームリンクの `#` 以降 | 同じ値 |
+@@ -104,7 +104,7 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を
+ 
+ 1. **ブラウザ:** 1 台目の端末で[テキストチュートリアル](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)を開き、
+    **コピー**を押します。コピーしたリンクの `#` 以降が招待コードです。
+-2. **Unity（Unity 6 以降、別の端末）:** このリポジトリのコピーで `just fetch 0.8.0-beta.7` を実行します。
++2. **Unity（Unity 6 以降、別の端末）:** このリポジトリのコピーで `just fetch 0.8.0-beta.8` を実行します。
+    **Package Manager** で **Install package from disk** を選び、`wrappers/unity/MistLib/package.json` を選択します。
+ 3. 空の GameObject に **Mist Engine** コンポーネントを追加します。**Room Id** を `text-chat` にし、
+    **Config Json** に次の内容を貼り付けて、`PASTE-CODE-HERE` を招待コードに置き換えます。
+@@ -149,7 +149,7 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を
+    }
+    ```
+ 
+-5. 再生します。Console に `MistLib 0.8.0-beta.7 initialized`、`Joined room: text-chat` が表示され、
++5. 再生します。Console に `MistLib 0.8.0-beta.8 initialized`、`Joined room: text-chat` が表示され、
+    ブラウザを発見すると `Connected to <ピア ID>` が表示されます。ブラウザには「接続しました！」と表示されます。
+ 6. ブラウザからメッセージを送信します。Unity が `Received: …` をログに出して返信し、ブラウザに
+    「メッセージが往復しました！送信と受信ができました。」と表示されます。
+@@ -161,7 +161,7 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を
+ - **リレー:** Unity ではローカルのリレーではなく `"relays": []` を使います。どちらかの端末でローカルの Nostr リレーが
+   動いている場合は止めてください。`nostr_auto` は接続できたローカルのリレーだけを使い、公開リレーに接続しません。
+ - **ピア発見:** 30 秒たっても接続しない場合は、招待ソルト、招待コード、ルームが完全に一致しているか、
+-  両側でエンジン `0.8.0-beta.7` を読み込んでいるかを確認します。社内ネットワークやモバイル回線では TURN リレーが必要になることがあります。
++  両側でエンジン `0.8.0-beta.8` を読み込んでいるかを確認します。社内ネットワークやモバイル回線では TURN リレーが必要になることがあります。
+ 
+ #### Play Mode の繰り返し
+ 
+@@ -204,9 +204,9 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を
+   [各リリース](https://github.com/tik-choco-lab/mistlib/releases/latest) の
+   `mistlib-native-<platform>-<version>.zip`。
+ 
+-すべてのラッパーは **MistLib 0.8.0-beta.7 のみ**を対象にします。ネイティブと WASM の成果物は
+-[v0.8.0-beta.7 リリース](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7) に添付されており、
+-エンジンは npm で `@tik-choco/mistlib@0.8.0-beta.7` として公開されています。
++すべてのラッパーは **MistLib 0.8.0-beta.8 のみ**を対象にします。ネイティブと WASM の成果物は
++[v0.8.0-beta.8 リリース](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8) に添付されており、
++エンジンは npm で `@tik-choco/mistlib@0.8.0-beta.8` として公開されています。
+ 
+ 前提条件
+ 
+@@ -216,7 +216,7 @@ Unity と Python は既定でローカルのリレー `ws://127.0.0.1:7777` を
+ - GitHub アカウントなしで公開リリースを取得するには `curl` が必要です。ログイン済みの GitHub CLI (`gh`) も使えますが、任意です。
+ 
+ ```sh
+-just fetch 0.8.0-beta.7        # または ./scripts/sync-mistlib.sh --release 0.8.0-beta.7
++just fetch 0.8.0-beta.8        # または ./scripts/sync-mistlib.sh --release 0.8.0-beta.8
+ ```
+ 
+ WASM と Linux x86_64 / Windows x86_64 / macOS aarch64 のネイティブライブラリを
+@@ -248,7 +248,7 @@ web のデモは各ページの import map 経由で CDN からエンジンを
+ 
+ | コマンド | 内容 |
+ | --- | --- |
+-| `just fetch 0.8.0-beta.7` | リリース成果物を取得して配置 (Rust ビルド不要) |
++| `just fetch 0.8.0-beta.8` | リリース成果物を取得して配置 (Rust ビルド不要) |
+ | `just sync` | エンジンをビルドして成果物を配置 |
+ | `just sync-fast` | ビルドを省略してコピーのみ |
+ | `just serve` | Web サンプル用の HTTP サーバーを起動 |
+@@ -348,14 +348,14 @@ new MistNode(id, { signaling: { mode: "nostr_auto", nostr: {
+ | 2 | Unreliable | 欠落・順序入れ替わりの可能性あり（既定） |
+ | 3 | ReliableUnordered | 完全な信頼性、順序保証なし |
+ 
+-コード 3 は mistlib 0.8.0-beta.7 で利用できます。相手が未対応の場合、エンジンは
++コード 3 は mistlib 0.8.0-beta.8 で利用できます。相手が未対応の場合、エンジンは
+ 信頼性と順序を保証するチャネルへフォールバックします。コード 0〜2 は変更ありません。
+ 
+ Python と Web は `DELIVERY_RELIABLE` (0)、`DELIVERY_UNRELIABLE_ORDERED` (1)、
+ `DELIVERY_UNRELIABLE` (2)、`DELIVERY_RELIABLE_UNORDERED` (3) を公開します。
+ Unity は上表の方式名を `MistEngine.DeliveryMethod` で公開します。
+ 
+-mistlib 0.8.0-beta.7 は `storageTransfer` の CP50 既定値も提供します。ラッパーは設定を
++mistlib 0.8.0-beta.8 は `storageTransfer` の CP50 既定値も提供します。ラッパーは設定を
+ そのまま渡すため、既定値の指定は不要です。flat FFI JSON のキーは `storageTransfer`
+ です（エンジンの完全な設定では `storage.transfer`）。
+ 
+@@ -376,8 +376,8 @@ Web は非同期の `getVersion()` / `getBuildInfo()`、Unity は
+ `MistEngine.I.GetVersion()` / `GetBuildInfo()` を公開します。ビルド情報は JSON 文字列です。
+ ラッパーのパッケージバージョンとは別に、読み込まれたエンジンを確認できます。
+ 
+-Web でバージョンの export が見つからない場合は `@tik-choco/mistlib` を 0.8.0-beta.7に
+-更新してください。ローカルの import map を使う場合は `just fetch 0.8.0-beta.7` または
++Web でバージョンの export が見つからない場合は `@tik-choco/mistlib` を 0.8.0-beta.8に
++更新してください。ローカルの import map を使う場合は `just fetch 0.8.0-beta.8` または
+ `just sync` を再実行してページを再読み込みしてください。古い `mistlib-wasm/pkg` には
+ 7 月の 0.1.0 ビルドが残っていることがあります。
+ 
+@@ -419,7 +419,7 @@ Python の `EVENT_JOIN` / `EVENT_LEAVE` は `EVENT_PEER_CONNECTED` /
+ ルーム退出メソッドの非推奨 alias は、この変更に不要な破壊を避けるため維持します。
+ 
+ `node scripts/check-engine-api.mjs --source` でバイナリ取得なしの検証ができます。
+-公開後に `node scripts/check-engine-api.mjs 0.8.0-beta.7` で配布エンジンの export と enum を検証します。
++公開後に `node scripts/check-engine-api.mjs 0.8.0-beta.8` で配布エンジンの export と enum を検証します。
+ 自動更新も `scripts/engine-api.json` の指定バージョンだけを使います。
+ 変更履歴は [CHANGELOG.md](CHANGELOG.md) を参照してください。
+ 
+@@ -429,7 +429,7 @@ Python は `node.leave_room(id)` / `node.leave_all_rooms()`、Web は
+ `node.leaveRoom(id)` / `node.leaveAllRooms()`、Unity は
+ `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` を使います。
+ 前者は指定ルームのみ、後者は全ルームを退出します。
+-すべてのラッパーには mistlib 0.8.0-beta.7 が必要です。
++すべてのラッパーには mistlib 0.8.0-beta.8 が必要です。
+ 引数なしのルーム退出呼び出しは非推奨です。
+ 
+ ## ライセンス
+diff --git a/README.md b/README.md
+index 8f70b93..a777fdf 100644
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # mistlib-examples
+ 
+-> **Release candidate:** source pins on this branch target engine `0.8.0-beta.8`. The published installation links and measurements below describe the previous beta.7 baseline. See [candidate scope](COMPATIBILITY.md#engine-beta8-release-candidate).
++> **Release candidate:** the source pins and install commands on this branch target engine `0.8.0-beta.8`. They work only once that engine is on npm and GitHub Releases. The measurements below describe the previous beta.7 baseline. See [candidate scope](COMPATIBILITY.md#engine-beta8-release-candidate).
+ 
+ Try **[MistLib](https://github.com/tik-choco-lab/mistlib)** here. MistLib connects browsers,
+ Unity and Python apps peer to peer for messaging, shared storage and media. Peers find each
+@@ -84,7 +84,7 @@ See the [MistLib demo list](examples/web/demos.html) for more demos.
+ 
+ | Your Unity app talks to | Use |
+ | --- | --- |
+-| Browsers, the demos here, Python, or other Unity apps. **Recommended for new projects** | The Unity wrapper in this repository (`wrappers/unity`, C# API `MistLib.MistEngine`, engine 0.8.0-beta.7). The steps below use it |
++| Browsers, the demos here, Python, or other Unity apps. **Recommended for new projects** | The Unity wrapper in this repository (`wrappers/unity`, C# API `MistLib.MistEngine`, engine 0.8.0-beta.8). The steps below use it |
+ | Only Unity or native peers on engine 0.7.1, with the engine bundled in a Git URL install | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) 0.7.1 (C# API `TikChoco.MistLib.MistClient` and `MistRuntimeHost`). It does not meet the browser tutorial |
+ 
+ Both packages are named `com.tik-choco.mistlib` and have different C# APIs, so install only one
+@@ -99,7 +99,7 @@ and room as below.
+ 
+ | Setting | Browser (text tutorial) | Unity |
+ | --- | --- | --- |
+-| Engine | `0.8.0-beta.7` (CDN) | `0.8.0-beta.7` (`just fetch 0.8.0-beta.7`) |
++| Engine | `0.8.0-beta.8` (CDN) | `0.8.0-beta.8` (`just fetch 0.8.0-beta.8`) |
+ | Relays | engine's public relay list | `"relays": []` (the same list) |
+ | Invite salt | `mistlib-text-tutorial` | `mistlib-text-tutorial` |
+ | Invite code | the part of the room link after `#` | the same value |
+@@ -108,7 +108,7 @@ and room as below.
+ 1. **Browser:** open the [text tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)
+    on one device and select **Copy**. The invite code is the text after `#` in the copied link.
+ 2. **Unity (Unity 6 or later, on another device):** from a copy of this repository, run
+-   `just fetch 0.8.0-beta.7`. In **Package Manager**, choose **Install package from disk**
++   `just fetch 0.8.0-beta.8`. In **Package Manager**, choose **Install package from disk**
+    and select `wrappers/unity/MistLib/package.json`.
+ 3. Add an empty GameObject with the **Mist Engine** component. Set **Room Id** to
+    `text-chat` and paste this into **Config Json**, replacing `PASTE-CODE-HERE` with the invite code:
+@@ -153,7 +153,7 @@ and room as below.
+    }
+    ```
+ 
+-5. Enter Play mode. The Console shows `MistLib 0.8.0-beta.7 initialized`, `Joined room: text-chat`
++5. Enter Play mode. The Console shows `MistLib 0.8.0-beta.8 initialized`, `Joined room: text-chat`
+    and, once the browser is found, `Connected to <peer-id>`. The browser shows `Connected!`.
+ 6. Send a message from the browser. Unity logs `Received: …` and replies, and the browser shows
+    `Round trip complete! You sent and received a message.`
+@@ -165,7 +165,7 @@ If it stops partway, check the step where it stopped:
+ - **Relays:** Unity must use `"relays": []`, not the local relay. If either device runs a local
+   Nostr relay, stop it; `nostr_auto` uses only a reachable local relay and then skips public relays.
+ - **Discovery:** if no peer connects within 30 seconds, check that the invite salt, invite code
+-  and room match exactly and that both sides load engine `0.8.0-beta.7`. Corporate or mobile
++  and room match exactly and that both sides load engine `0.8.0-beta.8`. Corporate or mobile
+   networks may need a TURN relay.
+ 
+ #### Repeated Play Mode sessions
+@@ -211,9 +211,9 @@ they are published by [mistlib](https://github.com/tik-choco-lab/mistlib):
+   [each release](https://github.com/tik-choco-lab/mistlib/releases/latest) as
+   `mistlib-native-<platform>-<version>.zip`.
+ 
+-All wrappers target **MistLib 0.8.0-beta.7 exactly**. The native and WASM artifacts are attached
+-to the [v0.8.0-beta.7 release](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7),
+-and the engine is published on npm as `@tik-choco/mistlib@0.8.0-beta.7`.
++All wrappers target **MistLib 0.8.0-beta.8 exactly**. The native and WASM artifacts are attached
++to the [v0.8.0-beta.8 release](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8),
++and the engine is published on npm as `@tik-choco/mistlib@0.8.0-beta.8`.
+ 
+ Prerequisites:
+ 
+@@ -223,7 +223,7 @@ Prerequisites:
+ - `curl` for public downloads without a GitHub account. An already signed-in GitHub CLI (`gh`) is optional.
+ 
+ ```sh
+-just fetch 0.8.0-beta.7        # or ./scripts/sync-mistlib.sh --release 0.8.0-beta.7
++just fetch 0.8.0-beta.8        # or ./scripts/sync-mistlib.sh --release 0.8.0-beta.8
+ ```
+ 
+ This installs WASM and the Linux x86_64, Windows x86_64 and macOS aarch64 native
+@@ -254,7 +254,7 @@ We use [just](https://github.com/casey/just). Run `just` to list the recipes.
+ 
+ | Command | Description |
+ | --- | --- |
+-| `just fetch 0.8.0-beta.7` | Download and place the release artifacts (no Rust build needed) |
++| `just fetch 0.8.0-beta.8` | Download and place the release artifacts (no Rust build needed) |
+ | `just sync` | Build the engine and place the artifacts |
+ | `just sync-fast` | Skip the build and only copy existing artifacts |
+ | `just serve` | Start an HTTP server for the web samples |
+@@ -364,7 +364,7 @@ Python and Web export `DELIVERY_RELIABLE` (0), `DELIVERY_UNRELIABLE_ORDERED` (1)
+ `DELIVERY_UNRELIABLE` (2), and `DELIVERY_RELIABLE_UNORDERED` (3). Unity exposes
+ `MistEngine.DeliveryMethod` with the method names above.
+ 
+-MistLib 0.8.0-beta.7 also supplies the `storageTransfer` CP50 defaults; wrappers
++MistLib 0.8.0-beta.8 also supplies the `storageTransfer` CP50 defaults; wrappers
+ pass configuration through without needing to set them. The flat FFI JSON key is
+ `storageTransfer` (the full engine configuration uses `storage.transfer`).
+ 
+@@ -387,8 +387,8 @@ Web exposes async `getVersion()` / `getBuildInfo()`; Unity exposes
+ `MistEngine.I.GetVersion()` / `GetBuildInfo()`. Build information is a JSON string.
+ These report the loaded engine, independently of the wrapper package version.
+ 
+-If Web reports a missing version export, update `@tik-choco/mistlib` to 0.8.0-beta.7.
+-For a local import map, rerun `just fetch 0.8.0-beta.7` or `just sync` and reload the page;
++If Web reports a missing version export, update `@tik-choco/mistlib` to 0.8.0-beta.8.
++For a local import map, rerun `just fetch 0.8.0-beta.8` or `just sync` and reload the page;
+ older `mistlib-wasm/pkg` directories can still contain the July 0.1.0 build.
+ 
+ ## Event codes
+@@ -435,7 +435,7 @@ those methods provides no event-code migration benefit.
+ 
+ Run `node scripts/check-engine-api.mjs --source` to validate event values, public
+ exports, declarations and pins without downloading an engine. The artifact-backed
+-`node scripts/check-engine-api.mjs 0.8.0-beta.7` additionally checks published engine
++`node scripts/check-engine-api.mjs 0.8.0-beta.8` additionally checks published engine
+ exports and enums; run it after release. Automation only uses the version in
+ `scripts/engine-api.json`, never npm's latest tag.
+ 
+@@ -447,7 +447,7 @@ Use `node.leave_room(id)` / `node.leave_all_rooms()` in Python,
+ `node.leaveRoom(id)` / `node.leaveAllRooms()` on the Web, or
+ `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` in Unity.
+ The first operation leaves one room; the second leaves all rooms.
+-All wrappers require mistlib 0.8.0-beta.7. No-argument room-leave calls are deprecated.
++All wrappers require mistlib 0.8.0-beta.8. No-argument room-leave calls are deprecated.
+ 
+ ## License
+ 
+diff --git a/README.zh-CN.md b/README.zh-CN.md
+index bd780ae..0dd4b9c 100644
+--- a/README.zh-CN.md
++++ b/README.zh-CN.md
+@@ -1,6 +1,6 @@
+ # mistlib-examples
+ 
+-> **候选版本：** 此分支的源码固定使用引擎 `0.8.0-beta.8`。以下发布链接和测量记录对应此前的 beta.7 基线。参见[候选版本说明](COMPATIBILITY.md#engine-beta8-release-candidate)。
++> **候选版本：** 此分支的源码和安装步骤均使用引擎 `0.8.0-beta.8`。只有该引擎发布到 npm 和 GitHub Releases 之后，这些步骤才可用。以下测量记录对应此前的 beta.7 基线。参见[候选版本说明](COMPATIBILITY.md#engine-beta8-release-candidate)。
+ 
+ 在这里试用 **[MistLib](https://github.com/tik-choco-lab/mistlib)**。MistLib 让浏览器、Unity 和 Python 应用以点对点方式互联，
+ 收发消息、共享存储和媒体。节点通过公共 Nostr 中继发现彼此，因此无需运行信令服务器或游戏服务器。
+@@ -74,7 +74,7 @@ Firefox/Safari 以及手机[尚未评估](COMPATIBILITY.md#not-verified-yet)（
+ 
+ | Unity 应用的通信对象 | 使用 |
+ | --- | --- |
+-| 浏览器、本仓库的演示、Python 或其他 Unity 应用。**新项目推荐** | 本仓库的 Unity 封装（`wrappers/unity`，C# API 为 `MistLib.MistEngine`，引擎 0.8.0-beta.7）。下面的步骤使用它 |
++| 浏览器、本仓库的演示、Python 或其他 Unity 应用。**新项目推荐** | 本仓库的 Unity 封装（`wrappers/unity`，C# API 为 `MistLib.MistEngine`，引擎 0.8.0-beta.8）。下面的步骤使用它 |
+ | 仅限引擎 0.7.1 的 Unity 或原生节点，并希望通过 Git URL 安装且内置引擎 | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) 0.7.1（C# API 为 `TikChoco.MistLib.MistClient` 和 `MistRuntimeHost`）。它无法与浏览器教程连接 |
+ 
+ 两个包都名为 `com.tik-choco.mistlib`，但 C# API 不同，因此每个项目只安装其中一个。
+@@ -87,7 +87,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器
+ 
+ | 设置 | 浏览器（文本教程） | Unity |
+ | --- | --- | --- |
+-| 引擎 | `0.8.0-beta.7`（CDN） | `0.8.0-beta.7`（`just fetch 0.8.0-beta.7`） |
++| 引擎 | `0.8.0-beta.8`（CDN） | `0.8.0-beta.8`（`just fetch 0.8.0-beta.8`） |
+ | 中继 | 引擎的公共中继列表 | `"relays": []`（同一列表） |
+ | 邀请盐值 | `mistlib-text-tutorial` | `mistlib-text-tutorial` |
+ | 邀请码 | 房间链接中 `#` 后面的部分 | 相同的值 |
+@@ -95,7 +95,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器
+ 
+ 1. **浏览器：** 在一台设备上打开[文本教程](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)，
+    点击**复制**（Copy）。复制的链接中 `#` 后面的文字就是邀请码。
+-2. **Unity（Unity 6 或更高版本，另一台设备）：** 在本仓库的副本中运行 `just fetch 0.8.0-beta.7`。
++2. **Unity（Unity 6 或更高版本，另一台设备）：** 在本仓库的副本中运行 `just fetch 0.8.0-beta.8`。
+    在 **Package Manager** 中选择 **Install package from disk**，然后选择 `wrappers/unity/MistLib/package.json`。
+ 3. 为一个空 GameObject 添加 **Mist Engine** 组件。将 **Room Id** 设为 `text-chat`，
+    把以下内容粘贴到 **Config Json**，并将 `PASTE-CODE-HERE` 替换为邀请码：
+@@ -140,7 +140,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器
+    }
+    ```
+ 
+-5. 进入 Play 模式。Console 会显示 `MistLib 0.8.0-beta.7 initialized` 和 `Joined room: text-chat`，
++5. 进入 Play 模式。Console 会显示 `MistLib 0.8.0-beta.8 initialized` 和 `Joined room: text-chat`，
+    发现浏览器后显示 `Connected to <peer-id>`。浏览器显示“已连接！”（Connected!）。
+ 6. 从浏览器发送一条消息。Unity 记录 `Received: …` 并回复，浏览器显示
+    “消息往返完成！发送和接收都成功了。”（Round trip complete! You sent and received a message.）
+@@ -151,7 +151,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器
+   请确认 **Config Json** 是有效的 JSON，且邀请码不为空。
+ - **中继：** Unity 必须使用 `"relays": []`，而不是本地中继。如果任一设备运行着本地 Nostr 中继，请将其停止；
+   `nostr_auto` 连上本地中继后只使用它，不会连接公共中继。
+-- **发现：** 如果 30 秒内没有对等节点连接，请确认邀请盐值、邀请码和房间完全一致，且两端都加载引擎 `0.8.0-beta.7`。
++- **发现：** 如果 30 秒内没有对等节点连接，请确认邀请盐值、邀请码和房间完全一致，且两端都加载引擎 `0.8.0-beta.8`。
+   公司网络或移动网络可能需要 TURN 中继。
+ 
+ #### 反复进入 Play Mode
+@@ -185,7 +185,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器
+ - **Web**：WebAssembly 构建产物以 [`@tik-choco/mistlib`](https://www.npmjs.com/package/@tik-choco/mistlib) 的名称发布到 npm。
+ - **Python / Unity**：[每个发行版](https://github.com/tik-choco-lab/mistlib/releases/latest)都提供原生库，文件名为 `mistlib-native-<platform>-<version>.zip`。
+ 
+-所有封装均要求使用 **MistLib 0.8.0-beta.7**。原生和 WASM 构建产物随 [v0.8.0-beta.7 发行版](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)提供，引擎已在 npm 上以 `@tik-choco/mistlib@0.8.0-beta.7` 的名称发布。
++所有封装均要求使用 **MistLib 0.8.0-beta.8**。原生和 WASM 构建产物随 [v0.8.0-beta.8 发行版](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)提供，引擎已在 npm 上以 `@tik-choco/mistlib@0.8.0-beta.8` 的名称发布。
+ 
+ 前提条件
+ 
+@@ -194,7 +194,7 @@ Unity 和 Python 默认使用本地中继 `ws://127.0.0.1:7777`，而浏览器
+ - 无需 GitHub 账号即可用 `curl` 下载公开发行版。也可使用已登录的 GitHub CLI（`gh`）。
+ 
+ ```sh
+-just fetch 0.8.0-beta.7        # 或 ./scripts/sync-mistlib.sh --release 0.8.0-beta.7
++just fetch 0.8.0-beta.8        # 或 ./scripts/sync-mistlib.sh --release 0.8.0-beta.8
+ ```
+ 
+ 这会将 WASM 和 Linux x86_64、Windows x86_64、macOS aarch64 的原生库安装到下表所列的路径。若要从引擎源码构建，请运行：
+@@ -221,7 +221,7 @@ Web 演示通过各页面的 import map 从 CDN 加载引擎，无需本地构
+ 
+ | 命令 | 说明 |
+ | --- | --- |
+-| `just fetch 0.8.0-beta.7` | 下载发行版构建产物并放到指定路径（无需编译 Rust） |
++| `just fetch 0.8.0-beta.8` | 下载发行版构建产物并放到指定路径（无需编译 Rust） |
+ | `just sync` | 构建引擎并将产物放到指定路径 |
+ | `just sync-fast` | 跳过构建，仅复制已有产物 |
+ | `just serve` | 为 Web 示例启动 HTTP 服务器 |
+@@ -309,7 +309,7 @@ new MistNode(id, { signaling: { mode: "nostr_auto", nostr: {
+ Python 和 Web 导出 `DELIVERY_RELIABLE`（0）、`DELIVERY_UNRELIABLE_ORDERED`（1）、`DELIVERY_UNRELIABLE`（2）和 `DELIVERY_RELIABLE_UNORDERED`（3）。
+ Unity 通过 `MistEngine.DeliveryMethod` 提供上表所列的方式名称。
+ 
+-MistLib 0.8.0-beta.7 还提供了 `storageTransfer` 的 CP50 默认值。封装直接传递配置，无需设置这些默认值。扁平 FFI JSON 配置中的键为 `storageTransfer`（完整的引擎配置使用 `storage.transfer`）。
++MistLib 0.8.0-beta.8 还提供了 `storageTransfer` 的 CP50 默认值。封装直接传递配置，无需设置这些默认值。扁平 FFI JSON 配置中的键为 `storageTransfer`（完整的引擎配置使用 `storage.transfer`）。
+ 
+ ## 原生传输（引擎 0.8）
+ 
+@@ -326,8 +326,8 @@ Python 的 `mist` 和 `MistNode` 均提供 `get_version()` / `get_build_info()`
+ Web 提供异步方法 `getVersion()` / `getBuildInfo()`。Unity 提供 `MistEngine.I.GetVersion()` / `GetBuildInfo()`。
+ 构建信息为 JSON 字符串。这些接口报告的是已加载的引擎信息，与封装包的版本无关。
+ 
+-如果 Web 报告缺少版本导出项，请将 `@tik-choco/mistlib` 更新到 0.8.0-beta.7。
+-如果使用本地 import map，请重新运行 `just fetch 0.8.0-beta.7` 或 `just sync`，再重新加载页面。旧的 `mistlib-wasm/pkg` 目录中可能仍是 7 月的 0.1.0 构建产物。
++如果 Web 报告缺少版本导出项，请将 `@tik-choco/mistlib` 更新到 0.8.0-beta.8。
++如果使用本地 import map，请重新运行 `just fetch 0.8.0-beta.8` 或 `just sync`，再重新加载页面。旧的 `mistlib-wasm/pkg` 目录中可能仍是 7 月的 0.1.0 构建产物。
+ 
+ ## 事件代码
+ 
+@@ -363,7 +363,7 @@ Unity 保留公开枚举的类型名称，并将容易引起误解的成员名
+ 现有的离开房间方法别名仍标记为弃用，因为重命名这些方法对事件代码迁移没有帮助。
+ 
+ 运行 `node scripts/check-engine-api.mjs --source` 可验证事件值、公开导出项、声明和固定版本，无需下载引擎。
+-`node scripts/check-engine-api.mjs 0.8.0-beta.7` 还会使用构建产物检查已发布引擎的导出项和枚举，请在发布后运行。
++`node scripts/check-engine-api.mjs 0.8.0-beta.8` 还会使用构建产物检查已发布引擎的导出项和枚举，请在发布后运行。
+ 自动化流程仅使用 `scripts/engine-api.json` 中指定的版本，不使用 npm 的 latest 标签。
+ 
+ 有关封装版本的变更，请参阅 [CHANGELOG.md](CHANGELOG.md)。
+@@ -372,7 +372,7 @@ Unity 保留公开枚举的类型名称，并将容易引起误解的成员名
+ 
+ Python 使用 `node.leave_room(id)` / `node.leave_all_rooms()`，Web 使用 `node.leaveRoom(id)` / `node.leaveAllRooms()`，Unity 使用 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()`。
+ 每组中，第一个操作用于离开指定房间，第二个用于离开所有房间。
+-所有封装都要求使用 mistlib 0.8.0-beta.7。不带参数的离开房间调用已弃用。
++所有封装都要求使用 mistlib 0.8.0-beta.8。不带参数的离开房间调用已弃用。
+ 
+ ## 许可证
+ 
+diff --git a/examples/python/README.ja.md b/examples/python/README.ja.md
+index 1c63f81..b32eec2 100644
+--- a/examples/python/README.ja.md
++++ b/examples/python/README.ja.md
+@@ -2,10 +2,10 @@
+ 
+ mistlib を Python から使うサンプルです。
+ 
+-エンジン 0.8.0-beta.7 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) で公開されています。
++エンジン 0.8.0-beta.8 は、[GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8) に公開されるまではリリース候補です。
+ セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
+-これらのクライアントはエンジン 0.8.0-beta.7 専用です。
++これらのクライアントはエンジン 0.8.0-beta.8 専用です。
+ 
+ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
+ 
+@@ -18,7 +18,7 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
+ 依存関係のインストールとエンジンバイナリの配置を行います ([ルート README のセットアップ](../../README.ja.md#セットアップ) を参照)。
+ 
+ ```sh
+-just fetch 0.8.0-beta.7
++just fetch 0.8.0-beta.8
+ python3 -m venv .venv && source .venv/bin/activate
+ just deps
+ ```
+@@ -31,7 +31,7 @@ python examples/python/gui_client.py --id my-node --room demo-room
+ 
+ `just` からも起動できます: `just gui`, `just cli`, `just bot` (headless)。
+ 
+-サンプルは起動時に読み込んだエンジンのバージョンを表示します。MistLib 0.8.0-beta.7 が必要です。
++サンプルは起動時に読み込んだエンジンのバージョンを表示します。MistLib 0.8.0-beta.8 が必要です。
+ 
+ ## CLI のシグナリング
+ 
+@@ -82,5 +82,5 @@ Python は `node.leave_room(id)` / `node.leave_all_rooms()`、Web は
+ `node.leaveRoom(id)` / `node.leaveAllRooms()`、Unity は
+ `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` を使います。
+ 前者は指定ルームのみ、後者は全ルームを退出します。
+-すべてのラッパーには mistlib 0.8.0-beta.7 が必要です。
++すべてのラッパーには mistlib 0.8.0-beta.8 が必要です。
+ 引数なしのルーム退出呼び出しは非推奨です。
+diff --git a/examples/python/README.md b/examples/python/README.md
+index e614e07..7fe179f 100644
+--- a/examples/python/README.md
++++ b/examples/python/README.md
+@@ -2,9 +2,9 @@
+ 
+ Samples using mistlib from Python.
+ 
+-Engine 0.8.0-beta.7 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7). See the
+-[root README](../../README.md) for setup and the unified event table. These clients target engine 0.8.0-beta.7 exactly.
++Engine 0.8.0-beta.8 is a release candidate until it is on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8). See the
++[root README](../../README.md) for setup and the unified event table. These clients target engine 0.8.0-beta.8 exactly.
+ 
+ 日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
+ 
+@@ -17,7 +17,7 @@ and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7). See
+ Install the dependencies and place the engine binary (see the [root README](../../README.md)):
+ 
+ ```sh
+-just fetch 0.8.0-beta.7
++just fetch 0.8.0-beta.8
+ python3 -m venv .venv && source .venv/bin/activate
+ just deps
+ ```
+@@ -30,7 +30,7 @@ python examples/python/gui_client.py --id my-node --room demo-room
+ 
+ Or via `just`: `just gui`, `just cli`, `just bot` (headless).
+ 
+-The samples print the loaded engine version at startup. MistLib 0.8.0-beta.7 is required.
++The samples print the loaded engine version at startup. MistLib 0.8.0-beta.8 is required.
+ 
+ ## CLI signaling
+ 
+@@ -81,4 +81,4 @@ Use `node.leave_room(id)` / `node.leave_all_rooms()` in Python,
+ `node.leaveRoom(id)` / `node.leaveAllRooms()` on the Web, or
+ `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` in Unity.
+ The first operation leaves one room; the second leaves all rooms.
+-All wrappers require mistlib 0.8.0-beta.7. No-argument room-leave calls are deprecated.
++All wrappers require mistlib 0.8.0-beta.8. No-argument room-leave calls are deprecated.
+diff --git a/examples/python/README.zh-CN.md b/examples/python/README.zh-CN.md
+index ccf62cc..e90376e 100644
+--- a/examples/python/README.zh-CN.md
++++ b/examples/python/README.zh-CN.md
+@@ -2,9 +2,9 @@
+ 
+ 在 Python 中使用 mistlib 的示例。
+ 
+-引擎 0.8.0-beta.7 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) 上发布。
+-安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。这些客户端仅适用于引擎 0.8.0-beta.7。
++引擎 0.8.0-beta.8 在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8) 上发布之前仍是候选版本。
++安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。这些客户端仅适用于引擎 0.8.0-beta.8。
+ 
+ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
+ 
+@@ -17,7 +17,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
+ 安装依赖并放置引擎二进制文件（见[根目录 README 的安装章节](../../README.zh-CN.md#安装)）。
+ 
+ ```sh
+-just fetch 0.8.0-beta.7
++just fetch 0.8.0-beta.8
+ python3 -m venv .venv && source .venv/bin/activate
+ just deps
+ ```
+@@ -30,7 +30,7 @@ python examples/python/gui_client.py --id my-node --room demo-room
+ 
+ 也可使用 `just gui`、`just cli` 或 `just bot`（无图形界面）。
+ 
+-示例启动时会显示已加载的引擎版本，要求使用 MistLib 0.8.0-beta.7。
++示例启动时会显示已加载的引擎版本，要求使用 MistLib 0.8.0-beta.8。
+ 
+ ## CLI 信令
+ 
+@@ -80,4 +80,4 @@ Python 使用 `node.leave_room(id)` / `node.leave_all_rooms()`，
+ Web 使用 `node.leaveRoom(id)` / `node.leaveAllRooms()`，
+ Unity 使用 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()`。
+ 每组的第一个方法用于离开指定房间，第二个用于离开所有房间。
+-所有封装均要求 mistlib 0.8.0-beta.7。不带参数的离开房间调用已弃用。
++所有封装均要求 mistlib 0.8.0-beta.8。不带参数的离开房间调用已弃用。
+diff --git a/examples/web/README.ja.md b/examples/web/README.ja.md
+index f854e68..335406e 100644
+--- a/examples/web/README.ja.md
++++ b/examples/web/README.ja.md
+@@ -2,10 +2,10 @@
+ 
+ mistlib の Web ラッパーを使ったブラウザ向けサンプルです。
+ 
+-エンジン 0.8.0-beta.7 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) で公開されています。
++エンジン 0.8.0-beta.8 は、[GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8) に公開されるまではリリース候補です。
+ セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
+-これらのクライアントはエンジン 0.8.0-beta.7 専用です。
++これらのクライアントはエンジン 0.8.0-beta.8 専用です。
+ 
+ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
+ 
+@@ -23,9 +23,9 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
+ 
+ ## 実行
+ 
+-import map はエンジン 0.8.0-beta.7 を指定しています。各デモは起動時にバージョンを
++import map はエンジン 0.8.0-beta.8 を指定しています。各デモは起動時にバージョンを
+ ブラウザのコンソール (media は画面のログ) へ表示します。ローカルビルドを使う場合は
+-`just fetch 0.8.0-beta.7` を実行し、import map を
++`just fetch 0.8.0-beta.8` を実行し、import map を
+ `../../mistlib-wasm/pkg/mistlib_wasm.js` に向けてください。バージョンの export が
+ 見つからない場合は古いローカル成果物を更新してください。
+ 
+@@ -41,5 +41,5 @@ Python は `node.leave_room(id)` / `node.leave_all_rooms()`、Web は
+ `node.leaveRoom(id)` / `node.leaveAllRooms()`、Unity は
+ `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` を使います。
+ 前者は指定ルームのみ、後者は全ルームを退出します。
+-すべてのラッパーには mistlib 0.8.0-beta.7 が必要です。
++すべてのラッパーには mistlib 0.8.0-beta.8 が必要です。
+ 引数なしのルーム退出呼び出しは非推奨です。
+diff --git a/examples/web/README.md b/examples/web/README.md
+index e5928aa..f8ff41e 100644
+--- a/examples/web/README.md
++++ b/examples/web/README.md
+@@ -2,9 +2,9 @@
+ 
+ Browser samples using the mistlib web wrapper.
+ 
+-Engine 0.8.0-beta.7 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7). See the
+-[root README](../../README.md) for setup and the unified event table. These clients target engine 0.8.0-beta.7 exactly.
++Engine 0.8.0-beta.8 is a release candidate until it is on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8). See the
++[root README](../../README.md) for setup and the unified event table. These clients target engine 0.8.0-beta.8 exactly.
+ 
+ 日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
+ 
+@@ -24,9 +24,9 @@ to choose a demo and see its first action.
+ 
+ ## Running
+ 
+-The import maps pin engine 0.8.0-beta.7. Each demo logs its loaded version at startup
++The import maps pin engine 0.8.0-beta.8. Each demo logs its loaded version at startup
+ (in the browser console, or the media demo log). To use a local build, run
+-`just fetch 0.8.0-beta.7` and point the import map at
++`just fetch 0.8.0-beta.8` and point the import map at
+ `../../mistlib-wasm/pkg/mistlib_wasm.js`. Refresh old local artifacts if version
+ exports are missing.
+ 
+@@ -42,4 +42,4 @@ Use `node.leave_room(id)` / `node.leave_all_rooms()` in Python,
+ `node.leaveRoom(id)` / `node.leaveAllRooms()` on the Web, or
+ `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` in Unity.
+ The first operation leaves one room; the second leaves all rooms.
+-All wrappers require mistlib 0.8.0-beta.7. No-argument room-leave calls are deprecated.
++All wrappers require mistlib 0.8.0-beta.8. No-argument room-leave calls are deprecated.
+diff --git a/examples/web/README.zh-CN.md b/examples/web/README.zh-CN.md
+index c788025..6863b63 100644
+--- a/examples/web/README.zh-CN.md
++++ b/examples/web/README.zh-CN.md
+@@ -2,9 +2,9 @@
+ 
+ 使用 mistlib Web 封装库的浏览器示例。
+ 
+-引擎 0.8.0-beta.7 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) 上发布。
+-安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。这些客户端仅适用于引擎 0.8.0-beta.7。
++引擎 0.8.0-beta.8 在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8) 上发布之前仍是候选版本。
++安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。这些客户端仅适用于引擎 0.8.0-beta.8。
+ 
+ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
+ 
+@@ -21,8 +21,8 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
+ 
+ ## 运行
+ 
+-导入映射将引擎固定为 0.8.0-beta.7。每个演示启动时都会在浏览器控制台（媒体演示则在页面日志中）
+-显示已加载的版本。如需使用本地构建，请运行 `just fetch 0.8.0-beta.7`，再将导入映射指向
++导入映射将引擎固定为 0.8.0-beta.8。每个演示启动时都会在浏览器控制台（媒体演示则在页面日志中）
++显示已加载的版本。如需使用本地构建，请运行 `just fetch 0.8.0-beta.8`，再将导入映射指向
+ `../../mistlib-wasm/pkg/mistlib_wasm.js`。如果缺少版本相关的导出，请更新旧的本地构建产物。
+ 
+ ## 操作
+@@ -37,4 +37,4 @@ Python 使用 `node.leave_room(id)` / `node.leave_all_rooms()`，Web 使用
+ `node.leaveRoom(id)` / `node.leaveAllRooms()`，Unity 使用
+ `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()`。
+ 每组的第一个方法退出指定房间，第二个方法退出所有房间。
+-所有封装库都需要 mistlib 0.8.0-beta.7。无参数的房间退出调用已弃用。
++所有封装库都需要 mistlib 0.8.0-beta.8。无参数的房间退出调用已弃用。
+diff --git a/examples/web/p2p-multiplayer.html b/examples/web/p2p-multiplayer.html
+index 8cbcd73..184ce0a 100644
+--- a/examples/web/p2p-multiplayer.html
++++ b/examples/web/p2p-multiplayer.html
+@@ -18,7 +18,7 @@
+   <h2 data-text="install">Install</h2>
+   <p data-text="installText">For an npm project, install the WASM engine from npm and the Web wrapper from the mistlib-examples repository; the wrapper for this engine is not on npm yet. Serve your app over HTTPS or localhost. The shared board loads the engine from a CDN and the wrapper from this site.</p>
+   <pre><code>git clone https://github.com/tik-choco-lab/mistlib-examples.git
+-git -C mistlib-examples checkout release-prep/web-engine-beta.8
++git -C mistlib-examples checkout 8a3355f
+ npm pack ./mistlib-examples/wrappers/web
+ npm i @tik-choco/mistlib@0.8.0-beta.8 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz</code></pre>
+ 
+diff --git a/llms.txt b/llms.txt
+index 3b692c2..48e5a14 100644
+--- a/llms.txt
++++ b/llms.txt
+@@ -12,7 +12,7 @@
+ 
+ - [Web wrapper](https://github.com/tik-choco-lab/mistlib-examples/blob/main/wrappers/web/README.md): `@tik-choco/mistlib-web`, installation, rooms, messages, and media.
+ - [Unity and a browser](https://github.com/tik-choco-lab/mistlib-examples#exchange-messages-between-unity-and-a-browser): Unity package setup and a message round trip with the browser tutorial.
+-- [Which Unity package to use](https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#which-unity-package-to-use): The Unity wrapper in this repository (`MistLib.MistEngine`, engine 0.8.0-beta.7) is recommended and meets browser peers. mistlib-unity (`TikChoco.MistLib.MistClient`) bundles engine 0.7.1. Both are named `com.tik-choco.mistlib`; install only one.
++- [Which Unity package to use](https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md#which-unity-package-to-use): The Unity wrapper in this repository (`MistLib.MistEngine`, engine 0.8.0-beta.8) is recommended and meets browser peers. mistlib-unity (`TikChoco.MistLib.MistClient`) bundles engine 0.7.1. Both are named `com.tik-choco.mistlib`; install only one.
+ - [Verified scope](https://github.com/tik-choco-lab/mistlib-examples/blob/main/COMPATIBILITY.md): Package versions that work together, the loopback evaluation of first connection, messages and reconnection, and what is not verified yet.
+ - [Agent skill](https://github.com/tik-choco-lab/mistlib-examples/blob/main/skills/mistlib-examples/SKILL.md): Package choice, version pinning, which sample to start from, and separate Unity checks for the first browser exchange and repeated Play Mode sessions.
+ - [Python examples](https://github.com/tik-choco-lab/mistlib-examples/blob/main/examples/python/README.md): CLI and GUI clients using the native library.
+diff --git a/scripts/check-published.test.mjs b/scripts/check-published.test.mjs
+index 2b0297a..c565fd4 100644
+--- a/scripts/check-published.test.mjs
++++ b/scripts/check-published.test.mjs
+@@ -1,5 +1,8 @@
+ import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
+ import test from 'node:test';
++import { fileURLToPath } from 'node:url';
+ import { collect, compare, compatibilityRows, npmClaims, pinnedInstalls, releaseClaims, sourceInstalls, unpinnedClaims } from './check-published.mjs';
+ 
+ const TABLE = `# Compatibility
+@@ -117,6 +120,23 @@ test('compare checks the packed wrapper against the commit the guide checks out'
+     assert.ok(more.includes('guides check out different commits of mistlib-examples: abc1234, def5678'), more.join('\n'));
+ });
+ 
++test('guides fetch the engine version that the Justfile pins', () => {
++    const root = fileURLToPath(new URL('../', import.meta.url));
++    const pinned = readFileSync(`${root}Justfile`, 'utf8').match(/^fetch version="([^"]+)"/m)[1];
++    const files = execFileSync('git', ['ls-files', '*.md', '*.txt', '*.html'], { cwd: root, encoding: 'utf8' })
++        .split('\n').filter(f => f && f !== 'CHANGELOG.md');
++    let found = 0;
++    for (const file of files) {
++        // The table of past checks in COMPATIBILITY.md records the version that was checked.
++        const text = readFileSync(root + file, 'utf8').split('\n').filter(line => !/^\|.*\| Pass/.test(line)).join('\n');
++        for (const [command, version] of text.matchAll(/(?:just fetch|sync-mistlib\.sh --release) (\d+\.\d+\.\d+(?:-[0-9A-Za-z.]*[0-9A-Za-z])?)/g)) {
++            found++;
++            assert.equal(version, pinned, `${file}: ${command}`);
++        }
++    }
++    assert.ok(found > 0);
++});
++
+ test('collect finds the claims in this repository', () => {
+     const repo = collect();
+     assert.ok(repo.claims.some(c => c.pkg === '@tik-choco/mistlib-web' && c.tag === 'latest'));
+@@ -127,4 +147,8 @@ test('collect finds the claims in this repository', () => {
+         const source = repo.sources.find(s => s.file === file);
+         assert.ok(source?.refs.length === 1 && source.tarballs.length === 1, `${file}: ${JSON.stringify(source)}`);
+     }
++    const refs = [...new Set(repo.sources.flatMap(s => s.refs))];
++    assert.equal(refs.length, 1, `guides check out different commits: ${refs.join(', ')}`);
++    const skill = readFileSync(new URL('../skills/mistlib-examples/SKILL.md', import.meta.url), 'utf8');
++    assert.ok(skill.includes(`at commit \`${refs[0]}\``), `SKILL.md does not name commit ${refs[0]}`);
+ });
+diff --git a/scripts/peer-eval/README.md b/scripts/peer-eval/README.md
+index 000e0be..2106d43 100644
+--- a/scripts/peer-eval/README.md
++++ b/scripts/peer-eval/README.md
+@@ -10,7 +10,7 @@ contacted. Results describe the libraries, not real networks.
+ ## Requirements
+ 
+ - Linux x86_64 (the native engine in `target/release`), Python 3, Node 22.
+-- `just fetch 0.8.0-beta.7` at the repository root (native engine and `mistlib-wasm/pkg`).
++- `just fetch 0.8.0-beta.8` at the repository root (native engine and `mistlib-wasm/pkg`).
+ - The first run installs `playwright` and `ws` into `scripts/peer-eval/node_modules`.
+   If Chromium for Playwright 1.65.2 is missing, run
+   `node scripts/peer-eval/node_modules/playwright/cli.js install chromium` once.
+diff --git a/scripts/sync-mistlib.sh b/scripts/sync-mistlib.sh
+index e3d9b27..2689155 100755
+--- a/scripts/sync-mistlib.sh
++++ b/scripts/sync-mistlib.sh
+@@ -163,7 +163,7 @@ fi
+ # --- 配置 -------------------------------------------------------------------
+ 
+ [ -f "$SRC/mistlib-wasm/pkg/mistlib_wasm_bg.wasm" ] || die "wasm バイナリが見つかりません"
+-grep -Eq '"version"[[:space:]]*:[[:space:]]*"0\.8\.0-beta\.7"' \
++grep -Eq '"version"[[:space:]]*:[[:space:]]*"0\.8\.0-beta\.8"' \
+     "$SRC/mistlib-wasm/pkg/package.json" || die "mistlib 0.8.0-beta.8 が必要です"
+ for symbol in get_version get_build_info leave_all_rooms; do
+     grep -q "export function $symbol(" "$SRC/mistlib-wasm/pkg/mistlib_wasm.js" \
+diff --git a/scripts/unity-check/README.md b/scripts/unity-check/README.md
+index dbdaece..88c5390 100644
+--- a/scripts/unity-check/README.md
++++ b/scripts/unity-check/README.md
+@@ -1,7 +1,7 @@
+ # Unity verification kit
+ 
+ Two separate checks of the Unity wrapper (`wrappers/unity/MistLib`, engine
+-0.8.0-beta.7) in a clean Unity 6 project:
++0.8.0-beta.8) in a clean Unity 6 project:
+ 
+ | Check | Test | Unity side passes when |
+ | --- | --- | --- |
+@@ -34,7 +34,7 @@ first use; if Chromium is missing, run
+ Run `just` from the repository root.
+ 
+ ```sh
+-just fetch 0.8.0-beta.7
++just fetch 0.8.0-beta.8
+ just unity-project /tmp/x      # the directory must be empty or not exist
+ ```
+ 
+@@ -78,7 +78,7 @@ discovery-responder slots. Engine 0.8.0-beta.7 fixes this (see
+ [Known issues](../../COMPATIBILITY.md#known-issues)). Run the repeat check twice and report both:
+ 
+ 1. `--sessions 5` as above, one browser peer for all sessions (what a developer with an open
+-   tutorial tab sees). With 0.8.0-beta.7 it should pass; report a failure with `no new peer`.
++   tutorial tab sees). With 0.8.0-beta.8 it should pass; report a failure with `no new peer`.
+ 2. `--sessions 5 --fresh-browser`: a new browser peer for each session after the first.
+    This isolates the Unity side. It must pass.
+ 
+diff --git a/skills/mistlib-examples/SKILL.md b/skills/mistlib-examples/SKILL.md
+index c135f00..a340c62 100644
+--- a/skills/mistlib-examples/SKILL.md
++++ b/skills/mistlib-examples/SKILL.md
+@@ -5,13 +5,12 @@ description: Add MistLib peer-to-peer messaging to a browser app, a Unity projec
+ 
+ # MistLib from the mistlib-examples samples
+ 
+-> **Candidate checkout:** the source pins target engine `0.8.0-beta.8`; the install commands using beta.7 below refer to the previous verified baseline. For beta.8 testing, use the exact CI engine candidate; do not assume it is published or mix it with beta.7.
+-
++> **Candidate checkout:** this page targets the release candidate engine `0.8.0-beta.8`. Its install commands work only once that engine is on npm and GitHub Releases (`npm view @tik-choco/mistlib@0.8.0-beta.8 version` prints it). Do not mix it with beta.7.
+ 
+ MistLib connects browsers, Unity and Python apps peer to peer. Peers find each other through
+ Nostr relays, so there is no signaling or game server to run. This skill covers the samples and
+ wrappers of [mistlib-examples](https://github.com/tik-choco-lab/mistlib-examples), which target
+-**engine 0.8.0-beta.7**. The facts below come from [COMPATIBILITY.md](../../COMPATIBILITY.md) and
++**engine 0.8.0-beta.8**. The facts below come from [COMPATIBILITY.md](../../COMPATIBILITY.md) and
+ the [README](../../README.md). When they disagree with this skill or with what you remember,
+ follow those files and tell the user which file you used.
+ 
+@@ -24,10 +23,10 @@ debug anything else: `getVersion()` (Web), `MistEngine.I.GetVersion()` (Unity),
+ 
+ | Runtime | Install exactly |
+ | --- | --- |
+-| Browser, npm | `npm i @tik-choco/mistlib@0.8.0-beta.7` plus the Web wrapper packed from `wrappers/web` at commit `ae26ca0` (`npm pack`, then install the `.tgz`), as in [references/web.md](references/web.md). The wrapper for this engine is not on npm yet; 0.3.1-beta.8 is a release candidate |
+-| Browser, no build step | Import map to `https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.7/mistlib_wasm.js`, as in `examples/web/tutorial/index.html` |
+-| Unity | This repository's `wrappers/unity` with `just fetch 0.8.0-beta.7` (see [references/unity.md](references/unity.md)) |
+-| Python | This repository's `wrappers/python` with `just fetch 0.8.0-beta.7` |
++| Browser, npm | `npm i @tik-choco/mistlib@0.8.0-beta.8` plus the Web wrapper packed from `wrappers/web` at commit `8a3355f` (`npm pack`, then install the `.tgz`), as in [references/web.md](references/web.md). The wrapper for this engine is not on npm yet; 0.3.1-beta.8 is a release candidate |
++| Browser, no build step | Import map to `https://cdn.jsdelivr.net/npm/@tik-choco/mistlib@0.8.0-beta.8/mistlib_wasm.js`, as in `examples/web/tutorial/index.html` |
++| Unity | This repository's `wrappers/unity` with `just fetch 0.8.0-beta.8` (see [references/unity.md](references/unity.md)) |
++| Python | This repository's `wrappers/python` with `just fetch 0.8.0-beta.8` |
+ 
+ `npm i @tik-choco/mistlib-web` without a version installs `0.3.0` (`latest`), which needs engine
+ 0.7.1 and does not meet the browser demos.
+@@ -36,13 +35,13 @@ debug anything else: `getVersion()` (Web), `MistEngine.I.GetVersion()` (Unity),
+ 
+ | The user's Unity app talks to | Use | C# API | Engine |
+ | --- | --- | --- | --- |
+-| Browsers, the hosted demos, Python, or other Unity apps. **Recommended** | `wrappers/unity` in mistlib-examples, installed with **Install package from disk** | `MistLib.MistEngine` | 0.8.0-beta.7 |
++| Browsers, the hosted demos, Python, or other Unity apps. **Recommended** | `wrappers/unity` in mistlib-examples, installed with **Install package from disk** | `MistLib.MistEngine` | 0.8.0-beta.8 |
+ | Only Unity or native peers on engine 0.7.1, with the engine bundled in a Git URL install | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) `0.7.1` | `TikChoco.MistLib.MistClient`, `MistRuntimeHost` | 0.7.1 |
+ 
+ - Both packages are named `com.tik-choco.mistlib`. Read `Packages/manifest.json` first and keep
+   only one. Their APIs are not interchangeable: code for `MistEngine` does not compile against
+   `MistClient`, and the reverse is also true.
+-- mistlib-unity 0.7.1 does not meet the browser tutorial or demos (0.8.0-beta.7).
++- mistlib-unity 0.7.1 does not meet the browser tutorial or demos (0.8.0-beta.8).
+ - Unity 6 (6000.0) or later on Windows x86_64, Linux x86_64 or macOS on Apple silicon.
+ - MistNet is an earlier Unity-only library, not a MistLib wrapper. Do not use it for new work.
+ 
+diff --git a/skills/mistlib-examples/references/unity.md b/skills/mistlib-examples/references/unity.md
+index e11ba59..2bd08b7 100644
+--- a/skills/mistlib-examples/references/unity.md
++++ b/skills/mistlib-examples/references/unity.md
+@@ -1,10 +1,9 @@
+ # Unity: first exchange with a browser, then repeated Play Mode
+ 
+-> **Candidate checkout:** the source pins target engine `0.8.0-beta.8`; the install commands using beta.7 below refer to the previous verified baseline. For beta.8 testing, use the exact CI engine candidate; do not assume it is published or mix it with beta.7.
+-
++> **Candidate checkout:** this page targets the release candidate engine `0.8.0-beta.8`. Its install commands work only once that engine is on npm and GitHub Releases (`npm view @tik-choco/mistlib@0.8.0-beta.8 version` prints it). Do not mix it with beta.7.
+ 
+ This is the recommended Unity path: the Unity wrapper in this repository (`wrappers/unity`,
+-C# API `MistLib.MistEngine`) with engine 0.8.0-beta.7. The source for these steps is the README
++C# API `MistLib.MistEngine`) with engine 0.8.0-beta.8. The source for these steps is the README
+ section [Exchange messages between Unity and a browser](../../../README.md#exchange-messages-between-unity-and-a-browser)
+ and the [Unity wrapper README](../../../wrappers/unity/README.md). If they differ from this page,
+ follow them and tell the user.
+@@ -14,7 +13,7 @@ Run the two checks in order and report them separately. Start check 2 only after
+ ## Before you start
+ 
+ - Unity 6 (6000.0) or later on Windows x86_64, Linux x86_64 or macOS on Apple silicon.
+-- A copy of mistlib-examples with `just`, `curl` and `unzip`. Run `just fetch 0.8.0-beta.7` at its
++- A copy of mistlib-examples with `just`, `curl` and `unzip`. Run `just fetch 0.8.0-beta.8` at its
+   root. This places the native plug-ins in `wrappers/unity/MistLib/Runtime/Plugins/`.
+ - No local Nostr relay running on either machine when the browser uses public relays.
+ - Record the Unity version, the OS, and whether the browser runs on the same computer, the same
+@@ -51,7 +50,7 @@ Pass when all of these appear, in this order (the browser texts are from the Eng
+ 
+ | Where | Expected |
+ | --- | --- |
+-| Unity Console | `MistLib 0.8.0-beta.7 initialized; joining room: text-chat` |
++| Unity Console | `MistLib 0.8.0-beta.8 initialized; joining room: text-chat` |
+ | Unity Console | `Joined room: text-chat` |
+ | Unity Console | `Connected to <peer-id>` |
+ | Browser | `Connected!` |
+@@ -62,10 +61,10 @@ If it stops, report the last line that appeared and check:
+ 
+ | Stopped after | Check |
+ | --- | --- |
+-| `DllNotFoundException` or `EntryPointNotFoundException` | Run `just fetch 0.8.0-beta.7` again; the plug-in for this OS must be in `Runtime/Plugins/` |
++| `DllNotFoundException` or `EntryPointNotFoundException` | Run `just fetch 0.8.0-beta.8` again; the plug-in for this OS must be in `Runtime/Plugins/` |
+ | `the engine rejected the signaling configuration` or `MistLib was not initialized` | **Config Json** is valid JSON and the invite code is not empty |
+ | `Room join failed` | The message after it, then the same as above |
+-| `Joined room` but no `Connected to` within 30 seconds | Room, invite salt and invite code match exactly; `"relays": []`; no local relay; both sides report 0.8.0-beta.7. Corporate or mobile networks may need TURN |
++| `Joined room` but no `Connected to` within 30 seconds | Room, invite salt and invite code match exactly; `"relays": []`; no local relay; both sides report 0.8.0-beta.8. Corporate or mobile networks may need TURN |
+ | `Connected to` but no `Received:` | The script is on the same GameObject; the browser sent after `Connected!` |
+ 
+ Stop here if check 1 fails.
+diff --git a/skills/mistlib-examples/references/web.md b/skills/mistlib-examples/references/web.md
+index df15ced..e65d6ee 100644
+--- a/skills/mistlib-examples/references/web.md
++++ b/skills/mistlib-examples/references/web.md
+@@ -1,25 +1,24 @@
+ # Browser: from the tutorial to the user's app
+ 
+-> **Candidate checkout:** the source pins target engine `0.8.0-beta.8`; the install commands using beta.7 below refer to the previous verified baseline. For beta.8 testing, use the exact CI engine candidate; do not assume it is published or mix it with beta.7.
+-
++> **Candidate checkout:** this page targets the release candidate engine `0.8.0-beta.8`. Its install commands work only once that engine is on npm and GitHub Releases (`npm view @tik-choco/mistlib@0.8.0-beta.8 version` prints it). Do not mix it with beta.7.
+ 
+ The smallest working browser peer is `examples/web/tutorial/index.html` in mistlib-examples.
+-It loads engine 0.8.0-beta.7 from jsDelivr through an import map and the Web wrapper from
++It loads engine 0.8.0-beta.8 from jsDelivr through an import map and the Web wrapper from
+ `wrappers/web/index.js`. The [Web wrapper README](../../../wrappers/web/README.md) is the
+ reference for the API; follow it when it differs from this page.
+ 
+ ## Install
+ 
+ With a bundler, install the engine from npm and the Web wrapper from mistlib-examples, then
+-import the wrapper by package name. The wrapper for engine 0.8.0-beta.7 is not on npm yet
++import the wrapper by package name. The wrapper for engine 0.8.0-beta.8 is not on npm yet
+ (0.3.1-beta.8 is a release candidate), so do not install `@tik-choco/mistlib-web` from npm. Keep
+ the `checkout`: the default branch (`main`) still packs 0.3.1-beta.7.
+ 
+ ```sh
+ git clone https://github.com/tik-choco-lab/mistlib-examples.git
+-git -C mistlib-examples checkout ae26ca0
++git -C mistlib-examples checkout 8a3355f
+ npm pack ./mistlib-examples/wrappers/web
+-npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
++npm i @tik-choco/mistlib@0.8.0-beta.8 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
+ ```
+ 
+ Without a build step, copy the tutorial's import map and change the wrapper import from
+diff --git a/wrappers/python/README.ja.md b/wrappers/python/README.ja.md
+index 166a39a..2620a97 100644
+--- a/wrappers/python/README.ja.md
++++ b/wrappers/python/README.ja.md
+@@ -2,10 +2,10 @@
+ 
+ mistlib のダイナミックライブラリ (`.dll` / `.so` / `.dylib`) を Python から呼び出す ctypes ラッパーです。
+ 
+-エンジン 0.8.0-beta.7 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) で公開されています。
++エンジン 0.8.0-beta.8 は、[GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8) に公開されるまではリリース候補です。
+ セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
+-このラッパーはエンジン 0.8.0-beta.7 専用です。
++このラッパーはエンジン 0.8.0-beta.8 専用です。
+ 
+ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
+ 
+@@ -21,19 +21,19 @@ import sys
+ sys.path.append("path/to/mistlib-examples/wrappers/python")
+ from mist import MistNode, get_version, get_build_info
+ 
+-print(get_version())                 # 読み込んだエンジンのバージョン (例: 0.8.0-beta.7)
++print(get_version())                 # 読み込んだエンジンのバージョン (例: 0.8.0-beta.8)
+ print(get_build_info())              # ビルド情報の JSON 文字列
+ ```
+ 
+ 動作例は [examples/python](../../examples/python) を参照してください。
+ 
+-mistlib ネイティブ **0.8.0-beta.7**が必要です。リポジトリルートで `just fetch 0.8.0-beta.7` を
++mistlib ネイティブ **0.8.0-beta.8**が必要です。リポジトリルートで `just fetch 0.8.0-beta.8` を
+ 実行して配置してください。メタデータはネイティブのサイズ照会 API で取得し、
+ `node.init()` の前に `node.get_version()` / `node.get_build_info()` からも呼び出せます。
+ 
+ ネイティブエンジンが見つからないか読み込めない場合は、ライブラリのパスとインストール手順を含む
+-`MistLibNotFoundError` が発生します。リポジトリルートで `just fetch 0.8.0-beta.7` または
+-`./scripts/sync-mistlib.sh --release 0.8.0-beta.7` を実行してください。どちらにも `gh` と `unzip` が必要です。
++`MistLibNotFoundError` が発生します。リポジトリルートで `just fetch 0.8.0-beta.8` または
++`./scripts/sync-mistlib.sh --release 0.8.0-beta.8` を実行してください。どちらにも `gh` と `unzip` が必要です。
+ 
+ ストレージは `storage_add(name, data)`、`storage_add_at(name, data, x, y, z)`、
+ `storage_get(cid)` (bytes または `None`) を使います。
+@@ -49,7 +49,7 @@ mistlib ネイティブ **0.8.0-beta.7**が必要です。リポジトリルー
+ | `DELIVERY_UNRELIABLE` | 2 | 欠落・順序入れ替わりの可能性あり（既定） |
+ | `DELIVERY_RELIABLE_UNORDERED` | 3 | 完全な信頼性、順序保証なし |
+ 
+-`DeliveryMethod` はコード 0〜3 の型エイリアスです。コード 3 は mistlib 0.8.0-beta.7 で利用できます。
++`DeliveryMethod` はコード 0〜3 の型エイリアスです。コード 3 は mistlib 0.8.0-beta.8 で利用できます。
+ 相手が未対応の場合は信頼性と順序を保証するチャネルへフォールバックします。
+ 
+ ```python
+@@ -58,7 +58,7 @@ node.send_message("peer-id", b"hello", delivery=DELIVERY_RELIABLE_UNORDERED)
+ ```
+ 
+ 設定辞書は `storageTransfer` を含めそのままエンジンへ渡されます。
+-省略時には mistlib 0.8.0-beta.7 の CP50 既定値が適用されます。
++省略時には mistlib 0.8.0-beta.8 の CP50 既定値が適用されます。
+ 
+ リポジトリルートで `python3 -m unittest discover -s wrappers/python/tests` を実行すると
+ ネイティブバイナリなしでラッパーのテストを実行できます。
+@@ -70,7 +70,7 @@ node.leave_room("my-room")  # 指定ルームのみ退出
+ node.leave_all_rooms()     # 全ルームを退出してエンジンを解放
+ ```
+ 
+-`leave_room(id)` は 0.8.0-beta.7 のルーム単位の関数 `leave_room_id` を呼び出します。
++`leave_room(id)` は 0.8.0-beta.8 のルーム単位の関数 `leave_room_id` を呼び出します。
+ `leave_all_rooms()` はネイティブの `leave_all_rooms` を呼び出します。
+ 引数なしの `node.leave_room()` と `node.leave_room_id(id)` は非推奨で、
+ `DeprecationWarning` を出します。それぞれ `leave_all_rooms()` と `leave_room(id)` に移行してください。
+diff --git a/wrappers/python/README.md b/wrappers/python/README.md
+index 36699ae..728dbf4 100644
+--- a/wrappers/python/README.md
++++ b/wrappers/python/README.md
+@@ -2,9 +2,9 @@
+ 
+ A ctypes wrapper that calls the mistlib dynamic library (`.dll` / `.so` / `.dylib`) from Python.
+ 
+-Engine 0.8.0-beta.7 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7). See the
+-[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.7 exactly.
++Engine 0.8.0-beta.8 is a release candidate until it is on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8). See the
++[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.8 exactly.
+ 
+ 日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
+ 
+@@ -20,20 +20,20 @@ import sys
+ sys.path.append("path/to/mistlib-examples/wrappers/python")
+ from mist import MistNode, get_version, get_build_info
+ 
+-print(get_version())                 # Loaded engine version, e.g. 0.8.0-beta.7
++print(get_version())                 # Loaded engine version, e.g. 0.8.0-beta.8
+ print(get_build_info())              # Build details as a JSON string
+ ```
+ 
+ See [examples/python](../../examples/python) for working code.
+ 
+-Requires mistlib native **0.8.0-beta.7**. Run `just fetch 0.8.0-beta.7` at the repository
++Requires mistlib native **0.8.0-beta.8**. Run `just fetch 0.8.0-beta.8` at the repository
+ root to install it. Metadata uses the native size-query API and is also available
+ as `node.get_version()` / `node.get_build_info()` before `node.init()`.
+ 
+ If the native engine is missing or cannot be loaded, the wrapper raises
+ `MistLibNotFoundError` with the library path and installation instructions. From
+-the repository root, run `just fetch 0.8.0-beta.7` or
+-`./scripts/sync-mistlib.sh --release 0.8.0-beta.7`. Both require `gh` and `unzip`.
++the repository root, run `just fetch 0.8.0-beta.8` or
++`./scripts/sync-mistlib.sh --release 0.8.0-beta.8`. Both require `gh` and `unzip`.
+ 
+ Storage methods are `storage_add(name, data)`,
+ `storage_add_at(name, data, x, y, z)` and `storage_get(cid)` (bytes or `None`).
+@@ -58,7 +58,7 @@ node.send_message("peer-id", b"hello", delivery=DELIVERY_RELIABLE_UNORDERED)
+ ```
+ 
+ Configuration dictionaries pass through to the engine, including `storageTransfer`.
+-MistLib 0.8.0-beta.7 supplies CP50 defaults when it is omitted.
++MistLib 0.8.0-beta.8 supplies CP50 defaults when it is omitted.
+ 
+ Run the wrapper tests with `python3 -m unittest discover -s wrappers/python/tests`
+ from the repository root; no native binary is needed.
+@@ -70,7 +70,7 @@ node.leave_room("my-room")  # Leave only this room
+ node.leave_all_rooms()     # Leave every room and release the engine
+ ```
+ 
+-`leave_room(id)` uses native `leave_room_id`, the per-room symbol in 0.8.0-beta.7.
++`leave_room(id)` uses native `leave_room_id`, the per-room symbol in 0.8.0-beta.8.
+ `leave_all_rooms()` uses native `leave_all_rooms`.
+ The no-argument `node.leave_room()` and `node.leave_room_id(id)` aliases emit
+ `DeprecationWarning`; use `leave_all_rooms()` and `leave_room(id)` respectively.
+diff --git a/wrappers/python/README.zh-CN.md b/wrappers/python/README.zh-CN.md
+index 2520bd7..882d59d 100644
+--- a/wrappers/python/README.zh-CN.md
++++ b/wrappers/python/README.zh-CN.md
+@@ -2,9 +2,9 @@
+ 
+ 通过 ctypes 在 Python 中调用 mistlib 动态库（`.dll` / `.so` / `.dylib`）。
+ 
+-引擎 0.8.0-beta.7 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) 上发布。
+-安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.7。
++引擎 0.8.0-beta.8 在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8) 上发布之前仍是候选版本。
++安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.8。
+ 
+ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
+ 
+@@ -20,19 +20,19 @@ import sys
+ sys.path.append("path/to/mistlib-examples/wrappers/python")
+ from mist import MistNode, get_version, get_build_info
+ 
+-print(get_version())                 # 已加载的引擎版本，例如 0.8.0-beta.7
++print(get_version())                 # 已加载的引擎版本，例如 0.8.0-beta.8
+ print(get_build_info())              # JSON 格式的构建信息
+ ```
+ 
+ 可运行的代码见 [Python 示例](../../examples/python/README.zh-CN.md)。
+ 
+-需要 mistlib 原生库 **0.8.0-beta.7**。在仓库根目录运行 `just fetch 0.8.0-beta.7` 安装。
++需要 mistlib 原生库 **0.8.0-beta.8**。在仓库根目录运行 `just fetch 0.8.0-beta.8` 安装。
+ 元数据通过原生的大小查询 API 获取，也可以在 `node.init()` 之前调用
+ `node.get_version()` / `node.get_build_info()` 获取。
+ 
+ 如果原生引擎缺失或无法加载，封装会抛出 `MistLibNotFoundError`，其中包含库路径和安装说明。
+-请在仓库根目录运行 `just fetch 0.8.0-beta.7` 或
+-`./scripts/sync-mistlib.sh --release 0.8.0-beta.7`。两种方式都需要 `gh` 和 `unzip`。
++请在仓库根目录运行 `just fetch 0.8.0-beta.8` 或
++`./scripts/sync-mistlib.sh --release 0.8.0-beta.8`。两种方式都需要 `gh` 和 `unzip`。
+ 
+ 存储方法包括 `storage_add(name, data)`、`storage_add_at(name, data, x, y, z)`
+ 和 `storage_get(cid)`（返回 bytes 或 `None`）。
+@@ -56,7 +56,7 @@ node.send_message("peer-id", b"hello", delivery=DELIVERY_RELIABLE_UNORDERED)
+ ```
+ 
+ 配置字典会原样传给引擎，包括 `storageTransfer`。
+-省略此项时，MistLib 0.8.0-beta.7 会提供 CP50 默认值。
++省略此项时，MistLib 0.8.0-beta.8 会提供 CP50 默认值。
+ 
+ 在仓库根目录运行 `python3 -m unittest discover -s wrappers/python/tests` 可测试封装，
+ 无需原生二进制文件。
+@@ -68,7 +68,7 @@ node.leave_room("my-room")  # 仅离开指定房间
+ node.leave_all_rooms()     # 离开所有房间并释放引擎
+ ```
+ 
+-`leave_room(id)` 调用 0.8.0-beta.7 中用于退出单个房间的原生函数 `leave_room_id`。
++`leave_room(id)` 调用 0.8.0-beta.8 中用于退出单个房间的原生函数 `leave_room_id`。
+ `leave_all_rooms()` 调用同名原生函数。
+ 不带参数的 `node.leave_room()` 和别名 `node.leave_room_id(id)` 会发出
+ `DeprecationWarning`，请分别改用 `leave_all_rooms()` 和 `leave_room(id)`。
+diff --git a/wrappers/unity/README.ja.md b/wrappers/unity/README.ja.md
+index 012984d..fc20b2a 100644
+--- a/wrappers/unity/README.ja.md
++++ b/wrappers/unity/README.ja.md
+@@ -4,7 +4,7 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
+ 
+ `MistLib` パッケージは P/Invoke 経由でネイティブの mistlib エンジンを呼び出します。
+ プラットフォーム用ライブラリを `MistLib/Runtime/Plugins/` に配置してください（リポジトリのセットアップ手順を参照）。
+-mistlib ネイティブ **0.8.0-beta.7** が必要です。リポジトリのルートで `just fetch 0.8.0-beta.7` を実行すると、
++mistlib ネイティブ **0.8.0-beta.8** が必要です。リポジトリのルートで `just fetch 0.8.0-beta.8` を実行すると、
+ Linux x86_64、Windows x86_64、macOS aarch64 用のプラグインがインストールされます。
+ 
+ 新しいプロジェクトに推奨する Unity パッケージで、ブラウザのチュートリアルやデモと接続できるのはこちらです。
+@@ -14,10 +14,10 @@ C# API が異なる別のパッケージです。どちらも名前が `com.tik-
+ 組み込みは、ブラウザとの初回のやり取りと Play Mode の繰り返しを別々に確認します
+ （[ルート README](../../README.ja.md#unity-とブラウザでメッセージをやり取りする)、[自動の確認](../../scripts/unity-check/README.md)（英語））。
+ 
+-エンジン 0.8.0-beta.7 は [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) で公開されています。
++エンジン 0.8.0-beta.8 は、[GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++と [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8) に公開されるまではリリース候補です。
+ セットアップは [ルート README のセットアップ](../../README.ja.md#セットアップ) を、共通イベント表は [ルート README](../../README.ja.md) を参照してください。
+-このラッパーはエンジン 0.8.0-beta.7 専用です。
++このラッパーはエンジン 0.8.0-beta.8 専用です。
+ 
+ ```csharp
+ Debug.Log(MistEngine.I.GetVersion());   // Loaded engine version
+@@ -36,7 +36,7 @@ Debug.Log(MistEngine.I.GetBuildInfo()); // Build details as a JSON string
+ | `Unreliable` | 2 | 欠落・順序入れ替わりの可能性あり（既定） |
+ | `ReliableUnordered` | 3 | 完全な信頼性、順序保証なし |
+ 
+-コード 3 は mistlib 0.8.0-beta.7 で利用できます。相手ピアがこの機能に対応していない場合、
++コード 3 は mistlib 0.8.0-beta.8 で利用できます。相手ピアがこの機能に対応していない場合、
+ エンジンは信頼性・順序保証ありのチャネルにフォールバックします。
+ 
+ ```csharp
+@@ -44,12 +44,12 @@ MistEngine.I.SendMessage("peer-id", data, MistEngine.DeliveryMethod.ReliableUnor
+ ```
+ 
+ JSON 設定は `storageTransfer` を含めてそのままエンジンに渡されます。
+-省略した場合、MistLib 0.8.0-beta.7 は CP50 の既定値を補います。
++省略した場合、MistLib 0.8.0-beta.8 は CP50 の既定値を補います。
+ 
+ ## Play Mode の繰り返し
+ 
+ Unity Editor はネイティブエンジンを Editor の終了まで読み込んだままにします。エンジンには
+-終了処理の関数がないため、Play Mode のたびに同じエンジンをもう一度初期化します。エンジン 0.8.0-beta.7 は
++終了処理の関数がないため、Play Mode のたびに同じエンジンをもう一度初期化します。エンジン 0.8.0-beta.8 は
+ `NULL` を登録するとコールバックを解除できますが、このラッパーはまだ使っていません。
+ この呼び出し順をネイティブエンジンで再現した確認（リポジトリのルートで `just play-mode-check`）では、
+ 2 回目以降のセッションも新しいノード ID で参加して再接続できました。Unity Editor 上ではまだ確かめていません。
+@@ -72,7 +72,7 @@ MistEngine.I.LeaveRoom("my-room"); // Leave only this room
+ MistEngine.I.LeaveAllRooms();     // Leave every room
+ ```
+ 
+-`LeaveAllRooms()` には mistlib ネイティブ 0.8.0-beta.7 が必要で、エンジン破棄時にも使用されます。
++`LeaveAllRooms()` には mistlib ネイティブ 0.8.0-beta.8 が必要で、エンジン破棄時にも使用されます。
+ `LeaveRoom(id)` はネイティブの `leave_room_id` に、`LeaveAllRooms()` は
+ `leave_all_rooms` にバインドされます。ラッパーはネイティブの `leave_room` シンボルを呼び出しません
+ （このシグネチャは 0.8 で変更されます）。引数なしの旧 `LeaveRoom()` は
+@@ -93,7 +93,7 @@ MistEngine.I.LeaveAllRooms();     // Leave every room
+ 
+ ## 変更履歴
+ 
+-- **未リリース**（パッケージのバージョンは 0.2.0 のまま）: エンジン 0.8.0-beta.7 専用。Play Mode の終了時にすべてのルームから退出し、
++- **未リリース**（パッケージのバージョンは 0.2.0 のまま）: エンジン 0.8.0-beta.8 専用。Play Mode の終了時にすべてのルームから退出し、
+   開始中だった参加の応答を待ち、各セッションの開始時に static な状態をリセットします。
+ - **0.2.0**（破壊的変更）: エンジン 0.7.1 専用に変更。誤解を招くコールバック列挙メンバーを正規の表に置き換え、
+   `Neighbors` を 4 に修正し、ルームのライフサイクル通知と接続喪失通知をメインスレッドで処理するように変更。
+diff --git a/wrappers/unity/README.md b/wrappers/unity/README.md
+index 7312a71..7e0cc3f 100644
+--- a/wrappers/unity/README.md
++++ b/wrappers/unity/README.md
+@@ -4,7 +4,7 @@
+ 
+ The `MistLib` package calls the native mistlib engine through P/Invoke.
+ Place the platform library in `MistLib/Runtime/Plugins/` (see the repository setup).
+-Requires mistlib native **0.8.0-beta.7**. Run `just fetch 0.8.0-beta.7` at the repository
++Requires mistlib native **0.8.0-beta.8**. Run `just fetch 0.8.0-beta.8` at the repository
+ root to install the Linux x86_64, Windows x86_64 and macOS aarch64 plugins.
+ 
+ This is the recommended Unity package for new projects and the one that meets the browser
+@@ -16,9 +16,9 @@ integration, run the first exchange with a browser and repeated Play Mode sessio
+ separate steps ([root README](../../README.md#exchange-messages-between-unity-and-a-browser),
+ [automated checks](../../scripts/unity-check/README.md)).
+ 
+-Engine 0.8.0-beta.7 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7). See the
+-[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.7 exactly.
++Engine 0.8.0-beta.8 is a release candidate until it is on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8). See the
++[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.8 exactly.
+ 
+ ```csharp
+ Debug.Log(MistEngine.I.GetVersion());   // Loaded engine version
+@@ -37,7 +37,7 @@ Both metadata methods query the required buffer size before reading UTF-8 data.
+ | `Unreliable` | 2 | May drop or reorder messages (default) |
+ | `ReliableUnordered` | 3 | Fully reliable, unordered |
+ 
+-Code 3 is available in mistlib 0.8.0-beta.7. When the peer lacks the capability,
++Code 3 is available in mistlib 0.8.0-beta.8. When the peer lacks the capability,
+ the engine falls back to the reliable ordered channel.
+ 
+ ```csharp
+@@ -45,13 +45,13 @@ MistEngine.I.SendMessage("peer-id", data, MistEngine.DeliveryMethod.ReliableUnor
+ ```
+ 
+ JSON configuration passes through to the engine, including `storageTransfer`.
+-MistLib 0.8.0-beta.7 supplies CP50 defaults when it is omitted.
++MistLib 0.8.0-beta.8 supplies CP50 defaults when it is omitted.
+ 
+ ## Play Mode sessions
+ 
+ The Unity Editor keeps the native engine loaded until the Editor quits, and engine
+ has no shutdown function. Each Play Mode session therefore initializes the same engine again.
+-Engine 0.8.0-beta.7 can unregister a callback by registering `NULL`, but this wrapper does not
++Engine 0.8.0-beta.8 can unregister a callback by registering `NULL`, but this wrapper does not
+ use that yet. Replaying that call order against the native
+ engine (`just play-mode-check` at the repository root) showed that a later session joins and
+ reconnects with a new node id. This has not been tested in a Unity Editor yet; see
+@@ -76,7 +76,7 @@ MistEngine.I.LeaveRoom("my-room"); // Leave only this room
+ MistEngine.I.LeaveAllRooms();     // Leave every room
+ ```
+ 
+-`LeaveAllRooms()` requires mistlib native 0.8.0-beta.7 and is also used during
++`LeaveAllRooms()` requires mistlib native 0.8.0-beta.8 and is also used during
+ engine destruction. `LeaveRoom(id)` binds native `leave_room_id`; `LeaveAllRooms()`
+ binds `leave_all_rooms`. The wrapper never calls the native `leave_room` symbol,
+ whose signature will change in 0.8. The old no-argument `LeaveRoom()` is an
+@@ -97,7 +97,7 @@ Use `OnRoomEvent` for room ids; room lifecycle events have empty senders.
+ 
+ ## Changelog
+ 
+-- **Unreleased** (package version still 0.2.0): targets engine 0.8.0-beta.7 exactly. Play Mode
++- **Unreleased** (package version still 0.2.0): targets engine 0.8.0-beta.8 exactly. Play Mode
+   sessions leave every room when they end, wait for a join that was still starting, and reset
+   static state at the start of each session.
+ - **0.2.0** (breaking): Target engine 0.7.1 exactly; replace the misleading
+diff --git a/wrappers/unity/README.zh-CN.md b/wrappers/unity/README.zh-CN.md
+index 5112fc6..ae0c027 100644
+--- a/wrappers/unity/README.zh-CN.md
++++ b/wrappers/unity/README.zh-CN.md
+@@ -4,7 +4,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
+ 
+ `MistLib` 包通过 P/Invoke 调用原生 mistlib 引擎。
+ 请将对应平台的库放到 `MistLib/Runtime/Plugins/`（参见仓库的安装步骤）。
+-需要 mistlib 原生库 **0.8.0-beta.7**。在仓库根目录运行 `just fetch 0.8.0-beta.7`，
++需要 mistlib 原生库 **0.8.0-beta.8**。在仓库根目录运行 `just fetch 0.8.0-beta.8`，
+ 即可安装 Linux x86_64、Windows x86_64 和 macOS aarch64 的插件。
+ 
+ 这是新项目推荐使用的 Unity 包，也是能与浏览器教程和演示连接的包。
+@@ -13,9 +13,9 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
+ 检查集成时，请把与浏览器的首次收发和反复进入 Play Mode 作为两个独立步骤
+ （[根目录 README](../../README.zh-CN.md#在-unity-和浏览器之间收发消息)、[自动检查](../../scripts/unity-check/README.md)（英文））。
+ 
+-引擎 0.8.0-beta.7 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
+-和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) 上发布。
+-安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.7。
++引擎 0.8.0-beta.8 在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.8)
++和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.8) 上发布之前仍是候选版本。
++安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。此封装仅适用于引擎 0.8.0-beta.8。
+ 
+ ```csharp
+ Debug.Log(MistEngine.I.GetVersion());   // Loaded engine version
+@@ -34,7 +34,7 @@ Debug.Log(MistEngine.I.GetBuildInfo()); // Build details as a JSON string
+ | `Unreliable` | 2 | 可能丢失或乱序（默认） |
+ | `ReliableUnordered` | 3 | 完全可靠，无序 |
+ 
+-代码 3 在 mistlib 0.8.0-beta.7 中可用。当对端不支持该功能时，
++代码 3 在 mistlib 0.8.0-beta.8 中可用。当对端不支持该功能时，
+ 引擎会回退到可靠有序通道。
+ 
+ ```csharp
+@@ -42,11 +42,11 @@ MistEngine.I.SendMessage("peer-id", data, MistEngine.DeliveryMethod.ReliableUnor
+ ```
+ 
+ JSON 配置（包括 `storageTransfer`）会原样传给引擎。
+-省略时，MistLib 0.8.0-beta.7 会提供 CP50 默认值。
++省略时，MistLib 0.8.0-beta.8 会提供 CP50 默认值。
+ 
+ ## 反复进入 Play Mode
+ 
+-Unity Editor 会一直加载原生引擎，直到 Editor 退出；而引擎没有关闭函数。引擎 0.8.0-beta.7 可以通过注册 `NULL` 取消回调，但本封装尚未使用这一功能。
++Unity Editor 会一直加载原生引擎，直到 Editor 退出；而引擎没有关闭函数。引擎 0.8.0-beta.8 可以通过注册 `NULL` 取消回调，但本封装尚未使用这一功能。
+ 因此每次进入 Play Mode 都会再次初始化同一个引擎。在仓库根目录运行 `just play-mode-check`，用原生引擎重现了这一调用顺序：
+ 之后的会话可以使用新的节点 ID 加入房间并重新连接。尚未在 Unity Editor 中测试，详见 [COMPATIBILITY.md](../../COMPATIBILITY.md)（英文）。
+ 
+@@ -64,7 +64,7 @@ MistEngine.I.LeaveRoom("my-room"); // Leave only this room
+ MistEngine.I.LeaveAllRooms();     // Leave every room
+ ```
+ 
+-`LeaveAllRooms()` 需要 mistlib 原生库 0.8.0-beta.7，并且在销毁引擎时也会被调用。
++`LeaveAllRooms()` 需要 mistlib 原生库 0.8.0-beta.8，并且在销毁引擎时也会被调用。
+ `LeaveRoom(id)` 绑定原生 `leave_room_id`；`LeaveAllRooms()` 绑定
+ `leave_all_rooms`。封装从不调用原生 `leave_room` 符号，
+ 该符号的签名将在 0.8 中改变。旧的无参数 `LeaveRoom()` 是转发到
+@@ -84,7 +84,7 @@ MistEngine.I.LeaveAllRooms();     // Leave every room
+ 
+ ## 更新日志
+ 
+-- **未发布**（包版本仍为 0.2.0）：仅适用于引擎 0.8.0-beta.7。Play Mode 结束时离开所有房间，等待仍在进行中的加入请求的应答，
++- **未发布**（包版本仍为 0.2.0）：仅适用于引擎 0.8.0-beta.8。Play Mode 结束时离开所有房间，等待仍在进行中的加入请求的应答，
+   并在每次会话开始时重置静态状态。
+ - **0.2.0**（破坏性变更）：仅适用于引擎 0.7.1；用规范表替换容易误解的回调枚举成员，
+   将 `Neighbors` 修正为 4，并在主线程上处理房间生命周期和连接丢失通知。
+diff --git a/wrappers/web/README.ja.md b/wrappers/web/README.ja.md
+index e6dbb36..f4d8bcc 100644
+--- a/wrappers/web/README.ja.md
++++ b/wrappers/web/README.ja.md
+@@ -6,7 +6,20 @@ English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.
+ 
+ このブランチは**リリース候補**です。ラッパー `0.3.1-beta.8` はエンジン `0.8.0-beta.8` 専用で、npm 未公開の場合があります。両端で同じエンジンを使ってください。別バージョンを使う MISTL との互換性は未確認です。[互換性の記録](../../COMPATIBILITY.md)を参照してください。
+ 
+-公開前はこのチェックアウトで `npm pack ./wrappers/web` を実行し、クリーンなアプリに CI の同一版エンジン候補と一緒に導入します。npm で両方の配布物を確認した後は、`beta` タグ任せにせず、バージョンを指定して導入してください。
++このラッパーはまだ npm にありません。エンジンは npm から、このラッパーはこのリポジトリからインストールします。
++先にエンジン 0.8.0-beta.8 が npm に公開されている必要があります。公開前に試す場合は、`npm i` の
++`@tik-choco/mistlib@0.8.0-beta.8` の代わりに、CI で作られた同じ版のエンジンの tarball を指定してください。
++アプリのディレクトリで次を実行します。
++
++```sh
++git clone https://github.com/tik-choco-lab/mistlib-examples.git
++git -C mistlib-examples checkout 8a3355f
++npm pack ./mistlib-examples/wrappers/web
++npm i @tik-choco/mistlib@0.8.0-beta.8 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
++```
++
++`checkout` でリリース候補を含むコミットを選びます。既定のブランチ（`main`）のままでは 0.3.1-beta.7 が作られます。
++npm で両方の配布物を確認した後は、`beta` タグ任せにせず、バージョンを指定して導入してください。
+ 
+ ブラウザアプリケーションでの使用例：
+ 
+@@ -37,7 +50,7 @@ await node.joinRoomAsync('my-room');
+ Web 版の既定のリレー一覧は空です。
+ ラッパーはパッケージ名（`@tik-choco/mistlib`）でエンジンをインポートするため、
+ バンドラーまたはブラウザのインポートマップで名前を解決できる必要があります。
+-エンジンには 0.8.0-beta.7 が必要です。ラッパーとエンジンのバージョンは独立しています。
++エンジンには 0.8.0-beta.8 が必要です。ラッパーとエンジンのバージョンは独立しています。
+ 
+ メタデータ取得関数はいずれもノードを起動せずに WASM を初期化し、文字列を返します。
+ `getBuildInfo()` の戻り値は JSON です。読み込んだエンジンにこれらのエクスポートがない場合は、
+@@ -64,7 +77,7 @@ node.sendMessage('peer-id', 'hello', DELIVERY_RELIABLE_UNORDERED);
+ ```
+ 
+ `storageTransfer` を含むオプションはそのままエンジンに渡されます。
+-省略した場合は MistLib 0.8.0-beta.7 が CP50 の既定値を適用します。
++省略した場合は MistLib 0.8.0-beta.8 が CP50 の既定値を適用します。
+ 
+ リポジトリのルートで `node --test wrappers/web/tests/*.test.mjs` を実行すると、
+ モックエンジンでテストできます。WASM バイナリは不要です。
+@@ -76,7 +89,7 @@ node.leaveRoom('my-room'); // Leave only this room
+ node.leaveAllRooms();     // Leave every room and release the engine
+ ```
+ 
+-`leaveAllRooms()` は WASM の `leave_all_rooms()` を呼び出します。mistlib 0.8.0-beta.7 が必要です。
++`leaveAllRooms()` は WASM の `leave_all_rooms()` を呼び出します。mistlib 0.8.0-beta.8 が必要です。
+ `leaveRoom(id)` は WASM の `leave_room(id)` を呼び出します。
+ 引数なしの `leaveRoom()` と `leaveRoomId(id)` は非推奨で、呼び出すと警告が出ます。
+ それぞれ `leaveAllRooms()` と `leaveRoom(id)` を使用してください。
+@@ -92,7 +105,7 @@ node.leaveAllRooms();     // Leave every room and release the engine
+ `node.setLocalTrackAudience(trackId, nodeIds)` は、登録済みのトラックの配信先を指定したピアに限定します。
+ 全ピアに配信する場合は `null` または `undefined` を、配信しない場合は `[]` を渡します。
+ `node.setLocalTrackEncoding(trackId, { maxBitrateBps, maxFramerate, degradationPreference })`
+-（mistlib 0.8.0-beta.7）は、参加中のすべてのルームで、後から接続するピアも含め、
++（mistlib 0.8.0-beta.8）は、参加中のすべてのルームで、後から接続するピアも含め、
+ トラックの RTP 送信に上限を設定します。省略した上限は解除されます。
+ `degradationPreference`（`maintain-framerate` / `maintain-resolution` / `balanced`）を省略すると、既存の設定が維持されます。
+ 最初のノードを初期化する前に `await setLogLevel('debug')` でエンジンのログレベルを設定できます。
+@@ -102,7 +115,7 @@ node.leaveAllRooms();     // Leave every room and release the engine
+ `storage_add_pinned`、`storage_kv_set`、`storage_kv_get`、`storage_kv_delete`。
+ ピン留めしたルートは自動削除の対象外です。KV データはブラウザのオリジン内に保存されます。
+ 
+-`storage_add_owned` / `storage_add_pinned_owned`（mistlib 0.8.0-beta.7）は、大きなペイロードのコピーを回避します。
++`storage_add_owned` / `storage_add_pinned_owned`（mistlib 0.8.0-beta.8）は、大きなペイロードのコピーを回避します。
+ `Uint8Array` の基になる `ArrayBuffer` 全体を転送し、戻る前にバッファを切り離すため、そのすべてのビューが使えなくなります。
+ 共有バッファ、切り離し済み、または転送できないバッファはコピーせず拒否します。
+ `await storage_add_owned('clip', bytes)` のように、使い終えたバッファを渡してください。
+diff --git a/wrappers/web/README.md b/wrappers/web/README.md
+index 22f7bdd..7bf0313 100644
+--- a/wrappers/web/README.md
++++ b/wrappers/web/README.md
+@@ -6,7 +6,20 @@ Thin browser wrapper around the [mistlib engine](https://github.com/tik-choco-la
+ 
+ This branch is a **release candidate**: wrapper `0.3.1-beta.8` requires engine `0.8.0-beta.8` exactly. The candidate may not yet be available from npm. Use matching engine builds on both peers; this is not a compatibility claim for MISTL builds using another version. See [the compatibility notes](../../COMPATIBILITY.md).
+ 
+-To test before publication, `npm pack ./wrappers/web` from this checkout and install it in a clean app alongside the exact engine candidate from its CI artifact. After both packages have been independently verified on npm, install the exact versions instead of relying on moving `beta` tags.
++The wrapper is not on npm yet. Install the engine from npm and this wrapper from this repository.
++Engine 0.8.0-beta.8 has to be on npm first; before that, pass the engine tarball from its CI
++artifact to `npm i` instead of `@tik-choco/mistlib@0.8.0-beta.8`. Run these in your app's directory:
++
++```sh
++git clone https://github.com/tik-choco-lab/mistlib-examples.git
++git -C mistlib-examples checkout 8a3355f
++npm pack ./mistlib-examples/wrappers/web
++npm i @tik-choco/mistlib@0.8.0-beta.8 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
++```
++
++The `checkout` selects a commit that holds the release candidate; the default branch (`main`)
++still packs 0.3.1-beta.7. After both packages have been independently verified on npm, install
++the exact versions instead of relying on moving `beta` tags.
+ 
+ Use in a browser application:
+ 
+@@ -63,7 +76,7 @@ import { DELIVERY_RELIABLE_UNORDERED } from '@tik-choco/mistlib-web';
+ node.sendMessage('peer-id', 'hello', DELIVERY_RELIABLE_UNORDERED);
+ ```
+ 
+-Options pass through to the engine, including `storageTransfer`. MistLib 0.8.0-beta.7
++Options pass through to the engine, including `storageTransfer`. MistLib 0.8.0-beta.8
+ supplies CP50 defaults when it is omitted.
+ 
+ Run `node --test wrappers/web/tests/*.test.mjs` from the repository root to test
+@@ -77,7 +90,7 @@ node.leaveAllRooms();     // Leave every room and release the engine
+ ```
+ 
+ `leaveAllRooms()` calls the WASM `leave_all_rooms()` export and requires mistlib
+-0.8.0-beta.7. `leaveRoom(id)` calls WASM `leave_room(id)`.
++0.8.0-beta.8. `leaveRoom(id)` calls WASM `leave_room(id)`.
+ The no-argument `leaveRoom()` and `leaveRoomId(id)` aliases are deprecated and
+ warn; use `leaveAllRooms()` and `leaveRoom(id)` respectively.
+ 
+@@ -93,7 +106,7 @@ messages by about 8 seconds after joining again with the same id; 0.8.0-beta.7 d
+ `node.setLocalTrackAudience(trackId, nodeIds)` limits a registered track to the
+ listed peers. Pass `null`/`undefined` for all peers or `[]` for nobody.
+ `node.setLocalTrackEncoding(trackId, { maxBitrateBps, maxFramerate, degradationPreference })`
+-(mistlib 0.8.0-beta.7) caps the track's RTP senders in every joined room, including peers that
++(mistlib 0.8.0-beta.8) caps the track's RTP senders in every joined room, including peers that
+ connect later. Omitted limits are cleared; an omitted `degradationPreference`
+ (`maintain-framerate` / `maintain-resolution` / `balanced`) is left unchanged.
+ `await setLogLevel('debug')` configures engine logging before the first node init.
+@@ -103,7 +116,7 @@ Storage exports follow the engine's async API: `storage_add`, `storage_get`,
+ `storage_add_pinned`, `storage_kv_set`, `storage_kv_get`, and `storage_kv_delete`.
+ Pinning keeps roots out of eviction; KV data is local to the browser origin.
+ 
+-`storage_add_owned` / `storage_add_pinned_owned` (mistlib 0.8.0-beta.7) avoid
++`storage_add_owned` / `storage_add_pinned_owned` (mistlib 0.8.0-beta.8) avoid
+ copying large payloads: they transfer the `Uint8Array`'s entire backing
+ `ArrayBuffer`, detaching it and every other view of it before returning, and
+ reject shared, detached or non-transferable buffers instead of copying. Pass a
+diff --git a/wrappers/web/README.zh-CN.md b/wrappers/web/README.zh-CN.md
+index 4754041..1e83e72 100644
+--- a/wrappers/web/README.zh-CN.md
++++ b/wrappers/web/README.zh-CN.md
+@@ -6,7 +6,19 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
+ 
+ 此分支是**候选版本**：封装 `0.3.1-beta.8` 仅支持引擎 `0.8.0-beta.8`，可能尚未发布到 npm。两端应使用同一引擎；与采用其他引擎版本的 MISTL 尚无兼容性结论。参见[兼容性记录](../../COMPATIBILITY.md)。
+ 
+-发布前，可在此检出版本运行 `npm pack ./wrappers/web`，并与同一版本的 CI 引擎产物一起安装到干净的应用目录。确认两个包均已发布到 npm 后，再按精确版本安装，不依赖会变化的 `beta` 标签。
++此封装尚未发布到 npm。请从 npm 安装引擎，从本仓库安装此封装。引擎 0.8.0-beta.8 必须先发布到 npm；
++在此之前测试时，请将 `npm i` 中的 `@tik-choco/mistlib@0.8.0-beta.8` 替换为 CI 产物中同一版本的引擎压缩包。
++在应用目录中运行：
++
++```sh
++git clone https://github.com/tik-choco-lab/mistlib-examples.git
++git -C mistlib-examples checkout 8a3355f
++npm pack ./mistlib-examples/wrappers/web
++npm i @tik-choco/mistlib@0.8.0-beta.8 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
++```
++
++`checkout` 用于选择包含候选版本的提交；默认分支（`main`）仍会打包出 0.3.1-beta.7。
++确认两个包均已发布到 npm 后，再按精确版本安装，不依赖会变化的 `beta` 标签。
+ 
+ 在浏览器应用中使用：
+ 
+@@ -35,7 +47,7 @@ await node.joinRoomAsync('my-room');
+ `nostr` 会连接所有中继。无法访问同一本地中继的节点无法发现仅使用远程中继的节点，
+ 因此混用这些配置可能导致节点发现被分隔。Web 版的默认中继列表为空。
+ 封装按包名（`@tik-choco/mistlib`）导入引擎，因此打包工具或浏览器的导入映射必须能解析该包名。
+-引擎必须使用 0.8.0-beta.7。封装版本与引擎版本独立。
++引擎必须使用 0.8.0-beta.8。封装版本与引擎版本独立。
+ 
+ 两个元数据函数都会初始化 WASM，无需启动节点，并返回字符串。`getBuildInfo()` 返回 JSON。
+ 如果加载的引擎缺少这些导出，请更新至 `@tik-choco/mistlib 0.8.0-beta.8`。
+@@ -59,7 +71,7 @@ import { DELIVERY_RELIABLE_UNORDERED } from '@tik-choco/mistlib-web';
+ node.sendMessage('peer-id', 'hello', DELIVERY_RELIABLE_UNORDERED);
+ ```
+ 
+-包括 `storageTransfer` 在内的选项会直接传递给引擎。省略该选项时，MistLib 0.8.0-beta.7 会使用 CP50 默认值。
++包括 `storageTransfer` 在内的选项会直接传递给引擎。省略该选项时，MistLib 0.8.0-beta.8 会使用 CP50 默认值。
+ 
+ 在仓库根目录运行 `node --test wrappers/web/tests/*.test.mjs` 可使用模拟引擎进行测试，无需 WASM 二进制文件。
+ 
+@@ -70,7 +82,7 @@ node.leaveRoom('my-room'); // Leave only this room
+ node.leaveAllRooms();     // Leave every room and release the engine
+ ```
+ 
+-`leaveAllRooms()` 调用 WASM 导出的 `leave_all_rooms()`，需要 mistlib 0.8.0-beta.7。
++`leaveAllRooms()` 调用 WASM 导出的 `leave_all_rooms()`，需要 mistlib 0.8.0-beta.8。
+ `leaveRoom(id)` 调用 WASM 的 `leave_room(id)`。
+ 不带参数的 `leaveRoom()` 和 `leaveRoomId(id)` 已弃用，调用时会发出警告。
+ 请分别使用 `leaveAllRooms()` 和 `leaveRoom(id)`。
+@@ -86,7 +98,7 @@ node.leaveAllRooms();     // Leave every room and release the engine
+ `node.setLocalTrackAudience(trackId, nodeIds)` 将已注册轨道的接收方限制为列表中的对等节点。
+ 传入 `null` 或 `undefined` 可向所有节点发送，传入 `[]` 则不向任何节点发送。
+ `node.setLocalTrackEncoding(trackId, { maxBitrateBps, maxFramerate, degradationPreference })`
+-（mistlib 0.8.0-beta.7）为所有已加入房间中该轨道的 RTP 发送端设置上限，也适用于之后连接的对等节点。
++（mistlib 0.8.0-beta.8）为所有已加入房间中该轨道的 RTP 发送端设置上限，也适用于之后连接的对等节点。
+ 省略某项上限会清除该限制。省略 `degradationPreference`
+ （`maintain-framerate` / `maintain-resolution` / `balanced`）会保留原设置。
+ 可在首次初始化节点之前通过 `await setLogLevel('debug')` 设置引擎日志级别。
+@@ -95,7 +107,7 @@ node.leaveAllRooms();     // Leave every room and release the engine
+ `storage_unpin`、`storage_is_pinned`、`storage_add_pinned`、`storage_kv_set`、`storage_kv_get` 和 `storage_kv_delete`。
+ 固定根对象可防止其被自动淘汰。键值数据仅保存在当前浏览器源下。
+ 
+-`storage_add_owned` / `storage_add_pinned_owned`（mistlib 0.8.0-beta.7）可避免复制体积较大的载荷。
++`storage_add_owned` / `storage_add_pinned_owned`（mistlib 0.8.0-beta.8）可避免复制体积较大的载荷。
+ 它们会转移 `Uint8Array` 底层的整个 `ArrayBuffer`，并在返回前将其分离，使缓冲区及其所有视图都无法再使用。
+ 共享、已分离或不可转移的缓冲区会被拒绝，不会转为复制。请传入不再需要的缓冲区，例如
+ `await storage_add_owned('clip', bytes)`，请勿传入仍在使用的缓冲区的视图。

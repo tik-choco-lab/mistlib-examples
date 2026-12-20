@@ -1,5 +1,7 @@
 # mistlib-examples
 
+> **Release candidate:** source pins on this branch target engine `0.8.0-beta.8`. The published installation links and measurements below describe the previous beta.7 baseline. See [candidate scope](COMPATIBILITY.md#engine-beta8-release-candidate).
+
 Try **[MistLib](https://github.com/tik-choco-lab/mistlib)** here. MistLib connects browsers,
 Unity and Python apps peer to peer for messaging, shared storage and media. Peers find each
 other through public Nostr relays, so there is no signaling or game server to run.

@@ -2,33 +2,11 @@
 
 Thin browser wrapper around the [mistlib engine](https://github.com/tik-choco-lab/mistlib).
 
-Engine 0.8.0-beta.7 is available on [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
-and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7). See the
-[root README](../../README.md) for setup and the unified event table. This wrapper targets engine 0.8.0-beta.7 exactly.
-
 日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
-The Web wrapper for engine 0.8.0-beta.7 is not on npm yet. Install the engine from npm and
-this wrapper from this repository. Run these in your app's directory:
+This branch is a **release candidate**: wrapper `0.3.1-beta.8` requires engine `0.8.0-beta.8` exactly. The candidate may not yet be available from npm. Use matching engine builds on both peers; this is not a compatibility claim for MISTL builds using another version. See [the compatibility notes](../../COMPATIBILITY.md).
 
-```sh
-git clone https://github.com/tik-choco-lab/mistlib-examples.git
-git -C mistlib-examples checkout ae26ca0
-npm pack ./mistlib-examples/wrappers/web
-npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
-```
-
-The `checkout` selects the commit that holds the release candidate; the default branch (`main`)
-still packs 0.3.1-beta.7. `npm pack` prints the tarball name; it must be `tik-choco-mistlib-web-0.3.1-beta.8.tgz`. This is the
-install that [COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) checked.
-
-Use MistLib 0.8.0-beta.7 on every peer. MISTL `develop` (commit `1ea8dbf`) builds this engine; the
-released MISTL 0.4.0-beta.1 predates it and does not.
-
-0.3.1-beta.8 is a release candidate: it reaches npm only after a maintainer approves the staged
-release, and this README will switch to an npm install then. Do not install
-`@tik-choco/mistlib-web@beta` for now. That tag is 0.3.1-beta.7, which requires engine
-0.8.0-beta.6. `npm view @tik-choco/mistlib-web@beta version peerDependencies` shows what is published.
+To test before publication, `npm pack ./wrappers/web` from this checkout and install it in a clean app alongside the exact engine candidate from its CI artifact. After both packages have been independently verified on npm, install the exact versions instead of relying on moving `beta` tags.
 
 Use in a browser application:
 
@@ -58,12 +36,12 @@ the listed remote relays. `nostr` connects to all relays. Peers that cannot reac
 same local relay will not discover peers using only remote relays, so mixed configurations
 can partition discovery. The Web default relay list is empty.
 The wrapper imports the engine by package name (`@tik-choco/mistlib`), so your
-bundler or browser import map must resolve it. The engine requires version 0.8.0-beta.7.
+bundler or browser import map must resolve it. The engine requires version 0.8.0-beta.8.
 Wrapper versions are independent from engine versions.
 
 Both metadata functions initialize WASM without starting a node and return strings;
 `getBuildInfo()` returns JSON. If the loaded engine lacks these exports, update to
-`@tik-choco/mistlib 0.8.0-beta.7`. For a local import map, rerun `just fetch 0.8.0-beta.7` or
+`@tik-choco/mistlib 0.8.0-beta.8`. For a local import map, rerun `just fetch 0.8.0-beta.8` or
 `just sync` at the repository root, then reload the page.
 
 ## Delivery methods

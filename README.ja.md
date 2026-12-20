@@ -1,5 +1,7 @@
 # mistlib-examples
 
+> **リリース候補:** このブランチの設定はエンジン `0.8.0-beta.8` を指定します。以下の公開済みインストール先や測定記録は従来の beta.7 のものです。[候補版の範囲](COMPATIBILITY.md#engine-beta8-release-candidate)を参照してください。
+
 **[MistLib](https://github.com/tik-choco-lab/mistlib)** を試すためのリポジトリです。MistLib は、ブラウザ、
 Unity、Python のアプリを P2P でつなぎ、メッセージ、共有ストレージ、メディアをやり取りします。
 ピアは公開 Nostr リレーで互いを見つけるため、シグナリングサーバーやゲームサーバーを運用する必要はありません。

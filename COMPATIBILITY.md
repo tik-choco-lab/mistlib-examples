@@ -10,7 +10,11 @@ Each app can report the engine it loaded: `getVersion()` (Web),
 
 Last checked: 2026-12-12.
 
-## Which versions work together
+## Engine beta.8 release candidate
+
+This branch pairs Web wrapper `0.3.1-beta.8` with engine `0.8.0-beta.8` exactly. Its source pins are advanced for candidate testing; the table and measurements below record the previous beta.7 baseline, not a beta.8 validation or availability claim. Do not deploy the revised Pages import maps before the exact engine package is on npm and resolvable from the CDN. Verify a clean install with the exact artifacts and recheck the supported platform matrix before publishing. MISTL builds using beta.7 and the current deployed tutorials are separate test targets.
+
+## Which versions work together (beta.7 baseline)
 
 | Package | Works with the demos in this repository (engine 0.8.0-beta.7) | Older release line (engine 0.7.x) |
 | --- | --- | --- |

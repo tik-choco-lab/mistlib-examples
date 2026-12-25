@@ -2,11 +2,22 @@
 
 ## Unreleased
 
-- New `just candidate-check <dir>` checks the unpublished Web wrapper 0.3.1-beta.8 together with
-  the unpublished engine 0.8.0-beta.8 archives, without npm, jsDelivr or GitHub Releases having
-  that engine. The pinned versions and the existing checks do not change.
-  [scripts/candidate](scripts/candidate/README.md) separates what can be checked before the engine
-  is published from what can be checked only afterwards.
+- The Web, Unity and Python wrappers, the demos and the guides move from engine 0.8.0-beta.7 to
+  0.8.0-beta.10 (0.8.0-beta.8 and 0.8.0-beta.9 were never published). The wrapper API does not
+  change. Run the same engine on every peer: reload demo tabs that were opened before the update,
+  and run `just fetch 0.8.0-beta.10` for Unity and Python.
+
+- With engine 0.8.0-beta.10, Unity and Python peers whose join fails because no relay can be
+  reached keep retrying in the background, so `RoomJoined` can follow `RoomJoinFailed`. Leave the
+  room to stop the retries. In a browser the app still has to join again.
+
+- COMPATIBILITY.md has new results for engine 0.8.0-beta.10, and a known issue that also affects
+  0.8.0-beta.7: about one in ten browser pages restarted with the same node id needed about 18
+  seconds to reconnect to another browser page. Use a new node id for each page load.
+
+- The Web wrapper 0.3.1-beta.8 release candidate now requires engine 0.8.0-beta.10. Until it is
+  on npm, the guides pack it from the `develop` branch of this repository. The candidate for the
+  unpublished engine 0.8.0-beta.8 and `just candidate-check` are removed.
 
 - The Japanese and Chinese demo lists now open the 5-minute tutorial and the P2P multiplayer
   guide in the language of the list, whatever the browser language. The Chinese list no longer

@@ -29,9 +29,6 @@ GitHub Releases.
 - `just fetch` — download the engine release artifacts (needed by Python, Unity and the evaluations).
 - `just check` — offline: syntax, wrapper unit tests, engine API, release scripts, skills and guides. Run before you finish.
 - `just check-published` — network: documented versions and dist-tags against npm and GitHub Releases.
-- `just candidate-check <dir>` — the unpublished Web candidate with unpublished engine archives, in
-  `target/candidate`. Keep such a candidate out of `develop` until its engine is published. See
-  `scripts/candidate/README.md`.
 - `just serve` — serve the browser demos; ES modules do not load from `file://`.
 - `just peer-eval`, `just unity-check-selftest` — loopback evaluations (Linux, Node 22, Playwright Chromium). See `scripts/peer-eval/README.md` and `scripts/unity-check/README.md`.
 

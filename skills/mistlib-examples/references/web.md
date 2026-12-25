@@ -1,22 +1,22 @@
 # Browser: from the tutorial to the user's app
 
 The smallest working browser peer is `examples/web/tutorial/index.html` in mistlib-examples.
-It loads engine 0.8.0-beta.7 from jsDelivr through an import map and the Web wrapper from
+It loads engine 0.8.0-beta.10 from jsDelivr through an import map and the Web wrapper from
 `wrappers/web/index.js`. The [Web wrapper README](../../../wrappers/web/README.md) is the
 reference for the API; follow it when it differs from this page.
 
 ## Install
 
 With a bundler, install the engine from npm and the Web wrapper from mistlib-examples, then
-import the wrapper by package name. The wrapper for engine 0.8.0-beta.7 is not on npm yet
+import the wrapper by package name. The wrapper for engine 0.8.0-beta.10 is not on npm yet
 (0.3.1-beta.8 is a release candidate), so do not install `@tik-choco/mistlib-web` from npm. Keep
 the `checkout`: the default branch (`main`) still packs 0.3.1-beta.7.
 
 ```sh
 git clone https://github.com/tik-choco-lab/mistlib-examples.git
-git -C mistlib-examples checkout ae26ca0
+git -C mistlib-examples checkout develop
 npm pack ./mistlib-examples/wrappers/web
-npm i @tik-choco/mistlib@0.8.0-beta.7 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
+npm i @tik-choco/mistlib@0.8.0-beta.10 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
 ```
 
 Without a build step, copy the tutorial's import map and change the wrapper import from

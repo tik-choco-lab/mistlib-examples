@@ -27,12 +27,12 @@ To run the same demos from a copy of this repository, see
 Use the same engine version on every peer; mixed versions are not supported. [COMPATIBILITY.md](COMPATIBILITY.md)
 lists which package versions work together and what has been verified.
 
-What has been verified: on one Linux computer (loopback relay, no STUN/TURN), the released engine 0.8.0-beta.7
+What has been verified: on one Linux computer (loopback relay, no STUN/TURN), the released engine 0.8.0-beta.10
 and the Web wrapper in this repository made the first connection and a message round trip in 100 of 100 trials across native
-and browser (Chromium) pairs, with the first round trip in 0.28–1.05 s (median;
+and browser (Chromium) pairs, with the first round trip in 0.51–1.05 s (median;
 [loopback evaluation](COMPATIBILITY.md#loopback-evaluation-first-connection-messages-and-reconnection)). Joining
-again, with a new or the same node id, reconnected in under a second; engine 0.8.0-beta.6 delayed messages by
-about 8 s after joining again with the same node id. Two devices, real networks, the Unity Editor, Windows
+again, with a new or the same node id, reconnected in under a second (median), but about one in ten
+browser pages restarted with the same node id needed about 18 s ([Known issues](COMPATIBILITY.md#known-issues)). Two devices, real networks, the Unity Editor, Windows
 and macOS, Firefox/Safari and phones [have not been evaluated yet](COMPATIBILITY.md#not-verified-yet).
 
 Coming from MistNet? MistNet is the earlier Unity-only library. MistLib is its successor
@@ -82,7 +82,7 @@ See the [MistLib demo list](examples/web/demos.html) for more demos.
 
 | Your Unity app talks to | Use |
 | --- | --- |
-| Browsers, the demos here, Python, or other Unity apps. **Recommended for new projects** | The Unity wrapper in this repository (`wrappers/unity`, C# API `MistLib.MistEngine`, engine 0.8.0-beta.7). The steps below use it |
+| Browsers, the demos here, Python, or other Unity apps. **Recommended for new projects** | The Unity wrapper in this repository (`wrappers/unity`, C# API `MistLib.MistEngine`, engine 0.8.0-beta.10). The steps below use it |
 | Only Unity or native peers on engine 0.7.1, with the engine bundled in a Git URL install | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) 0.7.1 (C# API `TikChoco.MistLib.MistClient` and `MistRuntimeHost`). It does not meet the browser tutorial |
 
 Both packages are named `com.tik-choco.mistlib` and have different C# APIs, so install only one
@@ -97,7 +97,7 @@ and room as below.
 
 | Setting | Browser (text tutorial) | Unity |
 | --- | --- | --- |
-| Engine | `0.8.0-beta.7` (CDN) | `0.8.0-beta.7` (`just fetch 0.8.0-beta.7`) |
+| Engine | `0.8.0-beta.10` (CDN) | `0.8.0-beta.10` (`just fetch 0.8.0-beta.10`) |
 | Relays | engine's public relay list | `"relays": []` (the same list) |
 | Invite salt | `mistlib-text-tutorial` | `mistlib-text-tutorial` |
 | Invite code | the part of the room link after `#` | the same value |
@@ -106,7 +106,7 @@ and room as below.
 1. **Browser:** open the [text tutorial](https://tik-choco-lab.github.io/mistlib-examples/examples/web/tutorial/)
    on one device and select **Copy**. The invite code is the text after `#` in the copied link.
 2. **Unity (Unity 6 or later, on another device):** from a copy of this repository, run
-   `just fetch 0.8.0-beta.7`. In **Package Manager**, choose **Install package from disk**
+   `just fetch 0.8.0-beta.10`. In **Package Manager**, choose **Install package from disk**
    and select `wrappers/unity/MistLib/package.json`.
 3. Add an empty GameObject with the **Mist Engine** component. Set **Room Id** to
    `text-chat` and paste this into **Config Json**, replacing `PASTE-CODE-HERE` with the invite code:
@@ -151,7 +151,7 @@ and room as below.
    }
    ```
 
-5. Enter Play mode. The Console shows `MistLib 0.8.0-beta.7 initialized`, `Joined room: text-chat`
+5. Enter Play mode. The Console shows `MistLib 0.8.0-beta.10 initialized`, `Joined room: text-chat`
    and, once the browser is found, `Connected to <peer-id>`. The browser shows `Connected!`.
 6. Send a message from the browser. Unity logs `Received: …` and replies, and the browser shows
    `Round trip complete! You sent and received a message.`
@@ -163,7 +163,7 @@ If it stops partway, check the step where it stopped:
 - **Relays:** Unity must use `"relays": []`, not the local relay. If either device runs a local
   Nostr relay, stop it; `nostr_auto` uses only a reachable local relay and then skips public relays.
 - **Discovery:** if no peer connects within 30 seconds, check that the invite salt, invite code
-  and room match exactly and that both sides load engine `0.8.0-beta.7`. Corporate or mobile
+  and room match exactly and that both sides load engine `0.8.0-beta.10`. Corporate or mobile
   networks may need a TURN relay.
 
 #### Repeated Play Mode sessions
@@ -174,7 +174,7 @@ each Play Mode session initializes it again. Leave **Custom Node Id** empty, set
 keep the browser tab open, and enter and exit Play Mode five times, sending one message in each
 session. Every session should connect and complete the round trip, with no errors in the Console
 after Play Mode ends. With engine 0.8.0-beta.6 a browser tab that stayed open often stopped answering
-from about the third session. Engine 0.8.0-beta.7 fixes this; in a replay without Unity, one tab
+from about the third session. Engine 0.8.0-beta.7 and later fix this; in a replay without Unity, one tab
 answered 15 of 15 sessions ([Known issues](COMPATIBILITY.md#known-issues)). If a later session
 still does not connect, reload the tab and enter Play Mode again.
 
@@ -209,9 +209,9 @@ they are published by [mistlib](https://github.com/tik-choco-lab/mistlib):
   [each release](https://github.com/tik-choco-lab/mistlib/releases/latest) as
   `mistlib-native-<platform>-<version>.zip`.
 
-All wrappers target **MistLib 0.8.0-beta.7 exactly**. The native and WASM artifacts are attached
-to the [v0.8.0-beta.7 release](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7),
-and the engine is published on npm as `@tik-choco/mistlib@0.8.0-beta.7`.
+All wrappers target **MistLib 0.8.0-beta.10 exactly**. The native and WASM artifacts are attached
+to the [v0.8.0-beta.10 release](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.10),
+and the engine is published on npm as `@tik-choco/mistlib@0.8.0-beta.10`.
 
 Prerequisites:
 
@@ -221,7 +221,7 @@ Prerequisites:
 - `curl` for public downloads without a GitHub account. An already signed-in GitHub CLI (`gh`) is optional.
 
 ```sh
-just fetch 0.8.0-beta.7        # or ./scripts/sync-mistlib.sh --release 0.8.0-beta.7
+just fetch 0.8.0-beta.10        # or ./scripts/sync-mistlib.sh --release 0.8.0-beta.10
 ```
 
 This installs WASM and the Linux x86_64, Windows x86_64 and macOS aarch64 native
@@ -252,7 +252,7 @@ We use [just](https://github.com/casey/just). Run `just` to list the recipes.
 
 | Command | Description |
 | --- | --- |
-| `just fetch 0.8.0-beta.7` | Download and place the release artifacts (no Rust build needed) |
+| `just fetch 0.8.0-beta.10` | Download and place the release artifacts (no Rust build needed) |
 | `just sync` | Build the engine and place the artifacts |
 | `just sync-fast` | Skip the build and only copy existing artifacts |
 | `just serve` | Start an HTTP server for the web samples |
@@ -262,7 +262,6 @@ We use [just](https://github.com/casey/just). Run `just` to list the recipes.
 | `just proto` | Regenerate the Python stubs from `log.proto` |
 | `just check` | Check Python / JavaScript syntax, engine API consistency, wrapper unit tests, release-script tests, and that the agent skills match the guides |
 | `just check-published` | Check that the versions and npm dist-tags in the guides match npm and GitHub Releases (needs internet access; also runs daily in CI) |
-| `just candidate-check <dir>` | Check the unpublished Web candidate together with unpublished engine archives, in a separate tree ([details](scripts/candidate/README.md)) |
 | `just play-mode-check` | Replay repeated Unity Play Mode sessions against the native engine (needs internet access) |
 | `just peer-eval` | Measure first connection, message round trips and reconnection between native and browser peers on this computer only ([details](scripts/peer-eval/README.md)) |
 | `just unity-project <dir>` / `just unity-browser-peer` | Create a clean Unity project and run the browser side of the two Unity checks ([details](scripts/unity-check/README.md)) |
@@ -363,7 +362,7 @@ Python and Web export `DELIVERY_RELIABLE` (0), `DELIVERY_UNRELIABLE_ORDERED` (1)
 `DELIVERY_UNRELIABLE` (2), and `DELIVERY_RELIABLE_UNORDERED` (3). Unity exposes
 `MistEngine.DeliveryMethod` with the method names above.
 
-MistLib 0.8.0-beta.7 also supplies the `storageTransfer` CP50 defaults; wrappers
+MistLib 0.8.0-beta.10 also supplies the `storageTransfer` CP50 defaults; wrappers
 pass configuration through without needing to set them. The flat FFI JSON key is
 `storageTransfer` (the full engine configuration uses `storage.transfer`).
 
@@ -386,8 +385,8 @@ Web exposes async `getVersion()` / `getBuildInfo()`; Unity exposes
 `MistEngine.I.GetVersion()` / `GetBuildInfo()`. Build information is a JSON string.
 These report the loaded engine, independently of the wrapper package version.
 
-If Web reports a missing version export, update `@tik-choco/mistlib` to 0.8.0-beta.7.
-For a local import map, rerun `just fetch 0.8.0-beta.7` or `just sync` and reload the page;
+If Web reports a missing version export, update `@tik-choco/mistlib` to 0.8.0-beta.10.
+For a local import map, rerun `just fetch 0.8.0-beta.10` or `just sync` and reload the page;
 older `mistlib-wasm/pkg` directories can still contain the July 0.1.0 build.
 
 ## Event codes
@@ -434,7 +433,7 @@ those methods provides no event-code migration benefit.
 
 Run `node scripts/check-engine-api.mjs --source` to validate event values, public
 exports, declarations and pins without downloading an engine. The artifact-backed
-`node scripts/check-engine-api.mjs 0.8.0-beta.7` additionally checks published engine
+`node scripts/check-engine-api.mjs 0.8.0-beta.10` additionally checks published engine
 exports and enums; run it after release. Automation only uses the version in
 `scripts/engine-api.json`, never npm's latest tag.
 
@@ -446,7 +445,7 @@ Use `node.leave_room(id)` / `node.leave_all_rooms()` in Python,
 `node.leaveRoom(id)` / `node.leaveAllRooms()` on the Web, or
 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()` in Unity.
 The first operation leaves one room; the second leaves all rooms.
-All wrappers require mistlib 0.8.0-beta.7. No-argument room-leave calls are deprecated.
+All wrappers require mistlib 0.8.0-beta.10. No-argument room-leave calls are deprecated.
 
 ## License
 

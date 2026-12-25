@@ -8,7 +8,7 @@ default:
 # --- エンジン成果物の取得 (設定は .env / .env.example を参照) ---
 
 # GitHub リリースから全プラットフォームの成果物を取得する (unzip と curl、または unzip と認証済みの gh が必要)。
-fetch version="0.8.0-beta.7":
+fetch version="0.8.0-beta.10":
     ./scripts/sync-mistlib.sh --release {{quote(version)}}
 
 # mistlib-dev からエンジンをビルドして成果物を配置する。
@@ -83,11 +83,6 @@ check:
 # ドキュメントが示すバージョンと npm の dist-tag・GitHub リリースが一致するか確かめる (ネットワークが必要)。
 check-published:
     node scripts/check-published.mjs
-
-# 未公開の Web 候補とエンジン候補を組にして検査する。npm の未公開版には依存しない (scripts/candidate/README.md)。
-# 例: just candidate-check target/engine-dist
-candidate-check engine_dir:
-    bash scripts/candidate/check.sh {{quote(engine_dir)}}
 
 # Unity Editor で Play Mode を繰り返したときと同じ順序でネイティブエンジンを呼び、再参加と再接続を確かめる。
 # 公開 Nostr リレーを使うためインターネット接続が必要 (先に just fetch)。例: just play-mode-check --sessions 5

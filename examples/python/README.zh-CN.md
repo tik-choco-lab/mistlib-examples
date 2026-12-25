@@ -2,9 +2,9 @@
 
 在 Python 中使用 mistlib 的示例。
 
-引擎 0.8.0-beta.7 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.7)
-和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.7) 上发布。
-安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。这些客户端仅适用于引擎 0.8.0-beta.7。
+引擎 0.8.0-beta.10 已在 [GitHub Releases](https://github.com/tik-choco-lab/mistlib/releases/tag/v0.8.0-beta.10)
+和 [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.10) 上发布。
+安装步骤见[根目录 README 的安装章节](../../README.zh-CN.md#安装)，通用事件表见[根目录 README](../../README.zh-CN.md)。这些客户端仅适用于引擎 0.8.0-beta.10。
 
 English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
@@ -17,7 +17,7 @@ English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 安装依赖并放置引擎二进制文件（见[根目录 README 的安装章节](../../README.zh-CN.md#安装)）。
 
 ```sh
-just fetch 0.8.0-beta.7
+just fetch 0.8.0-beta.10
 python3 -m venv .venv && source .venv/bin/activate
 just deps
 ```
@@ -30,7 +30,7 @@ python examples/python/gui_client.py --id my-node --room demo-room
 
 也可使用 `just gui`、`just cli` 或 `just bot`（无图形界面）。
 
-示例启动时会显示已加载的引擎版本，要求使用 MistLib 0.8.0-beta.7。
+示例启动时会显示已加载的引擎版本，要求使用 MistLib 0.8.0-beta.10。
 
 ## CLI 信令
 
@@ -80,4 +80,4 @@ Python 使用 `node.leave_room(id)` / `node.leave_all_rooms()`，
 Web 使用 `node.leaveRoom(id)` / `node.leaveAllRooms()`，
 Unity 使用 `MistEngine.I.LeaveRoom(id)` / `MistEngine.I.LeaveAllRooms()`。
 每组的第一个方法用于离开指定房间，第二个用于离开所有房间。
-所有封装均要求 mistlib 0.8.0-beta.7。不带参数的离开房间调用已弃用。
+所有封装均要求 mistlib 0.8.0-beta.10。不带参数的离开房间调用已弃用。

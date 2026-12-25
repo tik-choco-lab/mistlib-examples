@@ -8,29 +8,14 @@
 
 English: [README.md](README.md) · 日本語版: [README.ja.md](README.ja.md)
 
-适用于引擎 0.8.0-beta.10 的 Web 封装版本是 0.3.1-beta.9。只有在维护者批准暂存的发布后，它才会发布到 npm，因此请先查看 npm 上的版本：
+在应用目录中从 npm 安装引擎和此封装：
 
 ```sh
-npm view @tik-choco/mistlib-web@beta version peerDependencies
+npm i @tik-choco/mistlib@0.8.0-beta.10 @tik-choco/mistlib-web@0.3.1-beta.9
 ```
 
-如果显示 0.3.1-beta.9 和引擎 0.8.0-beta.10，请在应用目录中从 npm 安装两者：
-
-```sh
-npm i @tik-choco/mistlib@0.8.0-beta.10 @tik-choco/mistlib-web@beta
-```
-
-如果仍显示 0.3.1-beta.7（需要引擎 0.8.0-beta.6），则 0.3.1-beta.9 仍是候选版本。此时请不要安装 `beta` 标签，而应从本仓库安装此封装：
-
-```sh
-git clone https://github.com/tik-choco-lab/mistlib-examples.git
-git -C mistlib-examples checkout develop
-npm pack ./mistlib-examples/wrappers/web
-npm i @tik-choco/mistlib@0.8.0-beta.10 ./tik-choco-mistlib-web-0.3.1-beta.9.tgz
-```
-
-`npm pack` 会输出压缩包的文件名，应为 `tik-choco-mistlib-web-0.3.1-beta.9.tgz`。
-[COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) 验证的正是这一安装方式。
+请同时指定两个版本。如果省略版本，npm 会安装 `latest` 封装（0.3.0），它需要引擎 0.7.1。
+已验证的范围见 [COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified)。
 
 所有对等节点都应使用 MistLib 0.8.0-beta.10。MISTL 0.4.0-beta.3 使用引擎 0.8.0-beta.7 构建，
 请不要期望它能与此版本连接。

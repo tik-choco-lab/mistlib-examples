@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Web wrapper 0.3.1-beta.9 is on npm. The guides and the agent skill install it with
+  `npm i @tik-choco/mistlib@0.8.0-beta.10 @tik-choco/mistlib-web@0.3.1-beta.9`
+  instead of packing it from this repository.
+
 ## 2026-12-25 — engine 0.8.0-beta.10 (Web wrapper 0.3.1-beta.9)
 
 - The Web, Unity and Python wrappers, the demos and the guides move from engine 0.8.0-beta.7 to

@@ -124,7 +124,10 @@ test('collect finds the claims in this repository', () => {
     assert.ok(repo.unpinned.length > 0);
     assert.equal(new Set(Object.values(repo.engine)).size, 1);
     for (const file of ['wrappers/web/README.md', 'COMPATIBILITY.md', 'examples/web/p2p-multiplayer.html', 'skills/mistlib-examples/references/web.md']) {
+        // Either the published wrapper pinned from npm, or the candidate packed from one named commit.
         const source = repo.sources.find(s => s.file === file);
-        assert.ok(source?.refs.length === 1 && source.tarballs.length === 1, `${file}: ${JSON.stringify(source)}`);
+        const pinned = repo.installs.some(i => i.file === file && i.pkg === repo.wrapper.name);
+        const packed = source?.refs.length === 1 && source.tarballs.length === 1;
+        assert.ok(pinned ? !source : packed, `${file}: pinned=${pinned} source=${JSON.stringify(source)}`);
     }
 });

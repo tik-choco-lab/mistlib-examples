@@ -8,31 +8,14 @@ and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.10). See
 
 日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
-Web wrapper 0.3.1-beta.9 is the version for engine 0.8.0-beta.10. It reaches npm only after a
-maintainer approves the staged release, so check what npm has first:
+Install the engine and this wrapper from npm in your app's directory:
 
 ```sh
-npm view @tik-choco/mistlib-web@beta version peerDependencies
+npm i @tik-choco/mistlib@0.8.0-beta.10 @tik-choco/mistlib-web@0.3.1-beta.9
 ```
 
-If it shows 0.3.1-beta.9 and engine 0.8.0-beta.10, install both from npm in your app's directory:
-
-```sh
-npm i @tik-choco/mistlib@0.8.0-beta.10 @tik-choco/mistlib-web@beta
-```
-
-If it still shows 0.3.1-beta.7, which requires engine 0.8.0-beta.6, 0.3.1-beta.9 is a release
-candidate. Do not install the `beta` tag; install the wrapper from this repository instead:
-
-```sh
-git clone https://github.com/tik-choco-lab/mistlib-examples.git
-git -C mistlib-examples checkout develop
-npm pack ./mistlib-examples/wrappers/web
-npm i @tik-choco/mistlib@0.8.0-beta.10 ./tik-choco-mistlib-web-0.3.1-beta.9.tgz
-```
-
-`npm pack` prints the tarball name; it must be `tik-choco-mistlib-web-0.3.1-beta.9.tgz`. This is the
-install that [COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) checked.
+Name both versions. Without a version, npm installs the `latest` wrapper (0.3.0), which requires
+engine 0.7.1. [COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) lists what was checked.
 
 Use MistLib 0.8.0-beta.10 on every peer. MISTL 0.4.0-beta.3 builds engine 0.8.0-beta.7,
 so do not expect it to connect to this version.

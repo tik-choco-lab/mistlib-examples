@@ -16,7 +16,7 @@ Last checked: 2026-12-25.
 | --- | --- | --- |
 | Browser demos and tutorial ([GitHub Pages](https://tik-choco-lab.github.io/mistlib-examples/)) | Load `@tik-choco/mistlib@0.8.0-beta.10` from jsDelivr | — |
 | `@tik-choco/mistlib` (npm, engine WASM) | `0.8.0-beta.10` (`beta` tag) | `0.7.3` (`latest` tag) |
-| `@tik-choco/mistlib-web` (npm, Web wrapper) | Not on npm yet. Install `wrappers/web` from this repository (see below); it becomes `0.3.1-beta.9`, a release candidate awaiting approval. npm has `0.3.1-beta.7` (`beta` tag), which requires engine 0.8.0-beta.6 and does not meet the demos | `0.3.0` (`latest` tag), which requires engine 0.7.1 |
+| `@tik-choco/mistlib-web` (npm, Web wrapper) | `0.3.1-beta.9` (`beta` tag), which requires engine 0.8.0-beta.10 | `0.3.0` (`latest` tag), which requires engine 0.7.1 |
 | Native engine ([mistlib releases](https://github.com/tik-choco-lab/mistlib/releases)) | `v0.8.0-beta.10` (`just fetch 0.8.0-beta.10`) | `v0.7.3` |
 | Unity wrapper in this repository (`wrappers/unity`, `MistLib.MistEngine`) | Engine 0.8.0-beta.10 from `just fetch` | — |
 | [mistlib-unity](https://github.com/tik-choco-lab/mistlib-unity) (`TikChoco.MistLib.MistClient`) | — | Bundles engine 0.7.1 |
@@ -26,14 +26,9 @@ Things that commonly stop the first connection:
 
 - `npm i @tik-choco/mistlib-web` without a version installs `0.3.0` (`latest`), which
   needs engine 0.7.1 and does not meet the browser demos.
-- The Web wrapper for engine 0.8.0-beta.10 is not on npm yet. `@tik-choco/mistlib-web@beta`
-  (0.3.1-beta.7) requires engine 0.8.0-beta.6. Until the release candidate 0.3.1-beta.9 is
-  approved and published, install the engine from npm and the wrapper from this repository:
-  `git clone https://github.com/tik-choco-lab/mistlib-examples.git`,
-  `git -C mistlib-examples checkout develop`, `npm pack ./mistlib-examples/wrappers/web`, then
-  `npm i @tik-choco/mistlib@0.8.0-beta.10 ./tik-choco-mistlib-web-0.3.1-beta.9.tgz`. Check what npm
-  has with `npm view @tik-choco/mistlib-web@beta version peerDependencies`. The demos load
-  the wrapper from this repository, so they are not affected.
+- The Web wrapper requires one exact engine version, so install both together:
+  `npm i @tik-choco/mistlib@0.8.0-beta.10 @tik-choco/mistlib-web@0.3.1-beta.9`.
+  Web wrapper 0.3.1-beta.7 requires engine 0.8.0-beta.6; update both packages in one step.
 - The released MISTL 0.4.0-beta.3 builds engine 0.8.0-beta.7 (mistlib commit `8ec9705`), not
   0.8.0-beta.10. Connecting MISTL and these demos was not tested here.
 - A page that was opened before the demos moved to 0.8.0-beta.10 keeps its older engine until it
@@ -87,15 +82,16 @@ Checked on 2026-12-25 with engine 0.8.0-beta.10 on Linux x86_64.
 | The published npm engine 0.8.0-beta.10 provides every export the Web wrapper uses | Pass, 45 of 45 exports | `node scripts/check-engine-api.mjs 0.8.0-beta.10` |
 | jsDelivr serves the engine files the browser demos load | Pass. `mistlib_wasm.js`, `mistlib_wasm_bg.wasm` and `package.json` are identical to the release's WASM bundle | `curl` and `cmp` |
 | Wrapper and script unit tests (Python, Web) | Pass | `just check` |
-| The Web wrapper release candidate (0.3.1-beta.9) installs next to the npm engine 0.8.0-beta.10 in an empty project, and its files are the ones the evaluations load | Pass. `npm i @tik-choco/mistlib@0.8.0-beta.10 <packed tarball>` installed both; the 8 packed files are identical to `wrappers/web`, and the npm engine files are identical to the release's WASM bundle | `npm pack` in `wrappers/web`, `npm ls`, `cmp`, `diff` |
+| Web wrapper 0.3.1-beta.9 from npm installs next to the npm engine 0.8.0-beta.10 in an empty project, and its files are the ones the evaluations load | Pass. `npm i @tik-choco/mistlib@0.8.0-beta.10 @tik-choco/mistlib-web@0.3.1-beta.9` installed both. The published files were identical to `wrappers/web` at the released commit; only the README install steps changed since | `npm pack`, `diff`, `npm ls` |
 | The browser side of the two Unity checks against a native stand-in for Unity, on a loopback relay: first exchange (1 session), then 5 repeated sessions in one process with a new browser peer per session | Pass, 1 of 1 run (6 of 6 sessions) | `just unity-check-selftest` |
 | The same, with **one** browser peer kept open for 5 repeated sessions (what a developer with one open tutorial tab sees; engine 0.8.0-beta.6 left the third session unanswered in 3 of 3 runs) | Pass, 3 of 3 runs (15 of 15 sessions) | `scripts/unity-check/selftest.mjs` changed to run `browser-peer.mjs` without `--fresh-browser` |
 | Repeated Play Mode call order against the native engine, through the public relays | Pass, 3 of 3 sessions, 0 callbacks after `leave_all_rooms` returned. When it was called while the join was still starting, one `RoomJoinFailed` followed after 0.9 s, as before | `just play-mode-check` |
 | The 5-minute tutorial served from this repository on `localhost`, engine from jsDelivr, through the public relays | Pass. Message round trip between two Chromium pages in 3 of 3 runs, and between Chromium and Firefox in 1 of 1 run | Playwright |
 | Agent skill versions, links, Unity configuration and quoted log lines match COMPATIBILITY.md, the READMEs and the code | Pass | `just check` (`scripts/check-skills.mjs`) |
 
-All peers ran on one computer. The tutorial on GitHub Pages still serves engine 0.8.0-beta.6 until
-this change reaches `main`; it has not been opened there with 0.8.0-beta.10.
+All peers ran on one computer. The tutorial published on GitHub Pages was checked the same
+way with engine 0.8.0-beta.10, two Chromium pages through the public relays: 3 of 3 runs completed
+the message round trip.
 
 With the earlier engines, the first connection of the tutorial was checked on 2026-12-12 through the public relays,
 after a report that two tabs in a cloud-hosted Chrome both kept waiting. All peers ran on one
@@ -126,7 +122,7 @@ libraries on one computer, not real networks.
 | --- | --- |
 | Native engine | `libmistlib.so` v0.8.0-beta.10 from `just fetch` (commit `44b4137`, sha256 `a3546b25…27ca4b41`), called through the Python wrapper in this repository (Python 3.14.4) |
 | Web engine | `@tik-choco/mistlib` 0.8.0-beta.10 (commit `44b4137`, `mistlib_wasm_bg.wasm` sha256 `f5dc9e54…46aede7b`), identical to the files jsDelivr serves |
-| Web wrapper | `wrappers/web` in this repository, targeting engine 0.8.0-beta.10 (release candidate 0.3.1-beta.9; not on npm yet) |
+| Web wrapper | `wrappers/web` in this repository, targeting engine 0.8.0-beta.10 (published as 0.3.1-beta.9) |
 | Browser | Chromium 159.0.8154.6 (Playwright 1.65.2, headless) |
 | Unity wrapper | Not run (no Unity Editor on the test computer) |
 
@@ -202,11 +198,7 @@ with the failure, and the app has to join again.
 - Unity players and the native engine on Windows and macOS.
 - A Unity or Python peer connecting to the browser tutorial through the public relays. On
   the loopback relay, Python and browser peers connected in both directions.
-- The browser demo pages other than the 5-minute tutorial with engine 0.8.0-beta.10, and the
-  tutorial on GitHub Pages (checked only from `localhost`, both pages on one computer).
-- Web wrapper 0.3.1-beta.9 installed from npm (not published yet). The packed tarball was
-  installed locally instead (see above), and the guides give that procedure until the
-  release is approved.
+- The browser demo pages other than the 5-minute tutorial with engine 0.8.0-beta.10.
 - Connecting to MISTL, and peers on different engine versions (for example 0.8.0-beta.7 and
   0.8.0-beta.10). Mixed versions are not supported.
 - Firefox beyond the single tutorial runs above, Safari and other WebKit browsers, and phones.

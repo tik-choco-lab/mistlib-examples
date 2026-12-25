@@ -9,27 +9,34 @@
 
 English: [README.md](README.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
-エンジン 0.8.0-beta.10 用の Web ラッパーはまだ npm にありません。エンジンは npm から、このラッパーはこのリポジトリから
-インストールします。アプリのディレクトリで次を実行してください。
+エンジン 0.8.0-beta.10 用の Web ラッパーは 0.3.1-beta.9 です。メンテナーがステージ済みのリリースを承認してはじめて
+npm に公開されるので、先に npm の版を確かめてください。
+
+```sh
+npm view @tik-choco/mistlib-web@beta version peerDependencies
+```
+
+0.3.1-beta.9 とエンジン 0.8.0-beta.10 が表示されたら、アプリのディレクトリで両方を npm からインストールします。
+
+```sh
+npm i @tik-choco/mistlib@0.8.0-beta.10 @tik-choco/mistlib-web@beta
+```
+
+エンジン 0.8.0-beta.6 が必要な 0.3.1-beta.7 が表示される間は、0.3.1-beta.9 はまだリリース候補です。`beta` タグは使わず、
+ラッパーをこのリポジトリからインストールしてください。
 
 ```sh
 git clone https://github.com/tik-choco-lab/mistlib-examples.git
 git -C mistlib-examples checkout develop
 npm pack ./mistlib-examples/wrappers/web
-npm i @tik-choco/mistlib@0.8.0-beta.10 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
+npm i @tik-choco/mistlib@0.8.0-beta.10 ./tik-choco-mistlib-web-0.3.1-beta.9.tgz
 ```
 
-`checkout` でリリース候補を含むブランチを選びます。既定のブランチ（`main`）のままでは 0.3.1-beta.7 が作られます。
-`npm pack` が表示するファイル名が `tik-choco-mistlib-web-0.3.1-beta.8.tgz` であることを確かめてください。
+`npm pack` が表示するファイル名が `tik-choco-mistlib-web-0.3.1-beta.9.tgz` であることを確かめてください。
 [COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) で確認したのはこの手順です。
 
 すべてのピアで MistLib 0.8.0-beta.10 を使用してください。MISTL 0.4.0-beta.3 はエンジン 0.8.0-beta.7 で
 ビルドされているため、このバージョンとの接続は想定していません。
-
-0.3.1-beta.8 はリリース候補です。メンテナーがステージ済みのリリースを承認してはじめて npm に公開され、そのときにこの README も
-npm からのインストールに切り替えます。それまでは `@tik-choco/mistlib-web@beta` をインストールしないでください。このタグは
-0.3.1-beta.7 で、エンジン 0.8.0-beta.6 が必要です。公開中の版は
-`npm view @tik-choco/mistlib-web@beta version peerDependencies` で確認できます。
 
 ブラウザアプリケーションでの使用例：
 

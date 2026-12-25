@@ -9,14 +9,15 @@ reference for the API; follow it when it differs from this page.
 
 With a bundler, install the engine from npm and the Web wrapper from mistlib-examples, then
 import the wrapper by package name. The wrapper for engine 0.8.0-beta.10 is not on npm yet
-(0.3.1-beta.8 is a release candidate), so do not install `@tik-choco/mistlib-web` from npm. Keep
-the `checkout`: the default branch (`main`) still packs 0.3.1-beta.7.
+(0.3.1-beta.9 is a release candidate), so do not install `@tik-choco/mistlib-web` from npm. Once
+`npm view @tik-choco/mistlib-web@beta version` shows 0.3.1-beta.9, follow the npm install in the
+Web wrapper README instead.
 
 ```sh
 git clone https://github.com/tik-choco-lab/mistlib-examples.git
 git -C mistlib-examples checkout develop
 npm pack ./mistlib-examples/wrappers/web
-npm i @tik-choco/mistlib@0.8.0-beta.10 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
+npm i @tik-choco/mistlib@0.8.0-beta.10 ./tik-choco-mistlib-web-0.3.1-beta.9.tgz
 ```
 
 Without a build step, copy the tutorial's import map and change the wrapper import from

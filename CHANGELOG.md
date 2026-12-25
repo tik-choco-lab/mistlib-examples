@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2026-12-25 — engine 0.8.0-beta.10 (Web wrapper 0.3.1-beta.9)
+
 - The Web, Unity and Python wrappers, the demos and the guides move from engine 0.8.0-beta.7 to
   0.8.0-beta.10 (0.8.0-beta.8 and 0.8.0-beta.9 were never published). The wrapper API does not
   change. Run the same engine on every peer: reload demo tabs that were opened before the update,
@@ -15,9 +17,10 @@
   0.8.0-beta.7: about one in ten browser pages restarted with the same node id needed about 18
   seconds to reconnect to another browser page. Use a new node id for each page load.
 
-- The Web wrapper 0.3.1-beta.8 release candidate now requires engine 0.8.0-beta.10. Until it is
-  on npm, the guides pack it from the `develop` branch of this repository. The candidate for the
-  unpublished engine 0.8.0-beta.8 and `just candidate-check` are removed.
+- The Web wrapper for engine 0.8.0-beta.10 is 0.3.1-beta.9, a release candidate until a maintainer
+  approves it on npm. 0.3.1-beta.8 was prepared for engine 0.8.0-beta.7 and is skipped; it was
+  never on npm. The wrapper README tells how to check npm and gives the install for both cases.
+  The candidate for the unpublished engine 0.8.0-beta.8 and `just candidate-check` are removed.
 
 - The Japanese and Chinese demo lists now open the 5-minute tutorial and the P2P multiplayer
   guide in the language of the list, whatever the browser language. The Chinese list no longer

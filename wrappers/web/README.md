@@ -8,27 +8,34 @@ and [npm](https://www.npmjs.com/package/@tik-choco/mistlib/v/0.8.0-beta.10). See
 
 日本語版: [README.ja.md](README.ja.md) · 简体中文: [README.zh-CN.md](README.zh-CN.md)
 
-The Web wrapper for engine 0.8.0-beta.10 is not on npm yet. Install the engine from npm and
-this wrapper from this repository. Run these in your app's directory:
+Web wrapper 0.3.1-beta.9 is the version for engine 0.8.0-beta.10. It reaches npm only after a
+maintainer approves the staged release, so check what npm has first:
+
+```sh
+npm view @tik-choco/mistlib-web@beta version peerDependencies
+```
+
+If it shows 0.3.1-beta.9 and engine 0.8.0-beta.10, install both from npm in your app's directory:
+
+```sh
+npm i @tik-choco/mistlib@0.8.0-beta.10 @tik-choco/mistlib-web@beta
+```
+
+If it still shows 0.3.1-beta.7, which requires engine 0.8.0-beta.6, 0.3.1-beta.9 is a release
+candidate. Do not install the `beta` tag; install the wrapper from this repository instead:
 
 ```sh
 git clone https://github.com/tik-choco-lab/mistlib-examples.git
 git -C mistlib-examples checkout develop
 npm pack ./mistlib-examples/wrappers/web
-npm i @tik-choco/mistlib@0.8.0-beta.10 ./tik-choco-mistlib-web-0.3.1-beta.8.tgz
+npm i @tik-choco/mistlib@0.8.0-beta.10 ./tik-choco-mistlib-web-0.3.1-beta.9.tgz
 ```
 
-The `checkout` selects the branch that holds the release candidate; the default branch (`main`)
-still packs 0.3.1-beta.7. `npm pack` prints the tarball name; it must be `tik-choco-mistlib-web-0.3.1-beta.8.tgz`. This is the
+`npm pack` prints the tarball name; it must be `tik-choco-mistlib-web-0.3.1-beta.9.tgz`. This is the
 install that [COMPATIBILITY.md](../../COMPATIBILITY.md#what-has-been-verified) checked.
 
 Use MistLib 0.8.0-beta.10 on every peer. MISTL 0.4.0-beta.3 builds engine 0.8.0-beta.7,
 so do not expect it to connect to this version.
-
-0.3.1-beta.8 is a release candidate: it reaches npm only after a maintainer approves the staged
-release, and this README will switch to an npm install then. Do not install
-`@tik-choco/mistlib-web@beta` for now. That tag is 0.3.1-beta.7, which requires engine
-0.8.0-beta.6. `npm view @tik-choco/mistlib-web@beta version peerDependencies` shows what is published.
 
 Use in a browser application:
 
